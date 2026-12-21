@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · Pick &amp; Mix</title>
+<meta name="description" content="What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. Where Michael's words are in quotation marks, only spelling and slips are changed.…">
+<meta property="og:title" content="Journal · Pick &amp; Mix">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3b0a2a">
+<link rel="icon" href="assets/lolly.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-journal">
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="./">Pick &amp; Mix</a>
+  <nav>
+    <a href="./#hold">Try one</a>
+    <a href="spec.html">The plan</a>
+    <a href="mini-games.html">Mini-games</a>
+    <a href="journal.html">Journal</a>
+  </nav>
+</div></div>
+
+<header class="doc-head"><div class="wrap">
+  <h1>Journal</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#2026-12-21-session-1-from-a-tank-to-a-party">2026-12-21, session 1: from a tank to a party</a></li><li class="l2"><a href="#2026-12-22-session-1-continued-a-project">2026-12-22, session 1 continued: a project</a></li><li class="l2"><a href="#2026-12-22-session-1-continued-pick--mix">2026-12-22, session 1 continued: Pick &amp; Mix</a></li></ol></nav>
+  <article class="doc">
+<p>What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. Where Michael's words are in quotation marks, only spelling and slips are changed. "The model" is the generative AI model in the session. This is the raw material for a <code>MAKING-OF.md</code> later. The full record of each session is kept on Michael's machine in <code>journal-raw/</code>, which is not in git.</p>
+<h2 id="2026-12-21-session-1-from-a-tank-to-a-party">2026-12-21, session 1: from a tank to a party</h2>
+<p><strong>It began with <em>Battlezone</em>.</strong> Michael asked: "Is there a hack for the Atari 2600 Battlezone to use two joysticks, one for each track?" There is: <em>Battlezone TC</em>, by Thomas Jentzsch.</p>
+<p>He then thought of a hack page for it, like the studio's <em>Combat</em> and <em>Berzerk</em> ones, and an open world where you choose a battle of the Second World War. The model said yes to a small patch, noted that the game is not set in that war, and suggested one desert in place of a list of battles. Michael would have wanted an invented place, so as not to get real history wrong. Then he dropped it: "Perhaps we leave it, the hacks I am suggesting are not new, so not bringing too much to the table."</p>
+<p><strong>Two more ideas from him.</strong> A Formula 1 world circuit, "or is it going to be hard to improve on Enduro?" And: "How about a 'Mario Party' style game? Perhaps use some of the famous sprites in Atari games as characters, move around a board to mini-games, get 'badges' (like from Activision)."</p>
+<p><strong>Came back.</strong> Pass on the racing, because <em>Enduro</em> and Activision's <em>Grand Prix</em> are there already. Yes to the party. No to the famous sprites, because they belong to other people and this is a cartridge to give away. The model offered the studio's own characters in their place, each with a mini-game from its own world.</p>
+<p><strong>Turned down.</strong> Michael was "not sure about linking them to my existing games", and wanted them "generic, so simple shoot-out, or duck shoot, or hacky sack; hot potato sounds fun."</p>
+<p><strong>His mini-games.</strong></p>
+<ul>
+<li>"Guess the time, so you have to hold the button for 30 seconds and let go. Go over, lose, closest under wins, or even allow to go over, and closest wins."</li>
+<li>"Falling patterns, say stars, balls, squares. At the end, guess the number of one shape (the shape could be the surprise)."</li>
+</ul>
+<p>He pointed at Nintendo's <em>Game &amp; Watch</em> for the rest: "simple catch, bounce, stack games."</p>
+<p><strong>Controllers.</strong> He asked if two sets of paddles would work, or two joysticks shared between two to four people, or the Quadtari. All three can, if every mini-game needs only left, right and one button. That became the first rule.</p>
+<p><strong>A change of mind.</strong> The model first said to build <em>Catch</em>, to test four pictures on the screen at once. After Michael's two ideas it said <em>Hold it</em> and <em>How many?</em> should come first, because they need little drawing and show soonest whether the game is fun.</p>
+<p><strong>The podium.</strong> Michael: "So a podium after each game? Get 'medals' and keep a tally." He also saw that there were two games here: one where everybody plays a series at once, and one where you roll, move and play what you land on. He asked if they were two cartridges. The model said to make the party first and leave that open.</p>
+<h2 id="2026-12-22-session-1-continued-a-project">2026-12-22, session 1 continued: a project</h2>
+<p><strong>Decided by Michael.</strong> "The board game version uses the same games and provides an alternative way to play, so I see this as one cart. Party and Board."</p>
+<p><strong>Asked.</strong> Names. A folder in git with a README, a journal with this conversation in it, and an AI-use page. The mini-games listed, "and we will work through them". A podium cut scene and a medal tally board. Two to four players, on two joysticks, a Quadtari or two sets of paddles, chosen in the options menu or detected. Once there is a name, a landing page.</p>
+<p><strong>Came back.</strong> This folder: <code>SPEC.md</code>, <code>MINI-GAMES.md</code> and <code>PRIOR-ART.md</code>.</p>
+<ul>
+<li><strong>Detecting the controllers looks possible.</strong> Stella's source shows that a Quadtari holds one paddle line high and one low in each port, so it can be told from joysticks and from paddles. The plan is to detect, show what was found, and let the options screen overrule it. It has not been tried on a console.</li>
+<li><strong>Paddles and the Quadtari do not mix.</strong> Stella passes on only the buttons of paddles behind one.</li>
+<li><strong>Four people on two joysticks</strong>, a suggestion: one has the lever and the other the button, and either counts as a press. It suits every game that needs one press.</li>
+</ul>
+<p><strong>Mistake, caught before the first commit.</strong> The model had the Quadtari's high and low lines the wrong way round in the table, and found it by going back to Stella's source.</p>
+<p><strong>Names put forward.</strong> Pick &amp; Mix, Pass &amp; Play, Press &amp; Hold, Push &amp; Shove, Rumpus Room, Last One Holding. The folder is called <code>party-game</code> until one is chosen.</p>
+<p><strong>Open.</strong> The name, and the questions for Michael under the first three games in <code>MINI-GAMES.md</code>.</p>
+<h2 id="2026-12-22-session-1-continued-pick--mix">2026-12-22, session 1 continued: Pick &amp; Mix</h2>
+<p><strong>Decided by Michael.</strong> "Let's go with Pick &amp; Mix." And an idea that suits the name: players "can choose which and how many for a game, with some predefined defaults."</p>
+<p><strong>Came back.</strong> Five bags in <code>SPEC.md</code>: everything, one button, heads, hands, and your own mix, with 3, 5, 10 or 15 games. The folder was renamed, and the repository and the web page were made.</p>
+<p><strong>On the page.</strong> A sketch of <em>Hold it</em> for one to four people, with bars, a podium and a tally, so the first mini-game can be tried on friends before any of it is written for the console. The players are drawn as sweets. That is a suggestion for the look, not a decision.</p>
+<p><strong>Open.</strong> The look, the names of the bags, and the questions under the first three games.</p>
+
+  </article>
+</main>
+
+<footer><div class="awning"></div><div class="wrap">
+  <p>Pick &amp; Mix is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code style="background:none;padding:0">JOURNAL.md</code> in the <a href="https://github.com/retroverse-studios/pick-and-mix">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.</p>
+</div></footer>
+</body>
+</html>

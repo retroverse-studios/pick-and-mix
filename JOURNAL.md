@@ -44,3 +44,13 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Names put forward.** Pick & Mix, Pass & Play, Press & Hold, Push & Shove, Rumpus Room, Last One Holding. The folder is called `party-game` until one is chosen.
 
 **Open.** The name, and the questions for Michael under the first three games in `MINI-GAMES.md`.
+
+## 2026-12-22, session 1 continued: Pick & Mix
+
+**Decided by Michael.** "Let's go with Pick & Mix." And an idea that suits the name: players "can choose which and how many for a game, with some predefined defaults."
+
+**Came back.** Five bags in `SPEC.md`: everything, one button, heads, hands, and your own mix, with 3, 5, 10 or 15 games. The folder was renamed, and the repository and the web page were made.
+
+**On the page.** A sketch of *Hold it* for one to four people, with bars, a podium and a tally, so the first mini-game can be tried on friends before any of it is written for the console. The players are drawn as sweets. That is a suggestion for the look, not a decision.
+
+**Open.** The look, the names of the bags, and the questions under the first three games.

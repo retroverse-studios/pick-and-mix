@@ -1,0 +1,10 @@
+{
+  "repo": "https://github.com/retroverse-studios/pick-and-mix",
+  "pages": [
+    { "from": "SPEC.md", "to": "spec.html", "toc": 2, "description": "The two ways to play Pick & Mix, filling the bag, the podium, the medal table and the controllers: what is decided and what is proposed." },
+    { "from": "MINI-GAMES.md", "to": "mini-games.html", "toc": 2, "description": "The mini-games of Pick & Mix, worked out one at a time." },
+    { "from": "PRIOR-ART.md", "to": "prior-art.html" },
+    { "from": "JOURNAL.md", "to": "journal.html", "toc": 2 },
+    { "from": "AI-USE.md", "to": "ai-use.html" }
+  ]
+}

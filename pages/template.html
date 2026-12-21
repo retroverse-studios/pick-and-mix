@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{plainTitle}} · Pick &amp; Mix</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{plainTitle}} · Pick &amp; Mix">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3b0a2a">
+<link rel="icon" href="assets/lolly.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-{{name}}">
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="./">Pick &amp; Mix</a>
+  <nav>
+    <a href="./#hold">Try one</a>
+    <a href="spec.html">The plan</a>
+    <a href="mini-games.html">Mini-games</a>
+    <a href="journal.html">Journal</a>
+  </nav>
+</div></div>
+
+<header class="doc-head"><div class="wrap">
+  <h1>{{title}}</h1>
+  {{pdf}}
+</div></header>
+
+<main class="wrap doc-wrap{{tocClass}}">
+  {{toc}}
+  <article class="doc">
+{{content}}
+  </article>
+</main>
+
+<footer><div class="awning"></div><div class="wrap">
+  <p>Pick &amp; Mix is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code style="background:none;padding:0">{{from}}</code> in the <a href="{{repo}}">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.</p>
+</div></footer>
+</body>
+</html>

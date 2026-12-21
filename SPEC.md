@@ -1,4 +1,4 @@
-# Specification
+# Pick & Mix: the plan
 
 Written 2026-12-22. **Decided** means Michael said so. **Proposed** means a suggestion waiting for his word. **Built** is not used yet.
 
@@ -9,8 +9,30 @@ Decided: one cartridge for two to four players, with a choice of **Party** or **
 ## Party
 
 - Decided: no board. Everyone plays at once, through a series of mini-games.
-- Proposed: 5, 10 or 15 games, chosen at the start. The order is shuffled, and nothing comes twice in a row.
 - Proposed: the last game is worth double.
+
+## Filling the bag
+
+Decided: the players choose which mini-games they play and how many, and there are ready-made choices for people who want to start at once.
+
+Proposed: after everyone has joined, one screen asks two things.
+
+**Which games?**
+
+| Bag | What is in it | For |
+| --- | --- | --- |
+| **ASSORTED** | Everything | The one it starts on, so fire twice starts a party |
+| **ONE BUTTON** | Hold it, Hot potato, Shoot-out, Duck shoot, Stack | New players, and four people on two joysticks |
+| **HEADS** | Hold it, How many?, Copy me, Secret doors | Watching, counting and guessing |
+| **HANDS** | Duck shoot, Hacky sack, Catch, Stack | Quick fingers |
+| **YOUR MIX** | You tick them | Everyone else |
+
+**How many?** 3, 5, 10 or 15. Ten takes about six minutes, at 35 seconds a game with its podium.
+
+- YOUR MIX is one list of the mini-games. Left and right move along it and the button puts one in the bag or takes it out, so it works with a paddle too. The last line is DONE.
+- The bag is shuffled and played through. If you asked for more games than are in it, it is shuffled again, and nothing comes twice in a row.
+- It remembers your mix until the console is switched off.
+- A bag needs at least one game. A game that will not work with what is plugged in is shown but cannot be ticked.
 
 ## Board
 
@@ -104,16 +126,15 @@ Proposed, in this order:
 Every console switch the game uses also has a place on the options screen, and the switches keep working.
 
 - Controllers: found / joysticks / paddles / Quadtari
-- Games in a party: 5 / 10 / 15
 - Computer players: off / easy / normal / hard
 - Podium: full / short
 
 ## First test
 
-Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
+Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 
 ## Open
 
-1. The name.
+1. The look. Proposed: the four players are sweets (a red lolly, a blue toffee, a green jelly baby and a yellow allsort), the mini-games come out of a paper bag, and the board is a shelf of sweet jars.
 2. Cartridge size and type. No ARM chip. Measure after the first test.
-3. Whether there is a theme that ties the players, podium and board together.
+3. The names of the bags.

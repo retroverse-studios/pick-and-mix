@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-games · Pick &amp; Mix</title>
+<meta name="description" content="The mini-games of Pick &amp; Mix, worked out one at a time.">
+<meta property="og:title" content="Mini-games · Pick &amp; Mix">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#3b0a2a">
+<link rel="icon" href="assets/lolly.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-mini-games">
+
+<div class="top"><div class="wrap">
+  <a class="brand" href="./">Pick &amp; Mix</a>
+  <nav>
+    <a href="./#hold">Try one</a>
+    <a href="spec.html">The plan</a>
+    <a href="mini-games.html">Mini-games</a>
+    <a href="journal.html">Journal</a>
+  </nav>
+</div></div>
+
+<header class="doc-head"><div class="wrap">
+  <h1>Mini-games</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#1-hold-it">1. Hold it</a></li><li class="l2"><a href="#2-how-many">2. How many?</a></li><li class="l2"><a href="#3-hot-potato">3. Hot potato</a></li><li class="l2"><a href="#4-to-11">4 to 11</a></li></ol></nav>
+  <article class="doc">
+<p>To be worked through one at a time. <strong>M</strong> is Michael's idea. The rest are suggestions.</p>
+<p><strong>Stage:</strong> <em>idea</em>, then <em>agreed</em> (the rules below are settled), <em>built</em>, <em>played</em>, <em>in</em> or <em>out</em>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Game</th>
+<th>In one line</th>
+<th>Needs</th>
+<th>Works alone on the board?</th>
+<th>Stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Hold it</strong> (M)</td>
+<td>Hold the button for the time shown, with no clock</td>
+<td>One press</td>
+<td>Yes: get within a second</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>How many?</strong> (M)</td>
+<td>Shapes fall, then it asks how many there were of one</td>
+<td>Left, right, button</td>
+<td>Yes: exactly right</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Hot potato</strong> (M)</td>
+<td>Pass it on before the fuse runs out</td>
+<td>One press</td>
+<td>No</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Shoot-out</strong> (M)</td>
+<td>Wait for the bell, then press first</td>
+<td>One press</td>
+<td>Against the computer</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Duck shoot</strong> (M)</td>
+<td>Ducks cross, your gun stays still</td>
+<td>One press</td>
+<td>Yes: hit a number</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Hacky sack</strong> (M)</td>
+<td>Get under it and kick</td>
+<td>Left, right, button</td>
+<td>Yes: keep it up</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Catch</strong></td>
+<td>Things drop from a ledge into four places</td>
+<td>Left, right</td>
+<td>Yes: catch a number</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Stack</strong></td>
+<td>Drop a swinging block on the pile</td>
+<td>One press</td>
+<td>Yes: reach a height</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Copy me</strong></td>
+<td>A tune grows by one note each time</td>
+<td>Left, right, button</td>
+<td>Yes: reach a length</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Secret doors</strong></td>
+<td>Pick a door that nobody else picks</td>
+<td>Left, right, button</td>
+<td>No</td>
+<td>idea</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>All together</strong></td>
+<td>Everyone wins or everyone loses a medal</td>
+<td>To be chosen</td>
+<td>No</td>
+<td>idea</td>
+</tr>
+</tbody>
+</table>
+<p>The one-press games come first: four people can play them on two joysticks (see Controllers in <a href="spec.html"><code>SPEC.md</code></a>).</p>
+<h2 id="1-hold-it">1. Hold it</h2>
+<p>The screen says a time: <strong>12 SECONDS</strong>. Everyone holds the button down, and the clock starts when the last one is down. The clock is hidden. Let go when you think it is up.</p>
+<ul>
+<li><strong>Who wins:</strong> closest, over or under (M suggested both this and the next). Everyone gets a place.</li>
+<li><strong>Later round, DON'T GO OVER:</strong> closest under wins, and anyone over is out (M).</li>
+<li><strong>Times:</strong> a different one each round, from 5 to 30 seconds.</li>
+<li><strong>To put you off:</strong> a beat that slowly drifts away from a second.</li>
+<li><strong>The reveal:</strong> four bars grow from the left together. Each stops where that player let go, and a line shows the true time.</li>
+<li><strong>Ask Michael:</strong> does the screen show when someone else has let go? It adds nerves, but it gives a hint too.</li>
+</ul>
+<h2 id="2-how-many">2. How many?</h2>
+<p>Stars, balls and squares fall for about eight seconds. The screen clears and names one: <strong>HOW MANY STARS?</strong> Set your number and press.</p>
+<ul>
+<li><strong>Who wins:</strong> closest. The shape is a surprise (M), so you choose what to watch.</li>
+<li><strong>Later questions:</strong> which came most, which came last, which never came.</li>
+<li><strong>The reveal:</strong> that shape falls again on its own, with the count going up.</li>
+<li><strong>To test:</strong> how many shapes can be on screen without flicker, because flicker would spoil the count.</li>
+<li><strong>Ask Michael:</strong> do we see each other's numbers while choosing?</li>
+</ul>
+<h2 id="3-hot-potato">3. Hot potato</h2>
+<p>One player has it. Press to pass it on. The fuse is a sound that gets faster, but unevenly.</p>
+<ul>
+<li><strong>Who wins:</strong> whoever holds it at the bang is out, then again until one is left. The order of going out gives the medals.</li>
+<li><strong>Stops button-mashing:</strong> you must hold it for half a second before you can pass.</li>
+<li><strong>With one real joystick:</strong> the joystick itself could be the potato, handed round the room. The game cannot know who has it, so the players would tell it.</li>
+<li><strong>Ask Michael:</strong> does it always go to the next player, or can you choose who gets it?</li>
+</ul>
+<h2 id="4-to-11">4 to 11</h2>
+<p>Worked out when we get to them.</p>
+<ul>
+<li><strong>Shoot-out:</strong> press early and you are out. A false bell now and then.</li>
+<li><strong>Duck shoot:</strong> each duck has its own speed. Fewest shots breaks a tie.</li>
+<li><strong>Hacky sack:</strong> a second sack comes in, then a third.</li>
+<li><strong>Catch:</strong> a strip of the screen for each player, four stacked. The first test of four pictures at once.</li>
+<li><strong>Stack:</strong> the part that hangs over is cut off, so the pile gets narrower.</li>
+<li><strong>Copy me:</strong> the four players' notes are the four notes.</li>
+<li><strong>Secret doors:</strong> nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.</li>
+</ul>
+
+  </article>
+</main>
+
+<footer><div class="awning"></div><div class="wrap">
+  <p>Pick &amp; Mix is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code style="background:none;padding:0">MINI-GAMES.md</code> in the <a href="https://github.com/retroverse-studios/pick-and-mix">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.</p>
+</div></footer>
+</body>
+</html>
