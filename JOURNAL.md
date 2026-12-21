@@ -1,0 +1,46 @@
+# Journal
+
+What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. Where Michael's words are in quotation marks, only spelling and slips are changed. "The model" is the generative AI model in the session. This is the raw material for a `MAKING-OF.md` later. The full record of each session is kept on Michael's machine in `journal-raw/`, which is not in git.
+
+## 2026-12-21, session 1: from a tank to a party
+
+**It began with *Battlezone*.** Michael asked: "Is there a hack for the Atari 2600 Battlezone to use two joysticks, one for each track?" There is: *Battlezone TC*, by Thomas Jentzsch.
+
+He then thought of a hack page for it, like the studio's *Combat* and *Berzerk* ones, and an open world where you choose a battle of the Second World War. The model said yes to a small patch, noted that the game is not set in that war, and suggested one desert in place of a list of battles. Michael would have wanted an invented place, so as not to get real history wrong. Then he dropped it: "Perhaps we leave it, the hacks I am suggesting are not new, so not bringing too much to the table."
+
+**Two more ideas from him.** A Formula 1 world circuit, "or is it going to be hard to improve on Enduro?" And: "How about a 'Mario Party' style game? Perhaps use some of the famous sprites in Atari games as characters, move around a board to mini-games, get 'badges' (like from Activision)."
+
+**Came back.** Pass on the racing, because *Enduro* and Activision's *Grand Prix* are there already. Yes to the party. No to the famous sprites, because they belong to other people and this is a cartridge to give away. The model offered the studio's own characters in their place, each with a mini-game from its own world.
+
+**Turned down.** Michael was "not sure about linking them to my existing games", and wanted them "generic, so simple shoot-out, or duck shoot, or hacky sack; hot potato sounds fun."
+
+**His mini-games.**
+
+- "Guess the time, so you have to hold the button for 30 seconds and let go. Go over, lose, closest under wins, or even allow to go over, and closest wins."
+- "Falling patterns, say stars, balls, squares. At the end, guess the number of one shape (the shape could be the surprise)."
+
+He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, stack games."
+
+**Controllers.** He asked if two sets of paddles would work, or two joysticks shared between two to four people, or the Quadtari. All three can, if every mini-game needs only left, right and one button. That became the first rule.
+
+**A change of mind.** The model first said to build *Catch*, to test four pictures on the screen at once. After Michael's two ideas it said *Hold it* and *How many?* should come first, because they need little drawing and show soonest whether the game is fun.
+
+**The podium.** Michael: "So a podium after each game? Get 'medals' and keep a tally." He also saw that there were two games here: one where everybody plays a series at once, and one where you roll, move and play what you land on. He asked if they were two cartridges. The model said to make the party first and leave that open.
+
+## 2026-12-22, session 1 continued: a project
+
+**Decided by Michael.** "The board game version uses the same games and provides an alternative way to play, so I see this as one cart. Party and Board."
+
+**Asked.** Names. A folder in git with a README, a journal with this conversation in it, and an AI-use page. The mini-games listed, "and we will work through them". A podium cut scene and a medal tally board. Two to four players, on two joysticks, a Quadtari or two sets of paddles, chosen in the options menu or detected. Once there is a name, a landing page.
+
+**Came back.** This folder: `SPEC.md`, `MINI-GAMES.md` and `PRIOR-ART.md`.
+
+- **Detecting the controllers looks possible.** Stella's source shows that a Quadtari holds one paddle line high and one low in each port, so it can be told from joysticks and from paddles. The plan is to detect, show what was found, and let the options screen overrule it. It has not been tried on a console.
+- **Paddles and the Quadtari do not mix.** Stella passes on only the buttons of paddles behind one.
+- **Four people on two joysticks**, a suggestion: one has the lever and the other the button, and either counts as a press. It suits every game that needs one press.
+
+**Mistake, caught before the first commit.** The model had the Quadtari's high and low lines the wrong way round in the table, and found it by going back to Stella's source.
+
+**Names put forward.** Pick & Mix, Pass & Play, Press & Hold, Push & Shove, Rumpus Room, Last One Holding. The folder is called `party-game` until one is chosen.
+
+**Open.** The name, and the questions for Michael under the first three games in `MINI-GAMES.md`.

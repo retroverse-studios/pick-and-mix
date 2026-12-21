@@ -1,0 +1,63 @@
+# Mini-games
+
+To be worked through one at a time. **M** is Michael's idea. The rest are suggestions.
+
+**Stage:** *idea*, then *agreed* (the rules below are settled), *built*, *played*, *in* or *out*.
+
+| # | Game | In one line | Needs | Works alone on the board? | Stage |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | idea |
+| 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | Left, right, button | Yes: exactly right | idea |
+| 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | idea |
+| 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | idea |
+| 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | idea |
+| 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | idea |
+| 7 | **Catch** | Things drop from a ledge into four places | Left, right | Yes: catch a number | idea |
+| 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | idea |
+| 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
+| 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
+| 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
+
+The one-press games come first: four people can play them on two joysticks (see Controllers in [`SPEC.md`](SPEC.md)).
+
+## 1. Hold it
+
+The screen says a time: **12 SECONDS**. Everyone holds the button down, and the clock starts when the last one is down. The clock is hidden. Let go when you think it is up.
+
+- **Who wins:** closest, over or under (M suggested both this and the next). Everyone gets a place.
+- **Later round, DON'T GO OVER:** closest under wins, and anyone over is out (M).
+- **Times:** a different one each round, from 5 to 30 seconds.
+- **To put you off:** a beat that slowly drifts away from a second.
+- **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time.
+- **Ask Michael:** does the screen show when someone else has let go? It adds nerves, but it gives a hint too.
+
+## 2. How many?
+
+Stars, balls and squares fall for about eight seconds. The screen clears and names one: **HOW MANY STARS?** Set your number and press.
+
+- **Who wins:** closest. The shape is a surprise (M), so you choose what to watch.
+- **Later questions:** which came most, which came last, which never came.
+- **The reveal:** that shape falls again on its own, with the count going up.
+- **To test:** how many shapes can be on screen without flicker, because flicker would spoil the count.
+- **Ask Michael:** do we see each other's numbers while choosing?
+
+## 3. Hot potato
+
+One player has it. Press to pass it on. The fuse is a sound that gets faster, but unevenly.
+
+- **Who wins:** whoever holds it at the bang is out, then again until one is left. The order of going out gives the medals.
+- **Stops button-mashing:** you must hold it for half a second before you can pass.
+- **With one real joystick:** the joystick itself could be the potato, handed round the room. The game cannot know who has it, so the players would tell it.
+- **Ask Michael:** does it always go to the next player, or can you choose who gets it?
+
+## 4 to 11
+
+Worked out when we get to them.
+
+- **Shoot-out:** press early and you are out. A false bell now and then.
+- **Duck shoot:** each duck has its own speed. Fewest shots breaks a tie.
+- **Hacky sack:** a second sack comes in, then a third.
+- **Catch:** a strip of the screen for each player, four stacked. The first test of four pictures at once.
+- **Stack:** the part that hangs over is cut off, so the pile gets narrower.
+- **Copy me:** the four players' notes are the four notes.
+- **Secret doors:** nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.

@@ -1,0 +1,119 @@
+# Specification
+
+Written 2026-12-22. **Decided** means Michael said so. **Proposed** means a suggestion waiting for his word. **Built** is not used yet.
+
+## The game in one paragraph
+
+Decided: one cartridge for two to four players, with a choice of **Party** or **Board** on the title screen. Both use the same mini-games. A podium follows each one, and a tally of medals decides the winner.
+
+## Party
+
+- Decided: no board. Everyone plays at once, through a series of mini-games.
+- Proposed: 5, 10 or 15 games, chosen at the start. The order is shuffled, and nothing comes twice in a row.
+- Proposed: the last game is worth double.
+
+## Board
+
+- Decided: roll, move, play what you land on.
+- Proposed: three kinds of square. *Alone*, beat a target for the medal. *Duel*, pick someone to play. *Everyone*, as in the party.
+- Proposed: a short loop, 15 to 20 minutes.
+- Build it after the party works. The party shows which mini-games are good enough to go on it.
+
+## The podium
+
+Decided: there is one after each game, as a short cut scene. Proposed, in about five seconds:
+
+1. The screen goes dark. A drum roll.
+2. The three steps rise out of the ground, bronze, then silver, then gold.
+3. The players hop up in the same order, so the winner comes last.
+4. The medal drops on the winner, with a fanfare of four or five notes. The winner jumps. Fourth place stands beside the steps and claps.
+5. Straight on to the medal table.
+
+- Fire skips it at any point.
+- **Ties** share a step. After two golds the next medal is bronze, as at the Olympics.
+- **Nobody did it:** if everyone is out, the steps rise, stay empty, and sink again to a sad tune. No medals.
+- **Two players:** gold and silver only. The bronze step stays down.
+- **The final podium** is longer: taller steps, a full tune, and the colours of the winner filling the sky.
+
+To test: three figures in three colours side by side. The 2600 has two sprites, each one colour to a line, so either the colour changes part way across the line or the figures flicker. The steps themselves are playfield and cost little.
+
+## The medal table
+
+Decided: a tally is kept and shown. Proposed:
+
+```
+          GOLD  SILVER  BRONZE   POINTS
+RED         2      1       0        8
+BLUE        1      1       1        6
+GREEN       1      0       2        5
+YELLOW      0      2       1        5
+                             GAME 4 OF 10
+```
+
+- Gold 3, silver 2, bronze 1.
+- One row for each player, in that player's colour. Rows are stacked, so each has the line to itself, which suits the machine.
+- The new medal slides into its row and the points count up. If someone overtakes, the two rows change places.
+- Equal points: more golds is ahead, then more silvers. Still equal at the end: one round of *Hold it* between them.
+
+## Controllers
+
+Decided: two joysticks, two sets of paddles, or a Quadtari, for two to four players. Chosen in the options menu or found by the cartridge.
+
+Proposed: **both.** The cartridge looks for itself and shows what it found. The options screen can overrule it.
+
+### What it can tell
+
+From Stella's source for the Quadtari and the paddle ports (`QuadTari.cxx`, `TIA.cxx`) and the *Stella Programmer's Guide*, read on 2026-12-22. This is worked out on paper and has to be tried on a real console.
+
+| Plugged in, left port | INPT0 | INPT1 |
+| --- | --- | --- |
+| Joystick | never goes high | never goes high |
+| Quadtari | never goes high | high straight away |
+| Paddles | high after a wait set by the first knob | high after a wait set by the second knob |
+
+The right port is the same with INPT2 and INPT3. A paddle turned right to its end can take longer than a frame, so look for several frames, and look again each time the title screen comes round.
+
+### How each is read
+
+- **Quadtari.** Bit 7 of VBLANK picks the pair: 0 for the first stick in each port, 1 for the second. Wait at least a line after changing it.
+- **Paddles.** The same bit empties the paddle circuits, and the wait until each fills is the position. Four of them have to be watched while the picture is drawn. The four buttons are on SWCHA.
+- **Not together.** Stella supports only the buttons of paddles behind a Quadtari, so paddles go straight in the console.
+- **In Stella** the emulator decides what is plugged in, by looking for the text `QUADTARI` or for paddle code in the ROM. One ROM can only be guessed one way, so the manual must say how to choose the others.
+
+### How many are playing
+
+Proposed: **press your button to join.** Each player's colour lights up, and that is the count. The computer can take empty seats.
+
+### Four people on two joysticks
+
+Proposed, in this order:
+
+1. **One has the lever, the other the button.** In a game that needs one press, pushing the lever any way counts as a press. Four people can then play *Hold it* or *Shoot-out* at once on the two sticks that came with the console. It will be awkward, which may be the fun of it.
+2. **Answer in turn.** In *How many?* everybody watches at the same time, then the stick goes round for the answers.
+3. **Two heats** for the games that need left and right. Results are shown only after both.
+
+## Rules for every mini-game
+
+- Proposed: left, right and one button, or less. One line of words explains it.
+- Proposed: about 20 seconds. *Hold it* can run to 30.
+- No scores to learn: who did best is plain from the picture.
+- NTSC counts 60 frames a second and PAL about 50, so times are set for each.
+
+## Options
+
+Every console switch the game uses also has a place on the options screen, and the switches keep working.
+
+- Controllers: found / joysticks / paddles / Quadtari
+- Games in a party: 5 / 10 / 15
+- Computer players: off / easy / normal / hard
+- Podium: full / short
+
+## First test
+
+Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
+
+## Open
+
+1. The name.
+2. Cartridge size and type. No ARM chip. Measure after the first test.
+3. Whether there is a theme that ties the players, podium and board together.
