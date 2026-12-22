@@ -80,3 +80,7 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Hot potato changed.** Reading the list back showed that going out at the bang left players watching, which Shoot-out and Hacky sack had avoided. Michael agreed: everyone stays in, and fewest bangs wins.
 
 **Copy me agreed, to be tried.** Michael: everyone answers at once. Taking turns is kept as the other way if it does not play well.
+
+**Secret doors agreed.** Michael: different amounts, shown on the door. You tap the number you want, so it joins the One button bag. A tick for each tap would let the others count, so here and in How many? one steady mark shows that you have started.
+
+**All together rethought.** If everyone wins or loses a medal alike, the medal table does not move. Put forward instead: one shared jar that everyone takes from, and that tips over if they are too greedy.

@@ -15,7 +15,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | agreed |
-| 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
+| 10 | **Secret doors** | Pick a door that nobody else picks | One press (tap it in) | No | agreed |
 | 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
 | 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Left, right, button | No | idea (M: kept out of How many?) |
 
@@ -42,7 +42,7 @@ Stars, balls and squares fall for about eight seconds. The screen clears and nam
 - **The reveal:** that shape falls again on its own, with the count going up.
 - **To test:** how many shapes can be on screen without flicker, because flicker would spoil the count.
 - **Others' numbers:** hidden (M, 2026-12-22). The screen is shared, so the game can only make peeking hard, not stop it.
-- **TAP IT IN (M, 2026-12-22):** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and the screen shows only a tick beside each player that something came in. No sound for each tap, or everyone could count yours. It needs one button only, so it works for four on two joysticks.
+- **TAP IT IN (M, 2026-12-22):** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and one steady mark beside each player shows that they have started. No tick or sound for each tap, or everyone could count yours. It needs one button only, so it works for four on two joysticks.
 - **Time to tap (M):** a solid bar across the screen that shrinks from both ends towards the middle. No numbers. When it is gone, the guesses are in. About eight seconds, to be tried. The 2600 can draw this cheaply: its background graphics can mirror the left half onto the right.
 - **Then:** each player's guess appears under their sweet, and the shape falls again with the count going up. A guess lights up as the count passes it.
 
@@ -116,7 +116,7 @@ A block swings from side to side above your pile. Press to drop it. Any part tha
 The four sweets light up one after another, each with its own note. Repeat the tune. It grows by one note each time.
 
 - **Four notes, four directions:** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. On paddles, turn the knob to aim and press.
-- **Everyone answers at once, in silence (M, 2026-12-22, to be tried):** only a tick shows that a note went in, as in How many?, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
+- **Everyone answers at once, in silence (M, 2026-12-22, to be tried):** only a tick shows that a note went in, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
 - **Get it wrong and carry on:** a point for each tune you get right, about six tunes in a game. Most points wins.
 - **Four people on two joysticks:** two heats, because a lever or a button alone cannot pick from four notes.
 - **Alone on the board:** reach a length.
@@ -126,11 +126,16 @@ The four sweets light up one after another, each with its own note. Repeat the t
 
 A row of numbered doors, one more than there are players. Everyone picks one in secret. Then they all open: alone behind your door, you win what is there. Two or more behind the same door get nothing.
 
-- **Pick by tapping (proposed):** tap fire once for door 1, twice for door 2, and so on, while the mirrored bar shrinks. One button, so four can play on two joysticks. A push of the joystick would give your choice away.
+- **Each door is worth its number, shown on the door (M, 2026-12-22: different amounts, shown):** 1 to 5 with four players, 1 to 3 with two. Everyone wants the big one, so you have to guess who will be greedy.
+- **Pick by tapping:** tap fire once for door 1, twice for door 2, and so on, while the mirrored bar shrinks. One button, so four can play on two joysticks. A push of the joystick would give your choice away.
 - **Nothing gives the count away:** one steady mark shows that you have started, not a tick for each tap.
-- **Five rounds (proposed),** most points wins.
-- **Ask Michael:** is each door worth a different amount, shown on the door, or are they all the same?
+- **Five rounds,** most points wins.
 
 ## 11. All together
 
-Worked out when we get to it.
+If everyone wins a medal or everyone loses one, nobody moves on the medal table. So the group shares the danger, but not the prize.
+
+- **The jar (proposed):** one big jar of sweets in the middle. Hold your button and sweets pour from it to you. The more people holding, the faster it tilts. Let go and you keep what you have so far.
+- **If it tips over,** that jar is lost. Nobody can see exactly when it will go, but it wobbles more as it gets close.
+- **Five jars,** most sweets wins. One button, so four can play on two joysticks.
+- **Ask Michael:** when it tips, does everyone lose their sweets from that jar, or only those still holding?

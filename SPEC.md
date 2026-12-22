@@ -22,7 +22,7 @@ Proposed: after everyone has joined, one screen asks two things.
 | Bag | What is in it | For |
 | --- | --- | --- |
 | **ASSORTED** | Everything | The one it starts on, so fire twice starts a party |
-| **ONE BUTTON** | Hold it, How many?, Hot potato, Shoot-out, Duck shoot, Stack | New players, and four people on two joysticks |
+| **ONE BUTTON** | Hold it, How many?, Hot potato, Shoot-out, Duck shoot, Stack, Secret doors | New players, and four people on two joysticks |
 | **HEADS** | Hold it, How many?, Copy me, Secret doors | Watching, counting and guessing |
 | **HANDS** | Duck shoot, Hacky sack, Catch, Stack | Quick fingers |
 | **YOUR MIX** | You tick them | Everyone else |
