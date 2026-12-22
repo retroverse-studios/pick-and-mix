@@ -7,7 +7,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | # | Game | In one line | Needs | Works alone on the board? | Stage |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | agreed |
-| 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | Left, right, button | Yes: exactly right | idea |
+| 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | agreed |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | idea |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | idea |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | idea |
@@ -42,7 +42,9 @@ Stars, balls and squares fall for about eight seconds. The screen clears and nam
 - **The reveal:** that shape falls again on its own, with the count going up.
 - **To test:** how many shapes can be on screen without flicker, because flicker would spoil the count.
 - **Others' numbers:** hidden (M, 2026-12-22). The screen is shared, so the game can only make peeking hard, not stop it.
-- **Proposed way to hide them, TAP IT IN:** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and the screen shows only a tick beside each player that something came in. No sound for each tap, or everyone could count yours. Stop tapping for two seconds and you are locked in. It needs one button only, so it works for four on two joysticks.
+- **TAP IT IN (M, 2026-12-22):** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and the screen shows only a tick beside each player that something came in. No sound for each tap, or everyone could count yours. It needs one button only, so it works for four on two joysticks.
+- **Time to tap (M):** a solid bar across the screen that shrinks from both ends towards the middle. No numbers. When it is gone, the guesses are in. About eight seconds, to be tried. The 2600 can draw this cheaply: its background graphics can mirror the left half onto the right.
+- **Then:** each player's guess appears under their sweet, and the shape falls again with the count going up. A guess lights up as the count passes it.
 
 ## 3. Hot potato
 

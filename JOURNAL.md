@@ -60,3 +60,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Hold it agreed.** Michael: seeing others let go "add[s] to the excitement and may make other players second guess their guess." So when you let go, the others see it. He took up the suggestion of a hidden round now and then, where nobody can see. The page sketch now makes every third round hidden.
 
 **Test fixed.** The page test's tie (two players letting go at the same moment) failed once in three. The test clock still ran in real time between the two key releases; it now moves only when the test moves it. Six runs at once all passed.
+
+**How many? agreed.** Michael wants the guesses hidden, and asked how, on one shared screen. Proposed and taken: TAP IT IN, one tap of fire per shape, no number shown. His idea for the time to tap: "a solid bar decreasing from the end towards the middle (like a mirrored timer), no need to use numbers." When it is gone, the guesses show. Because the answer now takes one button, How many? joins the One button bag. *The Price Is Right* way, where you see the guesses before yours, is kept for another game (Outbid, name to come).

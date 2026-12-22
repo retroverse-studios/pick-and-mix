@@ -130,7 +130,7 @@
   /* the bag */
   var MIX = {
     assorted: ['hold', 'many', 'potato', 'shoot', 'duck', 'sack', 'catch', 'stack', 'copy', 'doors', 'together'],
-    one: ['hold', 'potato', 'shoot', 'duck', 'stack'], heads: ['hold', 'many', 'copy', 'doors'], hands: ['duck', 'sack', 'catch', 'stack']
+    one: ['hold', 'many', 'potato', 'shoot', 'duck', 'stack'], heads: ['hold', 'many', 'copy', 'doors'], hands: ['duck', 'sack', 'catch', 'stack']
   };
   var bins = Array.prototype.slice.call($('bins').children), rounds = 10;
   function chosen() { return bins.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.dataset.g; }); }

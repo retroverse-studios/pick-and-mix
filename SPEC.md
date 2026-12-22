@@ -22,7 +22,7 @@ Proposed: after everyone has joined, one screen asks two things.
 | Bag | What is in it | For |
 | --- | --- | --- |
 | **ASSORTED** | Everything | The one it starts on, so fire twice starts a party |
-| **ONE BUTTON** | Hold it, Hot potato, Shoot-out, Duck shoot, Stack | New players, and four people on two joysticks |
+| **ONE BUTTON** | Hold it, How many?, Hot potato, Shoot-out, Duck shoot, Stack | New players, and four people on two joysticks |
 | **HEADS** | Hold it, How many?, Copy me, Secret doors | Watching, counting and guessing |
 | **HANDS** | Duck shoot, Hacky sack, Catch, Stack | Quick fingers |
 | **YOUR MIX** | You tick them | Everyone else |
@@ -111,7 +111,7 @@ Proposed: **press your button to join.** Each player's colour lights up, and tha
 Proposed, in this order:
 
 1. **One has the lever, the other the button.** In a game that needs one press, pushing the lever any way counts as a press. Four people can then play *Hold it* or *Shoot-out* at once on the two sticks that came with the console. It will be awkward, which may be the fun of it.
-2. **Answer in turn.** In *How many?* everybody watches at the same time, then the stick goes round for the answers.
+2. **Answer in turn,** for a game that needs left and right only for the answer. *How many?* no longer needs it: the answer is tapped in with one button.
 3. **Two heats** for the games that need left and right. Results are shown only after both.
 
 ## Rules for every mini-game
