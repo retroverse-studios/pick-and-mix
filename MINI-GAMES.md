@@ -13,7 +13,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
 | 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
-| 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | idea |
+| 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
 | 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
 | 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
@@ -104,7 +104,7 @@ Sweets drop from a ledge in Game & Watch style. Move left and right to catch the
 
 A block swings from side to side above your pile. Press to drop it. Any part that hangs over the block below is cut off, so the pile gets narrower. Miss altogether and your block is gone.
 
-- **Proposed: a column each, side by side.** A pile grows upwards, so strips stacked down the screen would be too short. Four columns across the screen fit.
+- **A column each, side by side (agreed 2026-12-22).** A pile grows upwards, so strips stacked down the screen would be too short. Four columns across the screen fit.
 - **Drawn with the background graphics,** in chunky blocks, Game & Watch style. Four swinging blocks in one row are more than the 2600's sprites can draw, but the background can.
 - **The swing speeds up a little** with each block, the same for everyone at the same height.
 - **The end:** when your block is cut to nothing, your pile is finished. Tallest pile wins. About 40 seconds at most; when time runs out, piles are measured as they stand.

@@ -74,3 +74,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Mac files in `.git`.** Git warned about `._` files in `.git/objects/pack`. These are the extra files macOS writes on this drive (exFAT). `.gitignore` already had `._*`, and none were in the repository or on GitHub. The 52 inside `.git` were checked (each starts with the AppleDouble header) and removed; `git fsck` is clean. They will come back while the repo lives on this drive.
 
 **Catch kept, with a twist.** Michael asked whether each player should get a different sweet, or sweets worth more, or whether strips make it not matter. Strips: every strip gets the same drops, your own kind of sweet so you can find your strip, 1 a sweet, a big one worth 3 now and then, a brick dazes you for a second. "Sounds good."
+
+**Stack agreed.** A column each, side by side, in chunky blocks; the swing speeds up; tallest pile wins.
