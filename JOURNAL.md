@@ -66,3 +66,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Hot potato agreed.** Michael: with two players, choosing and passing to the next are the same; with one joystick handed round, choosing still works, and the time lost handing it over is part of it; and asked whether choosing works on paddles. It does: turn the knob to aim, press to throw. So you choose wherever the controllers let you.
 
 **Shoot-out agreed.** Five draws, a bell with a flash, a false bell now and then. Michael chose that pressing early puts you last in that draw only.
+
+**Duck shoot agreed.** Michael asked whether split rows would make the lower ones easier, and put forward ducks in each player's colour in one sky, scoring only your own. He thought about rewarding precision and penalising a rival's duck, then settled on the simple rule: hit a rival's duck and it is gone, you score only for your own, no option. "It's just a game, don't make it too flexible."
