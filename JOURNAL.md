@@ -76,3 +76,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Catch kept, with a twist.** Michael asked whether each player should get a different sweet, or sweets worth more, or whether strips make it not matter. Strips: every strip gets the same drops, your own kind of sweet so you can find your strip, 1 a sweet, a big one worth 3 now and then, a brick dazes you for a second. "Sounds good."
 
 **Stack agreed.** A column each, side by side, in chunky blocks; the swing speeds up; tallest pile wins.
+
+**Hot potato changed.** Reading the list back showed that going out at the bang left players watching, which Shoot-out and Hacky sack had avoided. Michael agreed: everyone stays in, and fewest bangs wins.

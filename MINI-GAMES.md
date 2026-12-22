@@ -50,7 +50,8 @@ Stars, balls and squares fall for about eight seconds. The screen clears and nam
 
 One player has it. Press to pass it on. The fuse is a sound that gets faster, but unevenly.
 
-- **Who wins:** whoever holds it at the bang is out, then again until one is left. The order of going out gives the medals.
+- **Who wins:** fewest bangs (M, 2026-12-22). About five bangs in a game, and everyone stays in for all of them, so nobody sits and watches. The same number of bangs shares the place.
+- **After a bang:** whoever was caught starts with the next potato.
 - **Stops button-mashing:** you must hold it for half a second before you can pass.
 - **With one real joystick:** the joystick itself could be the potato, handed round the room.
 - **Who gets it (agreed 2026-12-22):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
@@ -110,9 +111,19 @@ A block swings from side to side above your pile. Press to drop it. Any part tha
 - **The end:** when your block is cut to nothing, your pile is finished. Tallest pile wins. About 40 seconds at most; when time runs out, piles are measured as they stand.
 - **Alone on the board:** reach a height.
 
-## 9 to 11
+## 9. Copy me
+
+The four sweets light up one after another, each with its own note. Repeat the tune. It grows by one note each time.
+
+- **Four notes, four directions (proposed):** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. On paddles, turn the knob to aim and press.
+- **Everyone answers at once, in silence (proposed):** only a tick shows that a note went in, as in How many?, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
+- **Get it wrong and carry on (proposed):** a point for each tune you get right, about six tunes in a game. Most points wins.
+- **Four people on two joysticks:** two heats, because a lever or a button alone cannot pick from four notes.
+- **Alone on the board:** reach a length.
+- **Ask Michael:** everyone at once, or take turns, each player repeating the tune and adding a note of their own?
+
+## 10 to 11
 
 Worked out when we get to them.
 
-- **Copy me:** the four players' notes are the four notes.
 - **Secret doors:** nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.
