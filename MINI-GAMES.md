@@ -16,7 +16,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | agreed |
 | 10 | **Secret doors** | Pick a door that nobody else picks | One press (tap it in) | No | agreed |
-| 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
+| 11 | **All together** | Take sweets from one jar, but don't tip it over | One press | No | agreed |
 | 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Left, right, button | No | idea (M: kept out of How many?) |
 
 The one-press games come first: four people can play them on two joysticks (see Controllers in [`SPEC.md`](SPEC.md)).
@@ -135,7 +135,16 @@ A row of numbered doors, one more than there are players. Everyone picks one in 
 
 If everyone wins a medal or everyone loses one, nobody moves on the medal table. So the group shares the danger, but not the prize.
 
-- **The jar (proposed):** one big jar of sweets in the middle. Hold your button and sweets pour from it to you. The more people holding, the faster it tilts. Let go and you keep what you have so far.
-- **If it tips over,** that jar is lost. Nobody can see exactly when it will go, but it wobbles more as it gets close.
+- **The jar:** one big jar of sweets in the middle. Hold your button and sweets pour from it to you. The more people holding, the faster it tilts. Let go and you stop collecting; you keep what you have if the jar stays up.
+- **If it tips over, everyone loses** what they took from that jar, even those who had let go (M, 2026-12-22: "more shouting that way"). Nobody can see exactly when it will go, but it wobbles more as it gets close.
 - **Five jars,** most sweets wins. One button, so four can play on two joysticks.
-- **Ask Michael:** when it tips, does everyone lose their sweets from that jar, or only those still holding?
+
+## 12. Outbid
+
+The name is still to come. A jar of sweets is shown for a few seconds, too many to count. Each player in turn guesses how many, and can see every guess made before theirs.
+
+- **No two guesses the same,** so you can go one above somebody, which is the fun of it.
+- **Going last is the best place,** so the order changes and everyone goes last once: two jars for two players, four for four.
+- **Setting a guess (proposed):** up and down, then press, with the mirrored bar as the time limit. On paddles, turn the knob and press. One joystick is enough, passed round.
+- **It may run long:** four players and four jars is sixteen guesses, which is over the 35 seconds the other games take. To be timed.
+- **Ask Michael:** closest without going over, or closest either side?
