@@ -29,7 +29,8 @@ The screen says a time: **12 SECONDS**. Everyone holds the button down, and the 
 - **Times:** a different one each round, from 5 to 30 seconds.
 - **To put you off:** a beat that slowly drifts away from a second.
 - **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time.
-- **Ask Michael:** does the screen show when someone else has let go? It adds nerves, but it gives a hint too.
+- **Seeing others let go:** yes (M, 2026-12-22). When you let go, your sweet drops down, so everyone still holding sees it and may start to doubt their own count. It adds to the excitement.
+- **Ask Michael:** a HIDDEN round now and then, where nobody can see who has let go?
 
 ## 2. How many?
 
