@@ -53,7 +53,11 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
 - **Who wins:** whoever holds it at the bang is out, then again until one is left. The order of going out gives the medals.
 - **Stops button-mashing:** you must hold it for half a second before you can pass.
 - **With one real joystick:** the joystick itself could be the potato, handed round the room. The game cannot know who has it, so the players would tell it.
-- **Ask Michael:** does it always go to the next player, or can you choose who gets it?
+- **Who gets it (proposed, from M's thoughts):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
+  - **Four joysticks (Quadtari):** the sweets sit at the top, bottom, left and right of the screen. Push towards the one you want.
+  - **Two pairs of paddles:** turn the knob to swing an arrow round to a player, press the button to throw.
+  - **Four people on two joysticks:** next player only, because each person has only a lever or a button.
+  - **One joystick as the potato:** push towards a player, then hand them the stick. The fuse keeps running while you do. The game knows who has the stick because you told it.
 
 ## 4 to 11
 
