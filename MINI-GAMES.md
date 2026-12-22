@@ -11,7 +11,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | agreed |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
-| 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | idea |
+| 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
 | 7 | **Catch** | Things drop from a ledge into four places | Left, right | Yes: catch a number | idea |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | idea |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
@@ -89,7 +89,7 @@ Your sweet runs left and right along the ground. Get under the sack and press to
 - **A second sack comes in, then a third,** for everyone at the same moments.
 - **Each player has a strip of the screen**, with their own ground, sweet and sack, so nobody is nearer the ground than anyone else. Four players and four sacks moving at once is too many for the 2600 in one picture; four strips stacked can reuse the same two sprites down the screen.
 - **Alone on the board:** reach a number of kicks.
-- **Ask Michael:** when you drop it, are you out (last one kicking wins), or do you carry on, with most kicks in 30 seconds winning?
+- **Drop it and carry on (M, 2026-12-22):** most kicks in about 30 seconds wins. A dropped sack is gone; you may still have others in the air. With none left, a new sack drops in after a short pause.
 
 ## 7 to 11
 

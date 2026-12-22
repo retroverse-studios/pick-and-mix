@@ -68,3 +68,7 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Shoot-out agreed.** Five draws, a bell with a flash, a false bell now and then. Michael chose that pressing early puts you last in that draw only.
 
 **Duck shoot agreed.** Michael asked whether split rows would make the lower ones easier, and put forward ducks in each player's colour in one sky, scoring only your own. He thought about rewarding precision and penalising a rival's duck, then settled on the simple rule: hit a rival's duck and it is gone, you score only for your own, no option. "It's just a game, don't make it too flexible."
+
+**Hacky sack agreed.** A strip each. Michael: carry on after a drop, "as you might have other sacks in the air; if no other sack, small delay, and new sack." Most kicks wins.
+
+**Mac files in `.git`.** Git warned about `._` files in `.git/objects/pack`. These are the extra files macOS writes on this drive (exFAT). `.gitignore` already had `._*`, and none were in the repository or on GitHub. The 52 inside `.git` were checked (each starts with the AppleDouble header) and removed; `git fsck` is clean. They will come back while the repo lives on this drive.
