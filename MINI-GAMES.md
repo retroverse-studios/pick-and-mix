@@ -17,6 +17,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
 | 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
 | 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
+| 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Left, right, button | No | idea (M: kept out of How many?) |
 
 The one-press games come first: four people can play them on two joysticks (see Controllers in [`SPEC.md`](SPEC.md)).
 
@@ -40,7 +41,8 @@ Stars, balls and squares fall for about eight seconds. The screen clears and nam
 - **Later questions:** which came most, which came last, which never came.
 - **The reveal:** that shape falls again on its own, with the count going up.
 - **To test:** how many shapes can be on screen without flicker, because flicker would spoil the count.
-- **Ask Michael:** do we see each other's numbers while choosing?
+- **Others' numbers:** hidden (M, 2026-12-22). The screen is shared, so the game can only make peeking hard, not stop it.
+- **Proposed way to hide them, TAP IT IN:** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and the screen shows only a tick beside each player that something came in. No sound for each tap, or everyone could count yours. Stop tapping for two seconds and you are locked in. It needs one button only, so it works for four on two joysticks.
 
 ## 3. Hot potato
 
