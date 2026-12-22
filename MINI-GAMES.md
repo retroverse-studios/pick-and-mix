@@ -12,7 +12,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
-| 7 | **Catch** | Things drop from a ledge into four places | Left, right | Yes: catch a number | idea |
+| 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | idea |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | idea |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
 | 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
@@ -91,11 +91,19 @@ Your sweet runs left and right along the ground. Get under the sack and press to
 - **Alone on the board:** reach a number of kicks.
 - **Drop it and carry on (M, 2026-12-22):** most kicks in about 30 seconds wins. A dropped sack is gone; you may still have others in the air. With none left, a new sack drops in after a short pause.
 
-## 7 to 11
+## 7. Catch
+
+Sweets drop from a ledge in Game & Watch style. Move left and right to catch them, and dodge the odd brick. Kept in, with this twist, so it is not a second Hacky sack (M, 2026-12-22).
+
+- **A strip each,** as in Hacky sack, and every strip gets the same drops at the same moments. So it does not matter which sweet falls where: everyone gets the same.
+- **The sweets in your strip are your own kind** (lolly, toffee, jelly baby, allsort), only so you can find your strip at a glance.
+- **Proposed scoring:** each sweet 1. Now and then a big sweet worth 3, the same moment for everyone. Catch a brick and you are dazed for a second, so you miss what comes next.
+- **Alone on the board:** catch a number.
+
+## 8 to 11
 
 Worked out when we get to them.
 
-- **Catch:** a strip of the screen for each player, four stacked. The first test of four pictures at once.
 - **Stack:** the part that hangs over is cut off, so the pile gets narrower.
 - **Copy me:** the four players' notes are the four notes.
 - **Secret doors:** nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.
