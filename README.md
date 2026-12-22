@@ -11,7 +11,7 @@ One cartridge, two ways to play:
 
 It is meant to work with two joysticks, two sets of paddles, or four joysticks on a Quadtari.
 
-**Status, 2026-12-22:** a specification, a list of mini-games, and a sketch of *Hold it* on the web page. The cartridge comes next.
+**Status, 2026-12-22:** a specification, a list of mini-games, and a sketch of *Hold it* on the web page. The first test cartridge has *Hold it* for two players, from joining in to the medal table. *How many?* and *Hot potato* come next.
 
 ## Read
 
@@ -20,6 +20,7 @@ It is meant to work with two joysticks, two sets of paddles, or four joysticks o
 | [`SPEC.md`](SPEC.md) | The two ways to play, the podium, the medal table and the controllers: what is decided, what is proposed |
 | [`MINI-GAMES.md`](MINI-GAMES.md) | The list of mini-games, to be worked through one at a time |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | The games this one learns from |
+| [`cart/`](cart/) | The cartridge, in 6507 assembly. `sh tools/cart.sh` builds `build/pick-and-mix.a26` with [dasm](https://dasm-assembler.github.io/), and `sh tools/cart.sh check` plays it without a window, with the [6502.ts](https://github.com/6502ts/6502.ts) emulator |
 | [`site/`](site/) | The web page. `sh tools/site.sh` draws its pictures and makes pages from these documents, with the studio's [landing kit](https://github.com/retroverse-studios/landing-kit) |
 | [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |

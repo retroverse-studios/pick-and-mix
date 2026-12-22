@@ -370,15 +370,16 @@ def scene():
     return im
 
 
-os.makedirs(OUT, exist_ok=True)
-for n, (c, t) in PLAYERS.items():
-    sprite_png(n, t, c, 8, 5)
-for n, t in GAMES.items():
-    sprite_png("game-" + n, t, "#2b0a1e", 8, 5)
-s = scene()
-s.resize((W * 8, H * 5), Image.NEAREST).save(os.path.join(OUT, "podium.png"), optimize=True)
-# the card shown when the page is shared, 1200 by 630
-card = Image.new("RGB", (1200, 630), rgb(SKY))
-card.paste(s.resize((1200, 590), Image.NEAREST), (0, 0))
-card.paste(card.crop((0, 570, 1200, 590)).resize((1200, 60), Image.NEAREST), (0, 570))
-card.save(os.path.join(OUT, "card.png"), optimize=True)
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for n, (c, t) in PLAYERS.items():
+        sprite_png(n, t, c, 8, 5)
+    for n, t in GAMES.items():
+        sprite_png("game-" + n, t, "#2b0a1e", 8, 5)
+    s = scene()
+    s.resize((W * 8, H * 5), Image.NEAREST).save(os.path.join(OUT, "podium.png"), optimize=True)
+    # the card shown when the page is shared, 1200 by 630
+    card = Image.new("RGB", (1200, 630), rgb(SKY))
+    card.paste(s.resize((1200, 590), Image.NEAREST), (0, 0))
+    card.paste(card.crop((0, 570, 1200, 590)).resize((1200, 60), Image.NEAREST), (0, 570))
+    card.save(os.path.join(OUT, "card.png"), optimize=True)

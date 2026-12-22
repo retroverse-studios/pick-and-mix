@@ -1,0 +1,150 @@
+// Plays the cartridge without a window, two joysticks and all, and checks what happens.
+//   node tools/check_cart.mjs [--shots FOLDER]
+// Needs the 6502.ts emulator: set EMU to a folder whose node_modules holds it.
+import { createRequire } from 'node:module';
+import { deflateSync, crc32 } from 'node:zlib';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const EMU = process.env.EMU ?? path.join(os.homedir(), '.claude/skills/atari-2600/scripts');
+const require = createRequire(path.join(EMU, 'x.js'));
+const un = (m) => { while (m && typeof m === 'object' && 'default' in m) m = m.default; return m; };
+const S = '6502.ts/lib/machine/stella/';
+const [Board, Config, Factory] = ['Board', 'Config', 'cartridge/CartridgeFactory'].map((n) => un(require(S + n)));
+const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), '..');
+const rom = new Uint8Array(fs.readFileSync(path.join(root, 'build/pick-and-mix.a26')));
+const sym = new Map(fs.readFileSync(path.join(root, 'build/pick-and-mix.sym'), 'utf8').split('\n').map((l) => l.split(/\s+/)).filter((l) => /^[0-9a-f]{4}$/i.test(l[1] ?? '')).map((l) => [l[0], parseInt(l[1], 16)]));
+const at = process.argv.indexOf('--shots');
+const shots = at > 0 ? process.argv[at + 1] : null;
+if (shots) fs.mkdirSync(shots, { recursive: true });
+
+const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6;
+
+async function console_() {
+  const board = new Board(Config.create({ tvMode: 0 }), await new Factory().createCartridge(rom));
+  const video = board.getVideoOutput(), bus = board.getBus(), w = video.getWidth(), h = video.getHeight();
+  const c = { frames: 0, odd: [], last: null };
+  let line = 0, before = 0;
+  video.setSurfaceFactory(() => { const px = new Uint32Array(w * h); const f = { getWidth: () => w, getHeight: () => h, getBuffer: () => px, getByteOrder: () => 0, fill: (v) => (px.fill(v), f) }; return f; });
+  video.newFrame.addHandler((s) => {
+    c.last = new Uint32Array(s.getBuffer());
+    const n = line - before; before = line; c.frames++;
+    if (c.frames > 60 && n !== 262) c.odd.push([c.frames, n, c.get('state')]);
+  });
+  c.get = (n, i = 0) => bus.peek(sym.get(n) + i);
+  c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
+  const pads = [board.getJoystick0(), board.getJoystick1()];
+  c.fire = (p, on) => pads[p].getFire().toggle(on);
+  c.reset = (on) => board.getControlPanel().getResetButton().toggle(on);
+  c.run = (n) => { const end = c.frames + n; let guard = 0; while (c.frames < end) { board.tick(228); line++; if (++guard > n * 1000 + 5000) throw new Error('the picture stopped'); } };
+  c.until = (s, max = 4000) => { let n = 0; while (c.get('state') !== s) { c.run(1); if (++n > max) throw new Error(`never reached state ${s}, still in ${c.get('state')}`); } };
+  c.press = (p) => { c.fire(p, true); c.run(6); c.fire(p, false); c.run(6); };
+  c.skip = (s) => { let n = 0; while (c.get('state') !== s) { c.run(24); if (c.get('state') !== s) c.press(0); if (++n > 200) throw new Error(`never skipped to state ${s}`); } };   // fire moves things on
+  c.shot = (name) => { if (shots) { c.run(1); fs.writeFileSync(path.join(shots, name + '.png'), png(c.last, w, h)); } };
+  board.boot();
+  c.run(70);
+  return c;
+}
+
+function png(px, w, h) {
+  const W = w * 4, H = h * 2, raw = Buffer.alloc((W * 3 + 1) * H);
+  let o = 0;
+  for (let y = 0; y < H; y++) { raw[o++] = 0; for (let x = 0; x < W; x++) { const p = px[(y >> 1) * w + (x >> 2)]; raw[o++] = p & 255; raw[o++] = (p >> 8) & 255; raw[o++] = (p >> 16) & 255; } }
+  const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), s = Buffer.alloc(4); l.writeUInt32BE(d.length); s.writeUInt32BE(crc32(b)); return Buffer.concat([l, b, s]); };
+  const head = Buffer.alloc(13); head.writeUInt32BE(W, 0); head.writeUInt32BE(H, 4); head[8] = 8; head[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
+const pair = (c, n) => [c.get(n), c.get(n, 1)];
+const steady = (c) => {      // sum up as state: lines x frames
+  const n = {}; for (const [, l, s] of c.odd) n[`state ${s}: ${l} lines`] = (n[`state ${s}: ${l} lines`] ?? 0) + 1;
+  same(n, {}, 'frames that were not 262 lines');
+};
+
+// Two people play one round. off = how many frames early (-) or late (+) each lets go.
+function round(c, off, look) {
+  c.until(READY); c.run(5);
+  const goal = c.get('target') * 60, kind = c.get('kind');
+  if (goal < 300 || goal > 1800) throw new Error(`a time of ${goal / 60} seconds`);
+  look?.('ready', c);
+  c.fire(0, true); c.run(20); c.fire(0, false); c.run(20);
+  same(c.get('state'), READY, 'letting go before everyone holds must not start the clock');
+  c.fire(0, true); c.run(3); c.fire(1, true); c.until(HOLD);
+  const t0 = c.frames, first = off[0] <= off[1] ? 0 : 1;
+  c.run(30); look?.('hold', c);
+  const go = (p) => { while (c.frames - t0 < goal + off[p] - 1) c.run(1); c.fire(p, false); };
+  go(first);
+  const gap = Math.abs(off[0] - off[1]);
+  if (gap > 30) { c.run(25); same(c.get('ty', first), kind === 1 ? sym.get('HANG') : 0, `kind ${kind}: does the first to let go drop where all can see`); look?.('let-go', c); }
+  go(1 - first);
+  c.until(REVEAL); c.run(3);
+  if (process.env.SHOW) console.log(off, [0, 1].map((p) => [c.get('over', p), c.get('err', p)]));
+  return { goal, kind };
+}
+
+const parts = {
+  async party() {
+    const c = await console_();
+    c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
+    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing
+    const plays = [[[-40, 10], [1, 0]], [[25, 90], [0, 1]], [[-100, 8], [0, 2]], [[-30, -30], [0, 0]], [[70, -20], [1, 0]]];
+    const pts = [0, 0];
+    for (const [i, [off, want]] of plays.entries()) {
+      c.until(READY); if (i) c.set('target', 5 + i);
+      const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
+      same(kind, [0, 1, 2, 0, 1][i], 'kind of round');
+      const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
+      e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
+      same(pair(c, 'place'), want, `round ${i + 1}, places`);
+      c.run(300); c.shot(`round${i + 1}-reveal`);
+      want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; });
+      same(pair(c, 'points'), pts, 'points');
+      c.until(PODIUM); c.run(90); c.shot(`round${i + 1}-podium`);
+      same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
+      c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
+    }
+    c.until(FINAL); c.run(100); c.shot('final');
+    same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
+    c.press(1); c.until(TITLE); steady(c);
+    return `a party of five rounds, points ${pts.join(' to ')}`;
+  },
+  async rules(part_cases) {
+    const c = await console_(); c.press(0); c.press(1);
+    const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];
+    for (const [kind, off, want] of cases) {
+      c.until(READY); c.set('kind', kind); c.set('target', 5);
+      round(c, off); same(pair(c, 'place'), want, `kind ${kind}, off by ${off}`);
+      c.set('round', 1); if (want[0] === 2 && want[1] === 2) { c.until(PODIUM); c.run(80); c.shot('nobody'); }
+      c.skip(READY);
+    }
+    steady(c); return `${cases.length} close calls, over and under`;
+  },
+  async computer() {
+    const c = await console_(); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
+    const seen = [];
+    for (let i = 0; i < 6; i++) {
+      if (i) c.skip(READY); c.set('target', 5 + i); c.set('round', 1 + (i % 3)); c.run(50); c.fire(1, true); c.until(HOLD); c.run((5 + i) * 60); c.fire(1, false); c.until(REVEAL);
+      seen.push(c.get('esec') + c.get('ehun') / 256); if (c.get('esec') > 1) throw new Error('the computer is hopeless: ' + seen);
+    }
+    c.reset(true); c.run(5); c.reset(false); same([c.get('state'), ...pair(c, 'points')], [TITLE, 0, 0], 'RESET');
+    steady(c); return 'the computer takes a seat and plays, and RESET goes back to the title';
+  },
+  async forever() {
+    const c = await console_(); c.press(0); c.press(1); c.until(READY); c.run(5); c.set('target', 30); c.fire(0, true); c.fire(1, true);
+    c.until(HOLD); c.run(200); c.set('clock', 14, 1);          // skip ahead to a minute
+    c.until(REVEAL, 700); c.run(400); c.shot('forever'); steady(c); return 'holding for ever ends by itself';
+  },
+};
+// Each part runs in a process of its own, all at once.
+const one = process.argv.indexOf('--part');
+if (one > 0) {
+  try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
+  process.exit(0);
+}
+const codes = await Promise.all(Object.keys(parts).map((n) => new Promise((done) => {
+  spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' }).on('exit', done);
+})));
+process.exit(codes.some((c) => c) ? 1 : 0);

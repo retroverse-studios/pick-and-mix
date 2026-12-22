@@ -36,12 +36,13 @@
   <article class="doc">
 <p>Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.</p>
 <h2 id="where-the-project-is">Where the project is</h2>
-<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. The cartridge, its art and its sound have not been started.</p>
+<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A first test cartridge has that mini-game, <em>Hold it</em>, for two players.</p>
 <h2 id="what-generative-ai-models-did">What generative AI models did</h2>
 <ul>
 <li><strong>Design.</strong> Wrote the specification, the list of mini-games, the prior-art list, the journal and the README. Proposed the rule that every mini-game uses left, right and one button or less, the medal points, the kinds of square on the board, and some of the mini-games. <a href="mini-games.html"><code>MINI-GAMES.md</code></a> marks which ones are mine.</li>
 <li><strong>Name.</strong> Proposed Pick &amp; Mix, among others.</li>
 <li><strong>Web page.</strong> Wrote the page, its words and the browser sketch of <em>Hold it</em>, and drew the pictures dot by dot in a script.</li>
+<li><strong>Cartridge.</strong> Wrote the 6507 assembly, the letters, the sweets and the sounds of the first test cartridge, and the program that tests it.</li>
 <li><strong>Research.</strong> Searched for earlier games of this kind, and read the Stella emulator's source to learn how a program can tell which controllers are plugged in.</li>
 </ul>
 <p>More than one model may be used as the work goes on.</p>
@@ -49,11 +50,12 @@
 <p>I brought the idea: a party game for the 2600 with a board, mini-games and badges to win, with small games in the manner of the <em>Game &amp; Watch</em> series. I chose generic mini-games over ones tied to our other games. The shoot-out, the duck shoot, hacky sack, hot potato, guessing a time by holding the button, and counting a shape that is only named afterwards are mine. So are the podium after each game, the medals and the tally. I decided that the party and the board are one cartridge with the same mini-games, and that it should take joysticks, paddles or a Quadtari. I chose the name, and asked that players choose which games they play and how many, with some ready-made choices.</p>
 <p>I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a> are.</p>
 <h2 id="what-ai-did-not-make">What AI did not make</h2>
-<p>The games this one learns from, credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>, the Quadtari, and the <a href="https://stella-emu.github.io/">Stella</a> emulator.</p>
+<p>The games this one learns from, credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>, the Quadtari, the <a href="https://dasm-assembler.github.io/">dasm</a> assembler, the <a href="https://github.com/6502ts/6502.ts">6502.ts</a> emulator that the tests run on, and the <a href="https://stella-emu.github.io/">Stella</a> emulator.</p>
 <h2 id="how-the-work-is-checked">How the work is checked</h2>
 <ul>
-<li>When there is a cartridge, I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.</li>
-<li>I check the work by playing it. I do not review the code line by line; automated checks will do that job, and they will be described here when the first ones are written.</li>
+<li>I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.</li>
+<li>I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</li>
+<li>The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of five rounds, close calls to a sixtieth of a second, ties, going over, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.</li>
 <li>The web page is checked by a script that plays rounds of <em>Hold it</em> for one to four players in a browser, and by the landing kit's check of every link and page.</li>
 </ul>
 <p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/pick-and-mix/issues">open an issue</a> or send a pull request.</p>

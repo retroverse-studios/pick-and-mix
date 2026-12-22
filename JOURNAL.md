@@ -88,3 +88,9 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **All together agreed.** One jar, and when it tips everyone loses what they took from it. Michael: "Everyone loses, more shouting that way."
 
 **Outbid agreed,** closest without going over, "like the show." All twelve games now have rules. None has been built for the console.
+
+**The first cartridge.** Michael was happy with the players as sweets: "Happy, start building." *Hold it* is built for two players on two joysticks, with joining, five rounds (normal, hidden, don't go over, normal, hidden), the podium, the medal table and a champion. Your sweet hangs from a bar while you hold, and drops when you let go. If only one person joins, the computer takes the other seat.
+
+**What went wrong on the way.** The seconds and hundredths were worked out wrongly past the first few seconds, and silver could turn into gold in a "don't go over" round; both were found by reading the code again before it first ran. The reveal took a different number of lines as the bars grew, which would have made the picture jump on a real TV; each bar now has a fixed time to be worked out in. The first medals looked like ox heads and are now coins.
+
+**Size.** 4K, with 70 bytes left. Much of it is shared by every game: the letters, the podium, the table. The next game needs an 8K cartridge.

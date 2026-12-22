@@ -6,7 +6,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 
 | # | Game | In one line | Needs | Works alone on the board? | Stage |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | agreed |
+| 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | built |
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | agreed |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | agreed |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |

@@ -131,6 +131,8 @@ Every console switch the game uses also has a place on the options screen, and t
 
 ## First test
 
+Built so far (2026-12-22): joining, *Hold it* in all three kinds of round, the podium, the medal table and a champion after five rounds. If only one person joins, the computer takes the other seat after five seconds. It fills a 4K cartridge, with 70 bytes left, so the next game needs a bigger one.
+
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 
 ## Open
