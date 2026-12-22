@@ -78,8 +78,9 @@ Ducks cross the screen. Your gun is fixed at the bottom and cannot move, so you 
 - **One shot in the air at a time**, so pressing over and over does not help.
 - **Who wins:** most ducks. Fewest shots breaks a tie.
 - **Alone on the board:** hit a set number.
-- **Proposed, each player has their own row:** the screen is split into a strip per player, and every strip gets the same ducks at the same moments. It is fair, and it shows whether four pictures at once fit on the screen. The other way is one shared sky where the first to hit a duck takes it, which is livelier, but the gun the ducks reach first has the advantage.
-- **Ask Michael:** own row each, or one shared sky?
+- **One sky, ducks in each player's colour (M, 2026-12-22):** the guns stand in a line along the bottom. Every duck is one player's colour, and only its owner scores for it, so the gun a duck reaches first has no advantage. The other colours get in the way of your eye. Each player gets the same number of ducks. (Split rows were the other idea: fair, but dull, and Michael asked whether the lower rows would be easier.)
+- **Four shots at once:** the 2600 has only three small moving objects for shots. The guns never move, so each shot can be drawn by the background graphics in its gun's column instead. To be tried.
+- **Ask Michael:** if you hit someone else's duck, is it just gone (they lose that chance), or does nothing happen?
 
 ## 6 to 11
 
