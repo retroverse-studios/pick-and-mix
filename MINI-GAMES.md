@@ -35,7 +35,7 @@ The screen says a time: **12 SECONDS**. Everyone holds the button down, and the 
 
 ## 2. How many?
 
-Stars, balls and squares fall for about eight seconds. The screen clears and names one: **HOW MANY STARS?** Set your number and press.
+Stars, balls and squares fall for about eight seconds. The screen clears and names one: **HOW MANY STARS?** Tap fire once for each one you saw.
 
 - **Who wins:** closest. The shape is a surprise (M), so you choose what to watch.
 - **Later questions:** which came most, which came last, which never came.
@@ -52,8 +52,8 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
 
 - **Who wins:** whoever holds it at the bang is out, then again until one is left. The order of going out gives the medals.
 - **Stops button-mashing:** you must hold it for half a second before you can pass.
-- **With one real joystick:** the joystick itself could be the potato, handed round the room. The game cannot know who has it, so the players would tell it.
-- **Who gets it (proposed, from M's thoughts):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
+- **With one real joystick:** the joystick itself could be the potato, handed round the room.
+- **Who gets it (agreed 2026-12-22):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
   - **Four joysticks (Quadtari):** the sweets sit at the top, bottom, left and right of the screen. Push towards the one you want.
   - **Two pairs of paddles:** turn the knob to swing an arrow round to a player, press the button to throw.
   - **Four people on two joysticks:** next player only, because each person has only a lever or a button.
