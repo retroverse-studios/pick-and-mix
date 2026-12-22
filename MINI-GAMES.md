@@ -9,7 +9,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | agreed |
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | agreed |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | agreed |
-| 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | idea |
+| 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | idea |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | idea |
 | 7 | **Catch** | Things drop from a ledge into four places | Left, right | Yes: catch a number | idea |
@@ -66,16 +66,25 @@ The sweets stand in a row, facing the bell. A wait of two to six seconds, never 
 - **Draws:** five in a game, about five seconds each. A draw gives places by how quickly each player pressed, counted in sixtieths of a second. The places add up to the game's result, like the medal table.
 - **The bell:** a sound and a flash of the whole screen together, so it is fair to anyone who can't hear well or isn't looking.
 - **False bell:** now and then a different sound with no flash, a clunk instead of a ring. Press on it and that counts as pressing early.
-- **Press early:** you come last in that draw (proposed). Your sweet falls over and gets up for the next draw.
+- **Press early:** you come last in that draw (M, 2026-12-22), and play on in the next. Your sweet falls over and gets up for the next draw.
 - **Same sixtieth:** a tie, and both share the place.
 - **Alone on the board:** against the computer, which presses after a time that gets a little quicker each draw.
-- **Ask Michael:** does pressing early only lose that draw, or put you out of the whole game?
 
-## 5 to 11
+## 5. Duck shoot
+
+Ducks cross the screen. Your gun is fixed at the bottom and cannot move, so you press when a duck is about to come over it. The shot takes a moment to rise, so you must aim ahead.
+
+- **Each duck has its own speed**, and some bob up and down. A wave every few seconds, about 30 seconds in all.
+- **One shot in the air at a time**, so pressing over and over does not help.
+- **Who wins:** most ducks. Fewest shots breaks a tie.
+- **Alone on the board:** hit a set number.
+- **Proposed, each player has their own row:** the screen is split into a strip per player, and every strip gets the same ducks at the same moments. It is fair, and it shows whether four pictures at once fit on the screen. The other way is one shared sky where the first to hit a duck takes it, which is livelier, but the gun the ducks reach first has the advantage.
+- **Ask Michael:** own row each, or one shared sky?
+
+## 6 to 11
 
 Worked out when we get to them.
 
-- **Duck shoot:** each duck has its own speed. Fewest shots breaks a tie.
 - **Hacky sack:** a second sack comes in, then a third.
 - **Catch:** a strip of the screen for each player, four stacked. The first test of four pictures at once.
 - **Stack:** the part that hangs over is cut off, so the pile gets narrower.

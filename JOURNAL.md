@@ -62,3 +62,7 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Test fixed.** The page test's tie (two players letting go at the same moment) failed once in three. The test clock still ran in real time between the two key releases; it now moves only when the test moves it. Six runs at once all passed.
 
 **How many? agreed.** Michael wants the guesses hidden, and asked how, on one shared screen. Proposed and taken: TAP IT IN, one tap of fire per shape, no number shown. His idea for the time to tap: "a solid bar decreasing from the end towards the middle (like a mirrored timer), no need to use numbers." When it is gone, the guesses show. Because the answer now takes one button, How many? joins the One button bag. *The Price Is Right* way, where you see the guesses before yours, is kept for another game (Outbid, name to come).
+
+**Hot potato agreed.** Michael: with two players, choosing and passing to the next are the same; with one joystick handed round, choosing still works, and the time lost handing it over is part of it; and asked whether choosing works on paddles. It does: turn the knob to aim, press to throw. So you choose wherever the controllers let you.
+
+**Shoot-out agreed.** Five draws, a bell with a flash, a false bell now and then. Michael chose that pressing early puts you last in that draw only.
