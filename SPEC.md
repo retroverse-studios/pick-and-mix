@@ -23,7 +23,7 @@ Proposed: after everyone has joined, one screen asks two things.
 | --- | --- | --- |
 | **ASSORTED** | Everything | The one it starts on, so fire twice starts a party |
 | **ONE BUTTON** | Hold it, How many?, Hot potato, Shoot-out, Duck shoot, Stack, Secret doors, All together | New players, and four people on two joysticks |
-| **HEADS** | Hold it, How many?, Copy me, Secret doors | Watching, counting and guessing |
+| **HEADS** | Hold it, How many?, Copy me, Secret doors, Outbid | Watching, counting and guessing |
 | **HANDS** | Duck shoot, Hacky sack, Catch, Stack | Quick fingers |
 | **YOUR MIX** | You tick them | Everyone else |
 

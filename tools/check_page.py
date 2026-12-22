@@ -94,8 +94,8 @@ def hold(browser, errors):
 def bag(browser, errors):
     page = open_page(browser, errors)
     on = lambda: page.locator('#bins [aria-pressed="true"]').count()
-    assert on() == 11
-    for m, k in (("one", 8), ("heads", 4), ("hands", 4), ("assorted", 11)):
+    assert on() == 12
+    for m, k in (("one", 8), ("heads", 5), ("hands", 4), ("assorted", 12)):
         page.click(f'[data-m="{m}"]'); assert on() == k, (m, on())
     page.click('[data-m="hands"]'); page.click('[data-g="duck"]')
     assert on() == 3 and page.locator('#mixes [aria-pressed="true"]').count() == 0

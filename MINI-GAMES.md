@@ -17,7 +17,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | agreed |
 | 10 | **Secret doors** | Pick a door that nobody else picks | One press (tap it in) | No | agreed |
 | 11 | **All together** | Take sweets from one jar, but don't tip it over | One press | No | agreed |
-| 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Left, right, button | No | idea (M: kept out of How many?) |
+| 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Up, down, button | No | agreed |
 
 The one-press games come first: four people can play them on two joysticks (see Controllers in [`SPEC.md`](SPEC.md)).
 
@@ -145,6 +145,6 @@ The name is still to come. A jar of sweets is shown for a few seconds, too many 
 
 - **No two guesses the same,** so you can go one above somebody, which is the fun of it.
 - **Going last is the best place,** so the order changes and everyone goes last once: two jars for two players, four for four.
-- **Setting a guess (proposed):** up and down, then press, with the mirrored bar as the time limit. On paddles, turn the knob and press. One joystick is enough, passed round.
+- **Setting a guess:** up and down, then press, with the mirrored bar as the time limit. On paddles, turn the knob and press. One joystick is enough, passed round.
 - **It may run long:** four players and four jars is sixteen guesses, which is over the 35 seconds the other games take. To be timed.
-- **Ask Michael:** closest without going over, or closest either side?
+- **Who wins a jar:** closest without going over (M, 2026-12-22: "like the show"). If every guess is over, nobody wins that jar.

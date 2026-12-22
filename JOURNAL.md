@@ -86,3 +86,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **All together rethought.** If everyone wins or loses a medal alike, the medal table does not move. Put forward instead: one shared jar that everyone takes from, and that tips over if they are too greedy.
 
 **All together agreed.** One jar, and when it tips everyone loses what they took from it. Michael: "Everyone loses, more shouting that way."
+
+**Outbid agreed,** closest without going over, "like the show." All twelve games now have rules. None has been built for the console.
