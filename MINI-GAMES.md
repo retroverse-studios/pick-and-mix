@@ -6,7 +6,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 
 | # | Game | In one line | Needs | Works alone on the board? | Stage |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | idea |
+| 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | agreed |
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | Left, right, button | Yes: exactly right | idea |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | idea |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | idea |
@@ -30,7 +30,7 @@ The screen says a time: **12 SECONDS**. Everyone holds the button down, and the 
 - **To put you off:** a beat that slowly drifts away from a second.
 - **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time.
 - **Seeing others let go:** yes (M, 2026-12-22). When you let go, your sweet drops down, so everyone still holding sees it and may start to doubt their own count. It adds to the excitement.
-- **Ask Michael:** a HIDDEN round now and then, where nobody can see who has let go?
+- **HIDDEN round:** now and then (about one round in three), nobody can see who has let go (M, 2026-12-22).
 
 ## 2. How many?
 

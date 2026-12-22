@@ -42,6 +42,7 @@ def open_page(browser, errors):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.clock.install()                       # the test moves the page's clock itself
     page.goto(URL, wait_until="load")
+    page.clock.pause_at(page.evaluate("Date.now()") + 1000)   # time moves only when the test says, so a tie is a true tie
     bad = page.evaluate("Array.from(document.images).filter(i => i.loading !== 'lazy' && !i.naturalWidth).map(i => i.src)")
     assert not bad, bad
     return page
@@ -64,10 +65,15 @@ def hold(browser, errors):
             page.keyboard.up(KEYS[n][0]); page.clock.run_for(3000); page.keyboard.down(KEYS[n][0])
         for k in KEYS[n][1:]:
             page.keyboard.down(k)
+        hidden = "Hidden round" in page.inner_text("#line")
+        assert hidden == (n == 3), (n, hidden)     # rounds 3, 6, 9 of a visit are hidden; this is the third
         now = 0
-        for t, i in sorted((round((target + o) * 1000), i) for i, o in enumerate(offs)):
+        for k, (t, i) in enumerate(sorted((round((target + o) * 1000), i) for i, o in enumerate(offs))):
             page.clock.run_for(t - now); now = t
             page.keyboard.up(KEYS[n][i])
+            if k < n - 1:                          # others still holding: can they see this one let go?
+                held = page.evaluate(f"document.querySelectorAll('#pads .pad')[{i}].classList.contains('down')")
+                assert held == hidden, (n, i, held, hidden)
         assert page.is_visible("#out"), n
         got = [float(x.split()[0]) for x in page.locator("#bars .bar > span").all_inner_texts()]
         assert all(abs(g - abs(o)) < 0.06 for g, o in zip(got, offs)), (n, got, offs)
@@ -77,7 +83,7 @@ def hold(browser, errors):
             for who, pl in zip(["lolly", "toffee", "baby", "allsort"], place):
                 want = [int(pl == m) for m in range(3)] + [max(0, 3 - pl)]
                 assert rows[who] == want, (n, who, rows[who], want)
-        print(f"Hold it, {n} playing, let go {offs}: right")
+        print(f"Hold it, {n} playing, let go {offs}{', hidden round' if hidden else ''}: right")
         page.clock.run_for(2500)
         if n == 4:
             if shots:

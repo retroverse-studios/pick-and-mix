@@ -8,7 +8,7 @@
   var KEYS = { 1: [' '], 2: ['q', 'p'], 3: ['q', 'b', 'p'], 4: ['q', 'c', 'n', 'p'] };
   var $ = function (id) { return document.getElementById(id); };
   var pads = $('pads'), big = $('big'), line = $('line'), go = $('go'), out = $('out');
-  var n = 2, state = 'idle', target = 0, last = 0, start = 0, timer = 0, P = [];
+  var n = 2, state = 'idle', target = 0, last = 0, start = 0, timer = 0, P = [], count = 0, hidden = false;
 
   function say(a, b) { big.textContent = a; line.textContent = b; }
   function keyName(k) { return k === ' ' ? 'SPACE' : k.toUpperCase(); }
@@ -35,29 +35,32 @@
 
   function round() {
     do { target = 5 + Math.floor(Math.random() * 11); } while (target === last);
-    last = target; state = 'ready'; out.hidden = true; pads.hidden = false; go.hidden = true;
+    last = target; count++; hidden = n > 1 && count % 3 === 0; state = 'ready'; out.hidden = true; pads.hidden = false; go.hidden = true;
     P.forEach(function (p) { p.held = null; p.down = false; p.el.classList.remove('down'); });
-    say(target + ' seconds', n === 1 ? 'Hold the button down. Let go when you think the time is up.' : 'Everyone hold your button down. The clock starts when the last one is down.');
+    say(target + ' seconds', n === 1 ? 'Hold the button down. Let go when you think the time is up.'
+      : (hidden ? 'Hidden round: nobody can see who has let go. ' : '') + 'Everyone hold your button down. The clock starts when the last one is down.');
   }
 
   function press(p) {
     if (p.down || (state !== 'ready')) return;
     p.down = true; p.el.classList.add('down');
     if (P.every(function (q) { return q.down; })) {
-      state = 'holding'; start = performance.now(); say(target + ' seconds', 'Holding. Let go when you think the time is up.');
+      state = 'holding'; start = performance.now();
+      say(target + ' seconds', hidden ? 'Hidden round. Let go when you think the time is up.' : 'Holding. Let go when you think the time is up. Watch the others.');
       timer = setTimeout(function () { P.forEach(release); }, (target * 2 + 5) * 1000);
     }
   }
   function release(p) {
     if (!p.down) return;
-    p.down = false; p.el.classList.remove('down');
+    p.down = false;
+    if (state !== 'holding' || !hidden) p.el.classList.remove('down');   // a hidden round keeps every pad looking held
     if (state !== 'holding') return;                       // let go before the clock started
     p.held = (performance.now() - start) / 1000;
     if (P.every(function (q) { return q.held !== null; })) { clearTimeout(timer); reveal(); }
   }
 
   function reveal() {
-    state = 'shown';
+    state = 'shown'; P.forEach(function (p) { p.el.classList.remove('down'); });
     var off = function (p) { return Math.round(Math.abs(p.held - target) * 100); };
     P.forEach(function (p) { p.place = P.filter(function (q) { return off(q) < off(p); }).length; });
     var close = P.slice().sort(function (a, b) { return off(a) - off(b); })[0];

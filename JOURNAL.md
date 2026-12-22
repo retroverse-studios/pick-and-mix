@@ -54,3 +54,9 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **On the page.** A sketch of *Hold it* for one to four people, with bars, a podium and a tally, so the first mini-game can be tried on friends before any of it is written for the console. The players are drawn as sweets. That is a suggestion for the look, not a decision.
 
 **Open.** The look, the names of the bags, and the questions under the first three games.
+
+**Published.** Michael added the address in Cloudflare. GitHub's certificate did not come until the custom address was taken off and put back; HTTPS is now enforced.
+
+**Hold it agreed.** Michael: seeing others let go "add[s] to the excitement and may make other players second guess their guess." So when you let go, the others see it. He took up the suggestion of a hidden round now and then, where nobody can see. The page sketch now makes every third round hidden.
+
+**Test fixed.** The page test's tie (two players letting go at the same moment) failed once in three. The test clock still ran in real time between the two key releases; it now moves only when the test moves it. Six runs at once all passed.
