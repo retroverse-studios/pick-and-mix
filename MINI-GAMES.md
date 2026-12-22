@@ -14,7 +14,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
 | 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
-| 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
+| 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | agreed |
 | 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
 | 11 | **All together** | Everyone wins or everyone loses a medal | To be chosen | No | idea |
 | 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Left, right, button | No | idea (M: kept out of How many?) |
@@ -115,15 +115,22 @@ A block swings from side to side above your pile. Press to drop it. Any part tha
 
 The four sweets light up one after another, each with its own note. Repeat the tune. It grows by one note each time.
 
-- **Four notes, four directions (proposed):** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. On paddles, turn the knob to aim and press.
-- **Everyone answers at once, in silence (proposed):** only a tick shows that a note went in, as in How many?, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
-- **Get it wrong and carry on (proposed):** a point for each tune you get right, about six tunes in a game. Most points wins.
+- **Four notes, four directions:** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. On paddles, turn the knob to aim and press.
+- **Everyone answers at once, in silence (M, 2026-12-22, to be tried):** only a tick shows that a note went in, as in How many?, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
+- **Get it wrong and carry on:** a point for each tune you get right, about six tunes in a game. Most points wins.
 - **Four people on two joysticks:** two heats, because a lever or a button alone cannot pick from four notes.
 - **Alone on the board:** reach a length.
-- **Ask Michael:** everyone at once, or take turns, each player repeating the tune and adding a note of their own?
+- **If that does not play well:** take turns, each player repeating the tune and adding a note of their own.
 
-## 10 to 11
+## 10. Secret doors
 
-Worked out when we get to them.
+A row of numbered doors, one more than there are players. Everyone picks one in secret. Then they all open: alone behind your door, you win what is there. Two or more behind the same door get nothing.
 
-- **Secret doors:** nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.
+- **Pick by tapping (proposed):** tap fire once for door 1, twice for door 2, and so on, while the mirrored bar shrinks. One button, so four can play on two joysticks. A push of the joystick would give your choice away.
+- **Nothing gives the count away:** one steady mark shows that you have started, not a tick for each tap.
+- **Five rounds (proposed),** most points wins.
+- **Ask Michael:** is each door worth a different amount, shown on the door, or are they all the same?
+
+## 11. All together
+
+Worked out when we get to it.

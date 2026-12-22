@@ -78,3 +78,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Stack agreed.** A column each, side by side, in chunky blocks; the swing speeds up; tallest pile wins.
 
 **Hot potato changed.** Reading the list back showed that going out at the bang left players watching, which Shoot-out and Hacky sack had avoided. Michael agreed: everyone stays in, and fewest bangs wins.
+
+**Copy me agreed, to be tried.** Michael: everyone answers at once. Taking turns is kept as the other way if it does not play well.
