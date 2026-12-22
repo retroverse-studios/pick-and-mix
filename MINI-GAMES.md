@@ -12,7 +12,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
-| 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | idea |
+| 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | idea |
 | 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | idea |
 | 10 | **Secret doors** | Pick a door that nobody else picks | Left, right, button | No | idea |
@@ -97,13 +97,22 @@ Sweets drop from a ledge in Game & Watch style. Move left and right to catch the
 
 - **A strip each,** as in Hacky sack, and every strip gets the same drops at the same moments. So it does not matter which sweet falls where: everyone gets the same.
 - **The sweets in your strip are your own kind** (lolly, toffee, jelly baby, allsort), only so you can find your strip at a glance.
-- **Proposed scoring:** each sweet 1. Now and then a big sweet worth 3, the same moment for everyone. Catch a brick and you are dazed for a second, so you miss what comes next.
+- **Scoring (agreed 2026-12-22):** each sweet 1. Now and then a big sweet worth 3, the same moment for everyone. Catch a brick and you are dazed for a second, so you miss what comes next.
 - **Alone on the board:** catch a number.
 
-## 8 to 11
+## 8. Stack
+
+A block swings from side to side above your pile. Press to drop it. Any part that hangs over the block below is cut off, so the pile gets narrower. Miss altogether and your block is gone.
+
+- **Proposed: a column each, side by side.** A pile grows upwards, so strips stacked down the screen would be too short. Four columns across the screen fit.
+- **Drawn with the background graphics,** in chunky blocks, Game & Watch style. Four swinging blocks in one row are more than the 2600's sprites can draw, but the background can.
+- **The swing speeds up a little** with each block, the same for everyone at the same height.
+- **The end:** when your block is cut to nothing, your pile is finished. Tallest pile wins. About 40 seconds at most; when time runs out, piles are measured as they stand.
+- **Alone on the board:** reach a height.
+
+## 9 to 11
 
 Worked out when we get to them.
 
-- **Stack:** the part that hangs over is cut off, so the pile gets narrower.
 - **Copy me:** the four players' notes are the four notes.
 - **Secret doors:** nothing on screen until the reveal. Same door as someone else, no points for either. A paddle hides the choice best.
