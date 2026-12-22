@@ -8,7 +8,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | agreed |
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | agreed |
-| 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | idea |
+| 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | agreed |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | idea |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | idea |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | idea |
@@ -59,11 +59,22 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
   - **Four people on two joysticks:** next player only, because each person has only a lever or a button.
   - **One joystick as the potato:** push towards a player, then hand them the stick. The fuse keeps running while you do. The game knows who has the stick because you told it.
 
-## 4 to 11
+## 4. Shoot-out
+
+The sweets stand in a row, facing the bell. A wait of two to six seconds, never the same, then the bell rings. First to press wins.
+
+- **Draws:** five in a game, about five seconds each. A draw gives places by how quickly each player pressed, counted in sixtieths of a second. The places add up to the game's result, like the medal table.
+- **The bell:** a sound and a flash of the whole screen together, so it is fair to anyone who can't hear well or isn't looking.
+- **False bell:** now and then a different sound with no flash, a clunk instead of a ring. Press on it and that counts as pressing early.
+- **Press early:** you come last in that draw (proposed). Your sweet falls over and gets up for the next draw.
+- **Same sixtieth:** a tie, and both share the place.
+- **Alone on the board:** against the computer, which presses after a time that gets a little quicker each draw.
+- **Ask Michael:** does pressing early only lose that draw, or put you out of the whole game?
+
+## 5 to 11
 
 Worked out when we get to them.
 
-- **Shoot-out:** press early and you are out. A false bell now and then.
 - **Duck shoot:** each duck has its own speed. Fewest shots breaks a tie.
 - **Hacky sack:** a second sack comes in, then a third.
 - **Catch:** a strip of the screen for each player, four stacked. The first test of four pictures at once.
