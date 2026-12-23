@@ -37,7 +37,7 @@ async function console_() {
   c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
   const pads = [board.getJoystick0(), board.getJoystick1()];
   c.fire = (p, on) => pads[p].getFire().toggle(on);
-  c.lever = (p, way) => { const j = pads[p][way === 'left' ? 'getLeft' : 'getRight'](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
+  c.lever = (p, way) => { const j = pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
   c.select = () => { const b = board.getControlPanel().getSelectSwitch(); b.toggle(true); c.run(4); b.toggle(false); c.run(4); };
   c.reset = (on) => board.getControlPanel().getResetButton().toggle(on);
   c.run = (n) => { const end = c.frames + n; let guard = 0; while (c.frames < end) { board.tick(228); line++; if (++guard > n * 1000 + 5000) throw new Error('the picture stopped'); } };
@@ -97,7 +97,7 @@ function count(c, off, look) {
   same(n, all.filter((s) => s === shape).length, 'the answer against the shapes in the table');
   if (n < 3 || n > 15) throw new Error(`asks about ${n}`);
   look?.('soon'); c.until(FALL); const from = c.frames; c.run(200); look?.('fall'); c.until(ASK);
-  const secs = (c.frames - from) / 60; if (secs < 5 || secs > 9) throw new Error(`falls for ${secs} seconds`);
+  const secs = (c.frames - from) / 60; if (secs < 5 || secs > 9.5) throw new Error(`falls for ${secs} seconds`);
   c.run(20); const tap = (p) => { c.fire(p, true); c.run(3); c.fire(p, false); c.run(3); };
   tap(0); c.run(5); same([c.get('hl'), c.get('hr')], [3, 0], 'a step under the one who has started');
   look?.('ask');
@@ -147,7 +147,7 @@ async function party(from, to) {
 async function manyComputer(levels) {
     const c = await console_(); c.lever(0, 'left'); c.press(0); const seen = [];
     for (const [i, level] of levels.entries()) {
-      c.set('round', level); c.until(SOON, 1200); c.run(20); same(c.get('rows'), [10, 14, 20][level], 'how many rows fall'); const n = c.get('answer'); c.until(ASK); c.until(COUNT);
+      c.set('round', level); c.until(SOON, 1200); c.run(20); same(c.get('rows'), [10, 12, 14][level], 'how many rows fall'); const n = c.get('answer'); c.until(ASK); c.until(COUNT);
       same(c.get('guess'), 0, 'nobody tapped'); same(c.get('place', 1), 0, 'the computer beats silence');
       const off = c.get('guess', 1) - n; seen.push(off); if (Math.abs(off) > 2) throw new Error(`the computer is ${off} out`);
       if (i < levels.length - 1) { c.until(PODIUM); c.until(TABLE); }
@@ -155,11 +155,31 @@ async function manyComputer(levels) {
     steady(c); return `the computer counts too, out by ${seen.join(', ')}`;
 }
 
+// The level set by up and down on the title, and what it changes.
+async function levels(level) {
+  const c = await console_(); same(c.get('level'), 1, 'starts at normal');
+  c.lever(0, 'up'); same(c.get('level'), 2, 'up is harder'); c.lever(1, 'up'); same(c.get('level'), 0, 'and round to easy'); c.shot('title-easy');
+  c.lever(1, 'down'); same([c.get('level'), c.get('bag')], [2, 0], 'down goes back, and the games stay');
+  while (c.get('level') !== level) c.lever(0, 'down');
+  c.press(0); c.press(1); const times = [], rows = [], [lo, hi] = [[5, 15], [5, 30], [15, 30]][level];
+  for (let i = 0; i < 4; i++) {
+    c.until(READY); c.run(5); times.push(c.get('target')); c.set('target', 5);
+    c.fire(0, true); c.fire(1, true); c.until(HOLD); c.run(20 + i); c.fire(0, false); c.fire(1, false); c.skip(SOON); c.set('bag', 1); c.set('state', PODIUM); c.skip(READY); c.set('bag', 0); c.set('round', 1);
+    if (i < 3) { c.set('bag', 2); c.set('round', i); c.set('state', TABLE); c.skip(SOON); rows.push([c.get('rows'), c.get('speed')]); c.set('bag', 1); c.set('state', PODIUM); c.skip(READY); c.set('round', 1); }
+    c.set('bag', 0);
+  }
+  if (times.some((t) => t < lo || t > hi)) throw new Error(`level ${level}: times ${times}`);
+  same(rows, [[[8, 2], [10, 2], [12, 2]], [[10, 2], [12, 2], [14, 3]], [[12, 2], [14, 3], [20, 4]]][level], 'rows and speeds');
+  c.reset(true); c.run(5); c.reset(false); same(c.get('level'), level, 'RESET keeps the level');
+  return `level ${['easy', 'normal', 'hard'][level]}: times ${times}, rows and speeds ${rows.join(' then ')}`;
+}
+
 const parts = {
+  easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
     c.lever(0, 'left'); same(c.get('bag'), 2, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
-    c.shot('title-how-many'); c.press(0); c.press(1);
+    c.lever(0, 'up'); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {
       count(c, off, (n) => c.shot(`many${i + 1}-${n}`));
@@ -184,7 +204,7 @@ const parts = {
     steady(c); return `${cases.length} close calls, over and under`;
   },
   async computer() {
-    const c = await console_(); c.lever(1, 'right'); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
+    const c = await console_(); c.lever(1, 'right'); c.lever(1, 'up'); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
     const seen = [];
     for (let i = 0; i < 6; i++) {
       if (i) c.skip(READY); c.set('target', 5 + i); c.set('round', 1 + (i % 3)); c.run(50); c.fire(1, true); c.until(HOLD); c.run((5 + i) * 60); c.fire(1, false); c.until(REVEAL);

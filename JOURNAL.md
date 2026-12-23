@@ -102,3 +102,5 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Choices made while building, for Michael to change.** The two games take turns and a party is six rounds, three of each. Left or right on the title picks both games or only one of them, which is the first small piece of the bag. Colours mean nothing in *How many?*: only the shape counts. More shapes fall, and faster, in each later round.
 
 **What went wrong on the way.** One table was written on a line too long for the assembler, which gave a puzzling message about something else. Holding the button for over a minute took too long to score and stretched one frame; it now counts four seconds at a time. The recount screen first had stray bars above the names.
+
+**Easy, normal, hard.** Michael played it: "overall this is looking good", but *How many?* was perhaps a little fast, and players could choose slow, medium or fast, or easy, normal or hard, with the same setting for other games. It is one level for the whole party, on up and down on the title. Normal is slower than what he played, and that speed is now Hard. In *Hold it* the level changes how long the times are.

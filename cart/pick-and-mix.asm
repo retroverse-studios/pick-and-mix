@@ -109,6 +109,7 @@ tunet     ds 1
 beat      ds 1
 beatt     ds 1
 bag       ds 1          ; 0 both games, 1 Hold it, 2 How many?
+level     ds 1          ; 0 easy, 1 normal, 2 hard
 game      ds 1          ; this round: 0 Hold it, 1 How many?
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
@@ -1183,6 +1184,8 @@ Reset SUBROUTINE
   lda INTIM
   ora #1
   sta rnd
+  lda #1
+  sta level             ; normal
   jsr GoTitle
 
 ; ------------------------------------------------------------ one TV frame
@@ -1470,7 +1473,6 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   lsr                   ; carry clear: SELECT
   lda SWCHA
   eor #$FF
-  and #$CC              ; left and right, both players
   bcs .nosel
   ora #$80
 .nosel
@@ -1478,36 +1480,64 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   eor beat              ; newly pushed?
   sty beat
   and beat
-  beq .same
-  inc bag
-  and #$88
-  bne .right
-  dec bag
-  dec bag
-.right
-  lda bag
-  bpl .notlow
-  lda #2
-.notlow
-  cmp #3
-  bcc .ok
-  lda #0
-.ok
-  sta bag
+  beq .words
+  sta tmp
+  and #$CC
+  beq .level
+  ldx bag
+  lda tmp
+  and #$88              ; right goes on, left goes back
+  jsr Turn
+  stx bag
   lda #64
+  bne .show
+.level
+  ldx level
+  lda tmp
+  and #$11              ; up is harder, down is easier
+  jsr Turn
+  stx level
+  lda #192
+.show
   sta clock
   ldx #T_BLIP
   jsr Play
-.same
-  inc clock             ; the words take turns
-  lda #M_Press
-  bit clock
-  bvc .set
-  ldx bag
-  lda BagMsg,x
+.words
+  inc clock             ; the words take turns: PRESS FIRE, the games, PRESS FIRE, the level
+  lda clock
+  asl
+  rol
+  rol
+  and #3
+  ldx #M_Press
+  lsr
+  bcc .set
+  bne .lev
+  ldy bag
+  ldx BagMsg,y
+  bcs .set
+.lev
+  ldy level
+  ldx LevelMsg,y
 .set
-  sta msg1
+  stx msg1
   rts
+Turn SUBROUTINE                    ; X = 0 to 2, round and round: on when A is not zero, back when it is
+  cmp #0
+  bne .on
+  dex
+  bpl .ok
+  ldx #2
+  rts
+.on
+  inx
+  cpx #3
+  bcc .ok
+  ldx #0
+.ok
+  rts
+LevelMsg
+  .byte M_Easy,M_Normal,M_Hard
 BagMsg
   .byte M_Both,M_HoldIt,M_HowQ
 
@@ -1558,12 +1588,13 @@ HoldRound SUBROUTINE
   tax
   lda KindMsg,x
   sta msg2
-.pick                   ; 5 to 30 seconds, not the same twice
+.pick                   ; not the same twice
   jsr Random
   and #31
-  cmp #26
+  ldx level
+  cmp HoldSpan,x
   bcs .pick
-  adc #5
+  adc HoldFrom,x
   cmp target
   beq .pick
   sta target
@@ -1571,6 +1602,10 @@ HoldRound SUBROUTINE
   sta msg1
   lda #S_READY
   jmp SetState
+HoldFrom                ; 5 to 15 seconds, 5 to 30, 15 to 30
+  .byte 5,5,15
+HoldSpan
+  .byte 11,26,16
 Kinds
   .byte K_NORMAL,K_HIDDEN,K_OVER,K_NORMAL,K_HIDDEN
 KindMsg
@@ -1961,6 +1996,10 @@ HowRound SUBROUTINE
   bcc .lev
   ldx #2
 .lev
+  txa
+  clc
+  adc level
+  tax
   lda HowRows,x
   sta rows
   lda HowSpeed,x
@@ -1978,9 +2017,9 @@ HowRound SUBROUTINE
   lda #S_SOON
   jmp SetState
 HowRows
-  .byte 10,14,20
+  .byte 8,10,12,14,20   ; easy is the first three, normal the middle three, hard the last three
 HowSpeed
-  .byte 2,3,4
+  .byte 2,2,2,3,4       ; half lines a frame
 
 DoSoon SUBROUTINE
   lda answer

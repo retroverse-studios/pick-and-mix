@@ -102,11 +102,17 @@ M_AskBall = 26
   .byte $00,$00,$00,$3C,$37,$6E,$6E,$91,$BE,$00,$00,$00 ;    BALLS?
 M_AskSquare = 27
   .byte $00,$00,$91,$87,$9B,$37,$8C,$4B,$91,$BE,$00,$00 ;   SQUARES?
-M_CStar = 28
+M_Easy = 28
+  .byte $00,$00,$00,$00,$4B,$37,$91,$AF,$00,$00,$00,$00 ;     EASY
+M_Normal = 29
+  .byte $00,$00,$00,$78,$7D,$8C,$73,$37,$6E,$00,$00,$00 ;    NORMAL
+M_Hard = 30
+  .byte $00,$00,$00,$00,$5A,$37,$8C,$46,$00,$00,$00,$00 ;     HARD
+M_CStar = 31
   .byte $00,$00,$00,$91,$96,$37,$8C,$91,$00,$00,$00,$00 ;    STARS
-M_CBall = 29
+M_CBall = 32
   .byte $00,$00,$00,$3C,$37,$6E,$6E,$91,$00,$00,$00,$00 ;    BALLS
-M_CSquare = 30
+M_CSquare = 33
   .byte $00,$00,$00,$91,$87,$9B,$37,$8C,$4B,$91,$00,$00 ;    SQUARES
 MsgLo
   .byte <[Msgs+0]
@@ -140,6 +146,9 @@ MsgLo
   .byte <[Msgs+336]
   .byte <[Msgs+348]
   .byte <[Msgs+360]
+  .byte <[Msgs+372]
+  .byte <[Msgs+384]
+  .byte <[Msgs+396]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -172,6 +181,9 @@ MsgHi
   .byte >[Msgs+336]
   .byte >[Msgs+348]
   .byte >[Msgs+360]
+  .byte >[Msgs+372]
+  .byte >[Msgs+384]
+  .byte >[Msgs+396]
   ALIGN 256
 MixP
   .byte $67,$DD,$4D,$34,$9A,$C8,$08,$65,$FE,$15,$EA,$75,$0C,$73,$D8,$36,$0D,$4A,$38,$C9,$90,$0B,$1B,$61,$B9,$15,$39,$2E,$13,$B9,$4D,$6C

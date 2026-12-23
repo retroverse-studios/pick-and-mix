@@ -29,6 +29,7 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
         ("Both", " BOTH GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
+        ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
         ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES")]
 
 # the falling shapes: 8 dots wide, drawn double width, 18 lines tall

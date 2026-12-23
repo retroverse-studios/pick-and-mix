@@ -30,7 +30,7 @@ The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the 
 
 - I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of six rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
+- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of six rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
 - The web page is checked by a script that plays rounds of *Hold it* for one to four players in a browser, and by the landing kit's check of every link and page.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/pick-and-mix/issues) or send a pull request.

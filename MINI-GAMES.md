@@ -27,7 +27,7 @@ The screen says a time: **12 SECONDS**. Everyone holds the button down, and the 
 
 - **Who wins:** closest, over or under (M suggested both this and the next). Everyone gets a place.
 - **Later round, DON'T GO OVER:** closest under wins, and anyone over is out (M).
-- **Times:** a different one each round, from 5 to 30 seconds.
+- **Times:** a different one each round, from 5 to 30 seconds. Easy stops at 15 and Hard starts there.
 - **To put you off:** a beat that slowly drifts away from a second.
 - **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time.
 - **Seeing others let go:** yes (M, 2026-12-22). When you let go, your sweet drops down, so everyone still holding sees it and may start to doubt their own count. It adds to the excitement.
@@ -40,7 +40,7 @@ Stars, balls and squares fall for about eight seconds. The screen clears and nam
 - **Who wins:** closest. The shape is a surprise (M), so you choose what to watch.
 - **Later questions:** which came most, which came last, which never came.
 - **The reveal:** that shape falls again on its own, with the count going up.
-- **No flicker:** the shapes fall in rows with at most two side by side, so every one is drawn on every frame. 20 places in the first round, 28 in the second and 40 from the third, each time faster. Some places are gaps. It never asks about fewer than 3 or more than 15.
+- **No flicker:** the shapes fall in rows with at most two side by side, so every one is drawn on every frame. Later rounds have more shapes, and the level (Easy, Normal, Hard) sets how many and how fast: see Level in [`SPEC.md`](SPEC.md). Some places in the rows are gaps. It never asks about fewer than 3 or more than 15.
 - **Others' numbers:** hidden (M, 2026-12-22). The screen is shared, so the game can only make peeking hard, not stop it.
 - **TAP IT IN (M, 2026-12-22):** no numbers on screen. Everyone taps fire once for each one they saw, all at the same time, and one steady mark beside each player shows that they have started. No tick or sound for each tap, or everyone could count yours. It needs one button only, so it works for four on two joysticks.
 - **Time to tap (M):** a solid bar across the screen that shrinks from both ends towards the middle. No numbers. When it is gone, the guesses are in. About eight seconds, to be tried. The 2600 can draw this cheaply: its background graphics can mirror the left half onto the right.
