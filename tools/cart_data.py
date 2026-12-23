@@ -1,8 +1,9 @@
-"""Makes cart/data.inc: the letters, words, sweets and title of the cartridge.
+"""Makes cart/data.inc (letters, words, sweets, shapes and title) and cart/rules.inc (tables the rules need).
 
     python3 tools/cart_data.py
 """
 import os
+import random
 from site_art import PLAYERS
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cart", "data.inc")
@@ -15,7 +16,7 @@ FONT = {
 "B": "XX. X.X XX. X.X XX.", "C": ".XX X.. X.. X.. .XX", "D": "XX. X.X X.X X.X XX.", "E": "XXX X.. XX. X.. XXX",
 "F": "XXX X.. XX. X.. X..", "G": ".XX X.. X.X X.X .XX", "H": "X.X X.X XXX X.X X.X", "I": "XXX .X. .X. .X. XXX",
 "J": "..X ..X ..X X.X .X.", "K": "X.X X.X XX. X.X X.X", "L": "X.. X.. X.. X.. XXX", "M": "X.X XXX XXX X.X X.X",
-"N": "XX. X.X X.X X.X X.X", "O": ".X. X.X X.X X.X .X.", "P": "XX. X.X XX. X.. X..", "R": "XX. X.X XX. X.X X.X",
+"N": "XX. X.X X.X X.X X.X", "O": ".X. X.X X.X X.X .X.", "P": "XX. X.X XX. X.. X..", "Q": ".X. X.X X.X XXX .XX", "R": "XX. X.X XX. X.X X.X",
 "S": ".XX X.. .X. ..X XX.", "T": "XXX .X. .X. .X. .X.", "U": "X.X X.X X.X X.X XXX", "V": "X.X X.X X.X X.X .X.",
 "W": "X.X X.X XXX XXX X.X", "X": "X.X X.X .X. X.X X.X", "Y": "X.X X.X .X. .X. .X.", ".": "... ... ... ... .X.",
 "!": ".X. .X. .X. ... .X.", "?": "XX. ..X .X. ... .X.", "*": "..XX .XXX .XXX .XXX ..XX", "+": "XX.. XXX. XXX. XXX. XX..",   # the two halves of a medal
@@ -25,7 +26,25 @@ CODE = {c: i * 5 for i, c in enumerate(FONT)}
 MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidden", "HIDDEN ROUND"), ("Over", "DONT GO OVER"),
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
         ("TWins", "TOFFEE WINS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
-        ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!")]
+        ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
+        ("Both", " BOTH GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
+        ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
+        ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES")]
+
+# the falling shapes: 8 dots wide, drawn double width, 18 lines tall
+SHAPES = {
+"star": "...X.... ...X.... ...X.... ..XXX... ..XXX... XXXXXXX. XXXXXXX. .XXXXX.. .XXXXX.. ..XXX... ..XXX... .XXXXX.. .XXXXX.. .XX.XX.. XX...XX. XX...XX. X.....X. X.....X.",
+"ball": "..XX.... ..XX.... .XXXX... .XXXX... XXXXXX.. XX.XXX.. X.XXXX.. X.XXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. .XXXX... .XXXX... ..XX.... ..XX....",
+"square": "XXXXXXX. " * 3 + "XX...XX. " * 12 + "XXXXXXX. " * 3,
+}
+
+
+def mix():
+    """256 falling shapes in a fixed order: bits 0-1 shape (0 is a gap), 2-4 across, 5-6 down, 6-7 colour."""
+    r = random.Random(2600)
+    kinds = [0] * 40 + [1] * 72 + [2] * 72 + [3] * 72
+    r.shuffle(kinds)
+    return [k | r.randrange(64) << 2 for k in kinds]
 
 BIG = {
 "P": "XXXX XX.X XX.X XXXX XX.. XX.. XX..", "I": "XX XX XX XX XX XX XX", "C": ".XXX XX.. XX.. XX.. XX.. XX.. .XXX",
@@ -52,19 +71,29 @@ def pf(row):
 
 def main():
     o = ["; made by tools/cart_data.py; change it there"]
-    db = lambda v: "  .byte " + ",".join("$%02X" % x for x in v)
+    # dasm cannot read lines over 1,000 letters or so
+    db = lambda v: "\n".join("  .byte " + ",".join("$%02X" % x for x in v[i:i + 32]) for i in range(0, len(v), 32))
     page = lambda: o.append("  ALIGN 256")
     page(); o.append("Font")
     for c, g in FONT.items():
         rows = [int(r.replace("X", "1").replace(".", "0").ljust(4, "0"), 2) for r in g.split()]
         o.append(db([r * 17 for r in rows]) + " ; " + c)
     o += [f"C_{n} = {CODE[c]}" for n, c in (("SPACE", " "), ("0", "0"), ("MEDAL", "*"))]
-    page(); o.append("Msgs")
+    o.append("Msgs")
     for n, (name, text) in enumerate(MSGS):
         assert len(text) <= 12, text
-        o.append(f"M_{name} = {n * 12}"); o.append(db([CODE[c] for c in text.ljust(12)]) + " ; " + text)
-    assert len(MSGS) * 12 <= 256
-    page()
+        o.append(f"M_{name} = {n}"); o.append(db([CODE[c] for c in text.ljust(12)]) + " ; " + text)
+    for name, sign in (("Lo", "<"), ("Hi", ">")):
+        o.append("Msg" + name)
+        o += [f"  .byte {sign}[Msgs+{n * 12}]" for n in range(len(MSGS))]
+    page(); o.append("MixP"); o.append(db(mix()))
+    o += ["  .byte 0", "Shapes ; last line first, with gaps between so a shape can sit higher or lower in its row"]
+    bits = lambda g: [int(r.replace("X", "1").replace(".", "0"), 2) for r in reversed(g.split())]
+    for g in SHAPES.values():
+        assert len(g.split()) == 18
+        o.append(db([0] * 6 + bits(g)))
+    o.append(db([0] * 30))
+    o.append("ShapeLo ; a gap, star, ball, square"); o.append("  .byte " + ",".join(f"<[Shapes-1+{n}]" for n in (72, 0, 24, 48)))
     for name in ("lolly", "toffee"):
         rows = PLAYERS[name][1].split()
         assert len(rows) == 16
@@ -73,9 +102,11 @@ def main():
     for i in range(6):
         o.append(f"Logo{i} ; last row first"); o.append(db([r[i] for r in reversed(logo)]))
     o.append(f"LOGOROWS = {len(logo)}")
-    o.append("Hund ; sixtieths of a second to hundredths, as two digits")
-    o.append(db([int(str(round(i * 100 / 60)), 16) for i in range(60)]))
     open(OUT, "w").write("\n".join(o) + "\n")
+    o = ["; made by tools/cart_data.py; change it there", "Hund ; sixtieths of a second to hundredths, as two digits"]
+    o.append(db([int(str(round(i * 100 / 60)), 16) for i in range(60)]))
+    o += ["MixR ; the same as MixP"] + [db(mix())]
+    open(os.path.join(os.path.dirname(OUT), "rules.inc"), "w").write("\n".join(o) + "\n")
 
 
 main()

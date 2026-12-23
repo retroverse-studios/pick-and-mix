@@ -94,3 +94,11 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **What went wrong on the way.** The seconds and hundredths were worked out wrongly past the first few seconds, and silver could turn into gold in a "don't go over" round; both were found by reading the code again before it first ran. The reveal took a different number of lines as the bars grew, which would have made the picture jump on a real TV; each bar now has a fixed time to be worked out in. The first medals looked like ox heads and are now coins.
 
 **Size.** 4K, with 70 bytes left. Much of it is shared by every game: the letters, the podium, the table. The next game needs an 8K cartridge.
+
+## 2026-12-23, session 1 continued
+
+**Two games on one cartridge.** Michael: "start on How many? and move to 8K." The cartridge is now two halves of 4K, one for the pictures and one for the rules and sounds. *How many?* is built: get ready, seven or eight seconds of falling stars, balls and squares, the question, eight seconds to tap it in while the bar shrinks towards the middle, then the shape falls again on its own and is counted. A little step comes up under your sweet when you have started tapping, and nothing else shows. Each guess lights up when the count reaches it.
+
+**Choices made while building, for Michael to change.** The two games take turns and a party is six rounds, three of each. Left or right on the title picks both games or only one of them, which is the first small piece of the bag. Colours mean nothing in *How many?*: only the shape counts. More shapes fall, and faster, in each later round.
+
+**What went wrong on the way.** One table was written on a line too long for the assembler, which gave a puzzling message about something else. Holding the button for over a minute took too long to score and stretched one frame; it now counts four seconds at a time. The recount screen first had stray bars above the names.

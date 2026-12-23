@@ -20,7 +20,7 @@ const at = process.argv.indexOf('--shots');
 const shots = at > 0 ? process.argv[at + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6;
+const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10;
 
 async function console_() {
   const board = new Board(Config.create({ tvMode: 0 }), await new Factory().createCartridge(rom));
@@ -37,6 +37,8 @@ async function console_() {
   c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
   const pads = [board.getJoystick0(), board.getJoystick1()];
   c.fire = (p, on) => pads[p].getFire().toggle(on);
+  c.lever = (p, way) => { const j = pads[p][way === 'left' ? 'getLeft' : 'getRight'](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
+  c.select = () => { const b = board.getControlPanel().getSelectSwitch(); b.toggle(true); c.run(4); b.toggle(false); c.run(4); };
   c.reset = (on) => board.getControlPanel().getResetButton().toggle(on);
   c.run = (n) => { const end = c.frames + n; let guard = 0; while (c.frames < end) { board.tick(228); line++; if (++guard > n * 1000 + 5000) throw new Error('the picture stopped'); } };
   c.until = (s, max = 4000) => { let n = 0; while (c.get('state') !== s) { c.run(1); if (++n > max) throw new Error(`never reached state ${s}, still in ${c.get('state')}`); } };
@@ -85,34 +87,93 @@ function round(c, off, look) {
   return { goal, kind };
 }
 
-const parts = {
-  async party() {
-    const c = await console_();
+// The shapes that will fall, worked out here from the cartridge's own table.
+const falling = (c) => Array.from({ length: c.get('rows') * 2 }, (_, i) => rom[(sym.get('MixR') & 0xFFF) + 0x1000 + ((c.get('seed') + i) & 255)] & 3);
+
+// Two people answer one How many? round. off = how far each guess is from right.
+function count(c, off, look) {
+  c.until(SOON); c.run(20);
+  const n = c.get('answer'), shape = c.get('shape'), all = falling(c);
+  same(n, all.filter((s) => s === shape).length, 'the answer against the shapes in the table');
+  if (n < 3 || n > 15) throw new Error(`asks about ${n}`);
+  look?.('soon'); c.until(FALL); const from = c.frames; c.run(200); look?.('fall'); c.until(ASK);
+  const secs = (c.frames - from) / 60; if (secs < 5 || secs > 9) throw new Error(`falls for ${secs} seconds`);
+  c.run(20); const tap = (p) => { c.fire(p, true); c.run(3); c.fire(p, false); c.run(3); };
+  tap(0); c.run(5); same([c.get('hl'), c.get('hr')], [3, 0], 'a step under the one who has started');
+  look?.('ask');
+  for (let i = 1; i < n + off[0]; i++) tap(0);
+  for (let i = 0; i < n + off[1]; i++) tap(1);
+  same(pair(c, 'guess'), [n + off[0], n + off[1]], 'the taps');
+  c.until(COUNT); c.run(130); look?.('count');
+  while (c.get('count') < n) { c.run(1); same(c.get('state'), COUNT, 'the recount stopped short'); }
+  c.run(60); same(c.get('count'), n, 'the recount'); look?.('counted');
+}
+
+// A party, or the part of it from one round to another.
+async function party(from, to) {
+  const c = await console_();
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
-    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing
-    const plays = [[[-40, 10], [1, 0]], [[25, 90], [0, 1]], [[-100, 8], [0, 2]], [[-30, -30], [0, 0]], [[70, -20], [1, 0]]];
+    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing. Hold it and How many? take turns
+    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[-100, 8], [0, 2]], [[1, 1], [0, 0]]];
     const pts = [0, 0];
-    for (const [i, [off, want]] of plays.entries()) {
-      c.until(READY); if (i) c.set('target', 5 + i);
-      const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
-      same(kind, [0, 1, 2, 0, 1][i], 'kind of round');
-      const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
-      e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
+    plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
+    c.set('round', from); pts.forEach((v, p) => c.set('points', v, p));      // the title waits a moment before round one, time to set these
+    for (let i = from; i < to; i++) {
+      const [off, want] = plays[i];
+      if (i % 2) count(c, off);
+      else {
+        c.until(READY); c.set('target', 5 + i);
+        const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
+        same(kind, i / 2, 'kind of round');
+        const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
+        e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
+        c.run(300); c.shot(`round${i + 1}-reveal`);
+      }
       same(pair(c, 'place'), want, `round ${i + 1}, places`);
-      c.run(300); c.shot(`round${i + 1}-reveal`);
       want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; });
       same(pair(c, 'points'), pts, 'points');
       c.until(PODIUM); c.run(90); c.shot(`round${i + 1}-podium`);
       same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
       c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
     }
+    if (to < 6) { steady(c); return `rounds 1 to ${to} of a party, points ${pts.join(' to ')}`; }
     c.until(FINAL); c.run(100); c.shot('final');
     same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
     c.press(1); c.until(TITLE); steady(c);
-    return `a party of five rounds, points ${pts.join(' to ')}`;
+    return `rounds 4 to 6 and the champion, points ${pts.join(' to ')}`;
+  }
+
+// Nobody taps on the left and the computer sits on the right.
+async function manyComputer(levels) {
+    const c = await console_(); c.lever(0, 'left'); c.press(0); const seen = [];
+    for (const [i, level] of levels.entries()) {
+      c.set('round', level); c.until(SOON, 1200); c.run(20); same(c.get('rows'), [10, 14, 20][level], 'how many rows fall'); const n = c.get('answer'); c.until(ASK); c.until(COUNT);
+      same(c.get('guess'), 0, 'nobody tapped'); same(c.get('place', 1), 0, 'the computer beats silence');
+      const off = c.get('guess', 1) - n; seen.push(off); if (Math.abs(off) > 2) throw new Error(`the computer is ${off} out`);
+      if (i < levels.length - 1) { c.until(PODIUM); c.until(TABLE); }
+    }
+    steady(c); return `the computer counts too, out by ${seen.join(', ')}`;
+}
+
+const parts = {
+  async howmany() {
+    const c = await console_();
+    c.lever(0, 'left'); same(c.get('bag'), 2, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
+    c.shot('title-how-many'); c.press(0); c.press(1);
+    const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
+    for (const [i, [off, want]] of plays.entries()) {
+      count(c, off, (n) => c.shot(`many${i + 1}-${n}`));
+      same(pair(c, 'place'), want, `off by ${off}, places`);
+      c.until(PODIUM); c.run(90); if (!i) c.shot('many-podium'); c.skip(SOON);
+    }
+    steady(c); return 'four rounds of How many?, the counts, the taps and the places';
   },
+  many_computer_a: () => manyComputer([0, 1, 2]),
+  many_computer_b: () => manyComputer([2, 1]),
+  party_start: () => party(0, 3),
+  party_end: () => party(3, 6),
   async rules(part_cases) {
-    const c = await console_(); c.press(0); c.press(1);
+    const c = await console_(); c.lever(0, 'right'); c.press(0); c.press(1);
     const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];
     for (const [kind, off, want] of cases) {
       c.until(READY); c.set('kind', kind); c.set('target', 5);
@@ -123,7 +184,7 @@ const parts = {
     steady(c); return `${cases.length} close calls, over and under`;
   },
   async computer() {
-    const c = await console_(); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
+    const c = await console_(); c.lever(1, 'right'); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
     const seen = [];
     for (let i = 0; i < 6; i++) {
       if (i) c.skip(READY); c.set('target', 5 + i); c.set('round', 1 + (i % 3)); c.run(50); c.fire(1, true); c.until(HOLD); c.run((5 + i) * 60); c.fire(1, false); c.until(REVEAL);
@@ -138,13 +199,15 @@ const parts = {
     c.until(REVEAL, 700); c.run(400); c.shot('forever'); steady(c); return 'holding for ever ends by itself';
   },
 };
-// Each part runs in a process of its own, all at once.
+// Each part runs in a process of its own.
 const one = process.argv.indexOf('--part');
 if (one > 0) {
   try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
   process.exit(0);
 }
-const codes = await Promise.all(Object.keys(parts).map((n) => new Promise((done) => {
+const names = Object.keys(parts), codes = [];
+const next = async () => { for (let n; (n = names.shift());) codes.push(await new Promise((done) => {
   spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' }).on('exit', done);
-})));
-process.exit(codes.some((c) => c) ? 1 : 0);
+})); };
+await Promise.all([1, 2, 3, 4].map(next));      // four at a time, to leave the computer some room
+process.exit(codes.some((c) => c !== 0) ? 1 : 0);

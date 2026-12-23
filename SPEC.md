@@ -131,7 +131,9 @@ Every console switch the game uses also has a place on the options screen, and t
 
 ## First test
 
-Built so far (2026-12-22): joining, *Hold it* in all three kinds of round, the podium, the medal table and a champion after five rounds. If only one person joins, the computer takes the other seat after five seconds. It fills a 4K cartridge, with 70 bytes left, so the next game needs a bigger one.
+Built so far (2026-12-23): joining, *Hold it* in all three kinds of round, *How many?* at three speeds, the podium, the medal table and a champion after six rounds. The two games take turns. On the title, left or right (or the SELECT switch) chooses both games, only *Hold it* or only *How many?*. If only one person joins, the computer takes the other seat after five seconds.
+
+It is an 8K cartridge in two halves: the pictures in one, the rules and sounds in the other, swapped twice a frame. About 500 bytes are left for pictures and 1,800 for rules.
 
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 
