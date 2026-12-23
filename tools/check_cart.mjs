@@ -20,7 +20,7 @@ const at = process.argv.indexOf('--shots');
 const shots = at > 0 ? process.argv[at + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10;
+const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10, HOT = 11, PASS = 12, BANG = 13;
 
 async function console_() {
   const board = new Board(Config.create({ tvMode: 0 }), await new Factory().createCartridge(rom));
@@ -47,6 +47,7 @@ async function console_() {
   c.shot = (name) => { if (shots) { c.run(1); fs.writeFileSync(path.join(shots, name + '.png'), png(c.last, w, h)); } };
   board.boot();
   c.run(70);
+  for (let i = 0; i < 3; i++) c.set('buf', 0xA5, 30 + i);      // the last bytes the stack may reach
   return c;
 }
 
@@ -64,6 +65,7 @@ const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
   const n = {}; for (const [, l, s] of c.odd) n[`state ${s}: ${l} lines`] = (n[`state ${s}: ${l} lines`] ?? 0) + 1;
   same(n, {}, 'frames that were not 262 lines');
+  same([30, 31, 32].map((i) => c.get('buf', i)), [0xA5, 0xA5, 0xA5], 'the stack reached the variables');
 };
 
 // Two people play one round. off = how many frames early (-) or late (+) each lets go.
@@ -109,22 +111,58 @@ function count(c, off, look) {
   c.run(60); same(c.get('count'), n, 'the recount'); look?.('counted');
 }
 
+// One Hot potato: passes[p]: 1 passes it on at once, 0 never does, 2 is the computer. Returns the bangs.
+function potato(c, passes, look) {
+  c.until(HOT); c.run(20); look?.('hot');
+  const throws = [0, 0], fuses = [];
+  for (let b = 1; b <= 5; b++) {
+    c.until(PASS); const from = c.frames, start = c.get('holder'); let flew = 0, longest = 0;
+    if (b === 1) {      // too soon: nothing happens
+      c.fire(start, true); c.run(3); c.fire(start, false); c.run(3); same([c.get('holder'), c.get('fly')], [start, 0], 'passed on inside half a second');
+    }
+    while (c.get('state') === PASS) {
+      const h = c.get('holder');
+      if (c.get('fly')) { if (++flew === 8) look?.('fly' + b); longest = Math.max(longest, flew); } else flew = 0;
+      if (passes[h] === 1 && !c.get('fly') && !c.get('wait')) { throws[h]++; c.fire(h, true); c.run(2); c.fire(h, false); same(c.get('state') === PASS ? c.get('holder') : 1 - h, 1 - h, 'passed on'); }
+      c.run(1);
+    }
+    fuses.push((c.frames - from) / 60);
+    if (longest > 18) throw new Error(`in the air for ${longest} frames`);
+    c.run(3); same(pair(c, 'bangs')[0] + pair(c, 'bangs')[1], b, 'bangs so far');
+    if (b === 1) { look?.('bang'); c.run(25); look?.('soot'); }
+    if (b < 5) { const h = c.get('holder'); c.until(PASS); same(c.get('holder'), h, 'the one who was caught starts'); }
+  }
+  const bangs = pair(c, 'bangs'); c.until(PODIUM);
+  if (passes.includes(0) && bangs[passes[0] ? 0 : 1] > 1) throw new Error(`never passing it on should lose: ${bangs}`);
+  return { bangs, throws, fuses };
+}
+async function hot(level, seats) {
+  const c = await console_(); c.lever(0, 'left'); c.set('level', level); c.shot('title-hot');
+  c.press(0); if (seats === 2) c.press(1); c.until(HOT, 1200);
+  const r = potato(c, [1, seats === 2 ? 1 : 2], level === 1 ? (n) => c.shot('hot-' + n) : null);
+  same(pair(c, 'place'), r.bangs[0] < r.bangs[1] ? [0, 1] : [1, 0], 'fewest bangs wins');
+  const lo = [4, 3, 2][level]; if (r.fuses.some((f) => f < lo - 0.1 || f > lo + 4.5)) throw new Error(`fuses of ${r.fuses}`);
+  c.run(90); if (level === 1) c.shot('hot-podium'); c.skip(HOT); steady(c);
+  return `Hot potato, level ${level}, ${seats} playing: bangs ${r.bangs.join(' to ')}, ${r.throws[0]} and ${r.throws[1]} throws, fuses ${r.fuses.map((f) => f.toFixed(1))}`;
+}
+
 // A party, or the part of it from one round to another.
 async function party(from, to) {
   const c = await console_();
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
-    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing. Hold it and How many? take turns
-    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[-100, 8], [0, 2]], [[1, 1], [0, 0]]];
+    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing. The three games take turns; in Hot potato the off is who passes it on
+    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[1, 0], [0, 1]], [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[0, 1], [1, 0]]];
     const pts = [0, 0];
     plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
     c.set('round', from); pts.forEach((v, p) => c.set('points', v, p));      // the title waits a moment before round one, time to set these
     for (let i = from; i < to; i++) {
       const [off, want] = plays[i];
-      if (i % 2) count(c, off);
+      if (i % 3 === 1) count(c, off);
+      else if (i % 3 === 2) potato(c, off);
       else {
         c.until(READY); c.set('target', 5 + i);
         const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
-        same(kind, i / 2, 'kind of round');
+        same(kind, i / 3, 'kind of round');
         const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
         e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
         c.run(300); c.shot(`round${i + 1}-reveal`);
@@ -145,7 +183,7 @@ async function party(from, to) {
 
 // Nobody taps on the left and the computer sits on the right.
 async function manyComputer(levels) {
-    const c = await console_(); c.lever(0, 'left'); c.press(0); const seen = [];
+    const c = await console_(); c.select(); c.select(); c.press(0); const seen = [];
     for (const [i, level] of levels.entries()) {
       c.set('round', level); c.until(SOON, 1200); c.run(20); same(c.get('rows'), [10, 12, 14][level], 'how many rows fall'); const n = c.get('answer'); c.until(ASK); c.until(COUNT);
       same(c.get('guess'), 0, 'nobody tapped'); same(c.get('place', 1), 0, 'the computer beats silence');
@@ -175,10 +213,11 @@ async function levels(level) {
 }
 
 const parts = {
+  hot_easy: () => hot(0, 2), hot_normal: () => hot(1, 2), hot_hard: () => hot(2, 1),
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
-    c.lever(0, 'left'); same(c.get('bag'), 2, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
+    c.lever(0, 'left'); same(c.get('bag'), 3, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
     c.lever(0, 'up'); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {

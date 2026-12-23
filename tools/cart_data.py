@@ -27,9 +27,10 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
         ("TWins", "TOFFEE WINS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
         ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
-        ("Both", " BOTH GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
+        ("All", " ALL GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
         ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
+        ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"), ("Bangs", "0  BANGS  0"),
         ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES")]
 
 # the falling shapes: 8 dots wide, drawn double width, 18 lines tall

@@ -137,12 +137,13 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 | --- | --- | --- | --- |
 | Hold it | 5 to 15 seconds | 5 to 30 seconds | 15 to 30 seconds |
 | How many?, places for shapes in the first, second and later rounds | 16, 20, 24, all slow | 20, 24, then 28 a little faster | 24, then 28 a little faster, then 40 fast |
+| Hot potato, length of the fuse | 4 to 8 seconds, ticking almost evenly | 3 to 7 seconds, uneven | 2 to 6 seconds, very uneven |
 
 ## First test
 
-Built so far (2026-12-23): joining, *Hold it* in all three kinds of round, *How many?*, the podium, the medal table and a champion after six rounds. The two games take turns. On the title, left or right (or the SELECT switch) chooses both games, only *Hold it* or only *How many?*. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-24): joining, *Hold it*, *How many?* and *Hot potato*, the podium, the medal table and a champion after six rounds. The three games take turns. On the title, left or right (or the SELECT switch) chooses all of them or only one. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
 
-It is an 8K cartridge in two halves: the pictures in one, the rules and sounds in the other, swapped twice a frame. About 500 bytes are left for pictures and 1,800 for rules.
+It is an 8K cartridge in two halves: the pictures in one, the rules and sounds in the other, swapped twice a frame. About 500 bytes are left for pictures and 1,300 for rules.
 
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 

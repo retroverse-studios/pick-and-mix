@@ -1,5 +1,5 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Hold it and How many?, for two players on two joysticks
+; Hold it, How many? and Hot potato, for two players on two joysticks
 ; 8K, two banks: one holds the pictures, the other the rules. They swap twice a frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -29,9 +29,11 @@ AUDV1 = $1A
 GRP0 = $1B
 GRP1 = $1C
 ENAM0 = $1D
+ENABL = $1F
 HMP0 = $20
 VDELP0 = $25
 VDELP1 = $26
+VDELBL = $27
 HMOVE = $2A
 HMCLR = $2B
 INPT4 = $3C
@@ -50,6 +52,7 @@ WHITE = $0E
 GOLD = $1C
 SILVER = $0A
 FLOOR = $42
+POTATO = $F2
 
 HANG = 16               ; feet of a sweet hanging from the bar
 ROUNDS = 6
@@ -66,6 +69,10 @@ S_SOON = 7              ; How many?: get ready
 S_FALL = 8              ; the shapes fall
 S_ASK = 9               ; tap it in
 S_COUNT = 10            ; the recount
+S_HOT = 11              ; Hot potato: get ready
+S_PASS = 12             ; it is going round
+S_BANG = 13
+BANGS = 5
 
 ; kinds of round
 K_NORMAL = 0
@@ -108,9 +115,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 both games, 1 Hold it, 2 How many?
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -136,6 +143,18 @@ pos       = clock       ; two: how many lines have gone by
 count     = cpugo
 frac      = cpugo+1
 howgo     = target      ; when the computer answers
+; and so does Hot potato
+bangs     = held        ; two: how many times each was caught
+holder    = held+2      ; who has it, or who it is flying to
+fly       = held+3      ; frames until it lands
+wait      = clock       ; frames until it can be passed on
+fuse      = clock+1     ; in fours of frames
+fsub      = cpugo
+tickt     = cpugo+1     ; frames to the next tick
+think     = esec        ; frames until the computer passes it on
+bx        = ehun        ; where the potato is
+by        = ehun+1
+bally     = chr+11      ; the same, for the stage: 128 for no potato
 ; and the drawing of the shapes uses the letters' bytes
 p0        = chr
 p1        = chr+2
@@ -384,13 +403,12 @@ Stage SUBROUTINE
   lda #$7E
 .r
   sta tmp2
-  nop
-  nop
-  nop
-  nop
-  nop
-  nop
-  nop
+  txa                   ; the potato, four steps tall (carry is set: there are no podium steps when there is a potato)
+  sbc bally
+  cmp #4
+  lda #$FF
+  adc #0
+  sta ENABL
   lda pr
   sta PF1
   lda tmp2
@@ -541,8 +559,11 @@ StagePlace SUBROUTINE              ; put the sweets on the stage: five lines
   lda #5                ; double width
   sta NUSIZ0
   sta NUSIZ1
-  lda #1
+  lda #$31              ; mirrored, and a wide potato
   sta CTRLPF
+  sta VDELBL
+  lda #128
+  sta bally
   rts
 
 FloorDraw SUBROUTINE               ; the counter they stand on: eight lines
@@ -644,8 +665,14 @@ LogoCol
 
 ; ---- the stage with two lines of words over it
 ShowStage SUBROUTINE
-  ldx #1
-  jsr Skip
+  lda state
+  cmp #S_HOT
+  lda #80
+  bcc .nopot
+  lda bx
+.nopot
+  ldx #4                ; the potato
+  jsr PlaceX
   jsr TextPlace
   sta WSYNC
   sta HMCLR
@@ -659,20 +686,54 @@ ShowStage SUBROUTINE
   sta TIM64T
   ldx msg2
   jsr ShowMsg
+  lda msg2
+  cmp #M_Bangs
+  bne .notally
+  lda bangs
+  jsr Digit
+  sta chr
+  lda bangs+1
+  jsr Digit
+  sta chr+10
+.notally
   lda #GOLD
   sta tcol
   jsr TextDraw
   jsr StagePlace
   sta WSYNC
   sta HMCLR
+  lda #4                ; always the same time, whatever the colours and the bar
+  sta TIM64T
   lda #RED
   sta COLUP0
   lda #BLUE
   sta COLUP1
   lda #WHITE
   sta COLUPF
-  lda #SKY
   ldy state
+  cpy #S_HOT
+  bcc .cold
+  lda #POTATO
+  ldx beatt             ; it glows with each tick
+  beq .dull
+  lda #GOLD
+.dull
+  sta COLUPF
+  cpy #S_BANG
+  beq .bang
+  lda by
+  sta bally
+  jmp .cold
+.bang
+  ldx holder            ; covered in soot
+  lda #$02
+  sta COLUP0,x
+  lda t                 ; one flash
+  cmp #8
+  lda #GOLD
+  bcc .sky
+.cold
+  lda #SKY
   cpy #S_FINAL
   bne .sky
   lda t                 ; the sky changes colour for the champion
@@ -690,13 +751,11 @@ ShowStage SUBROUTINE
   bcs .fill
   lda #20
 .fill
-  ldy #3                ; always the same time, however long the bar
-  sty TIM64T
   jsr FillMirror
 .wb
   lda INTIM
   bne .wb
-  ldx #5
+  ldx #4
 .hb
   sta WSYNC
   lda bar
@@ -1148,10 +1207,10 @@ FrameEnd
   jmp ToPRules
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
-  .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1]
+  .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
-  .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1]
+  .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
 
 T_LINES = 19
 SKIP_FALL = 8
@@ -1247,10 +1306,10 @@ FrameBack SUBROUTINE               ; every screen comes back here
 
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
-  .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1]
+  .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
-  .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1]
+  .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -1372,6 +1431,8 @@ T_WIN = . - Tunes
   .byte 29,9, 23,9, 19,9, 14,14, 19,8, 14,26, 0,0
 T_SAD = . - Tunes
   .byte 19,14, 20,14, 22,14, 24,34, 0,0
+T_THROW = . - Tunes
+  .byte 26,2, 21,2, 17,3, 0,0
 T_BLIP = . - Tunes
   .byte 19,2, 0,0
 
@@ -1484,6 +1545,7 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   sta tmp
   and #$CC
   beq .level
+  ldy #4
   ldx bag
   lda tmp
   and #$88              ; right goes on, left goes back
@@ -1492,6 +1554,7 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   lda #64
   bne .show
 .level
+  ldy #3
   ldx level
   lda tmp
   and #$11              ; up is harder, down is easier
@@ -1522,16 +1585,18 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
 .set
   stx msg1
   rts
-Turn SUBROUTINE                    ; X = 0 to 2, round and round: on when A is not zero, back when it is
+Turn SUBROUTINE                    ; X = one of Y choices, round and round: on when A is not zero, back when it is
+  sty tmp2
   cmp #0
   bne .on
   dex
   bpl .ok
-  ldx #2
+  ldx tmp2
+  dex
   rts
 .on
   inx
-  cpx #3
+  cpx tmp2
   bcc .ok
   ldx #0
 .ok
@@ -1539,7 +1604,7 @@ Turn SUBROUTINE                    ; X = 0 to 2, round and round: on when A is n
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_Both,M_HoldIt,M_HowQ
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -1551,13 +1616,18 @@ NewRound SUBROUTINE
   dey
   sty game
   jmp .nth
-.both                   ; the two games take turns
-  lsr
-  tax
-  lda #0
-  rol
+.both                   ; the three games take turns
+  ldy #0
+  sec
+.three
+  sbc #3
+  bcc .left
+  iny
+  bne .three
+.left
+  adc #3
   sta game
-  txa
+  tya
 .nth
   sta tmp2              ; how many times this game has been played
   lda #0
@@ -1572,7 +1642,11 @@ NewRound SUBROUTINE
   sta hr
   lda game
   beq HoldRound
+  lsr
+  bne .hot
   jmp HowRound
+.hot
+  jmp HotRound
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -2253,6 +2327,238 @@ DoCount SUBROUTINE
   jmp Play
 .rts
   rts
+
+; ------------------------------------------------------------ Hot potato
+HotRound SUBROUTINE
+  lda #0
+  sta kind
+  sta tickt
+  jsr Random
+  and #1                ; anybody may start
+  sta holder
+  lda #M_Hot
+  sta msg1
+  lda #M_Pass
+  sta msg2
+  jsr Potato
+  lda #S_HOT
+  jmp SetState
+
+DoHot SUBROUTINE
+  jsr Where
+  lda t
+  cmp #120
+  bcs NewPotato
+  rts
+
+NewPotato SUBROUTINE               ; the holder has a new one
+  jsr Potato
+  ldx #T_GO
+  jsr Play
+  lda #M_Hot
+  sta msg1
+  lda #M_Bangs
+  sta msg2
+  lda #S_PASS
+  jmp SetState
+
+Potato SUBROUTINE
+  jsr Random
+  jsr Random
+  and #63
+  ldx level
+  clc
+  adc FuseFrom,x
+  sta fuse
+  lda #4
+  sta fsub
+  lda #30
+  sta tickt
+  sta wait
+  lda #0
+  sta fly
+  jsr Think
+Where SUBROUTINE                   ; work out where the potato is
+  ldx holder
+  ldy fly
+  bne .air
+  lda y,x               ; on somebody's head
+  clc
+  adc #17
+  sta by
+  lda HeadX,x
+  sta bx
+  rts
+.air
+  lda Arc-1,y
+  clc
+  adc #17
+  sta by
+  tya                   ; six dots a frame
+  asl
+  sta tmp
+  asl
+  adc tmp
+  cpx #0
+  bne .right
+  adc HeadX             ; coming to the left
+  sta bx
+  rts
+.right
+  eor #$FF
+  sec
+  adc HeadX+1
+  sta bx
+  rts
+HeadX
+  .byte 27,123
+Arc
+  .byte 2,4,6,7,8,9,10,10,10,10,9,8,7,6,4,2
+FuseFrom                ; the shortest fuse, 4, 3 and 2 seconds; up to 4 more
+  .byte 60,45,30
+TickMask                ; how uneven the ticking is
+  .byte 3,15,31
+ThinkMask               ; how long the computer dithers
+  .byte 63,31,15
+
+Think SUBROUTINE
+  jsr Random
+  ldx level
+  and ThinkMask,x
+  clc
+  adc #3
+  sta think
+  rts
+
+DoPass SUBROUTINE
+  dec fsub
+  bne .burning
+  lda #4
+  sta fsub
+  dec fuse
+  bne .burning
+  jmp Bang
+.burning
+  dec tickt             ; faster and faster, but never evenly
+  bne .notick
+  lda fuse
+  lsr
+  lsr
+  adc #7
+  sta tmp
+  jsr Random
+  ldx level
+  and TickMask,x
+  clc
+  adc tmp
+  sta tickt
+  lda #2
+  sta beatt
+  lda #8
+  sta AUDC1
+  lda #4
+  sta AUDF1
+.notick
+  ldx holder
+  lda fly
+  beq .held
+  dec fly
+  bne .where
+  lda #3                ; caught: a little hop
+  sta ty,x
+  lda #30               ; half a second before it can go again
+  sta wait
+  jsr Think
+  jmp .where
+.held
+  lda y,x
+  cmp #3
+  bne .down
+  lda #0
+  sta ty,x
+.down
+  lda wait
+  beq .can
+  dec wait
+  jmp .where
+.can
+  lda cpu,x
+  beq .human
+  dec think
+  bne .where
+  beq .throw
+.human
+  lda hit,x
+  beq .where
+.throw
+  lda #0
+  sta ty,x
+  txa
+  eor #1
+  sta holder
+  lda #16
+  sta fly
+  ldx #T_THROW
+  jsr Play
+.where
+  jmp Where
+
+Bang SUBROUTINE
+  ldx holder
+  inc bangs,x
+  lda #0
+  sta ty
+  sta ty+1
+  sta tune
+  sta AUDV0
+  lda #8
+  sta ty,x              ; up in the air
+  sta AUDC1
+  lda #40
+  sta beatt
+  lda #M_Bang
+  sta msg1
+  lda #S_BANG
+  jmp SetState
+
+DoBang SUBROUTINE
+  lda t                 ; the noise gets lower
+  lsr
+  adc #6
+  cmp #32
+  bcs .quiet
+  sta AUDF1
+.quiet
+  lda t
+  cmp #12
+  bne .up
+  ldx holder
+  lda #0
+  sta ty,x
+.up
+  lda t
+  cmp #100
+  bcs .on
+  rts
+.on
+  lda bangs
+  clc
+  adc bangs+1
+  cmp #BANGS
+  bcs .done
+  jmp NewPotato
+.done                   ; fewest bangs wins
+  ldx #1
+.e
+  lda bangs,x
+  sta err,x
+  lda #0
+  sta err+2,x
+  dex
+  bpl .e
+  jsr Places
+  lda #S_PODIUM
+  jmp Podium
 
 ; ------------------------------------------------------------ the podium
 Podium SUBROUTINE                  ; place[] says who stands where

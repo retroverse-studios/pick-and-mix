@@ -84,8 +84,8 @@ M_Decide = 17
   .byte $00,$00,$46,$4B,$41,$5F,$46,$4B,$8C,$00,$00,$00 ;   DECIDER
 M_Outside = 18
   .byte $00,$00,$B4,$00,$00,$00,$7D,$9B,$96,$B9,$00,$00 ;   .   OUT!
-M_Both = 19
-  .byte $00,$3C,$7D,$96,$5A,$00,$55,$37,$73,$4B,$91,$00 ;  BOTH GAMES
+M_All = 19
+  .byte $00,$37,$6E,$6E,$00,$55,$37,$73,$4B,$91,$00,$00 ;  ALL GAMES
 M_HoldIt = 20
   .byte $00,$00,$5A,$7D,$6E,$46,$00,$5F,$96,$00,$00,$00 ;   HOLD IT
 M_HowQ = 21
@@ -108,11 +108,19 @@ M_Normal = 29
   .byte $00,$00,$00,$78,$7D,$8C,$73,$37,$6E,$00,$00,$00 ;    NORMAL
 M_Hard = 30
   .byte $00,$00,$00,$00,$5A,$37,$8C,$46,$00,$00,$00,$00 ;     HARD
-M_CStar = 31
+M_Hot = 31
+  .byte $00,$5A,$7D,$96,$00,$82,$7D,$96,$37,$96,$7D,$00 ;  HOT POTATO
+M_Pass = 32
+  .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$82,$37,$91,$91 ; FIRE TO PASS
+M_Bang = 33
+  .byte $00,$00,$00,$3C,$37,$78,$55,$B9,$00,$00,$00,$00 ;    BANG!
+M_Bangs = 34
+  .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
+M_CStar = 35
   .byte $00,$00,$00,$91,$96,$37,$8C,$91,$00,$00,$00,$00 ;    STARS
-M_CBall = 32
+M_CBall = 36
   .byte $00,$00,$00,$3C,$37,$6E,$6E,$91,$00,$00,$00,$00 ;    BALLS
-M_CSquare = 33
+M_CSquare = 37
   .byte $00,$00,$00,$91,$87,$9B,$37,$8C,$4B,$91,$00,$00 ;    SQUARES
 MsgLo
   .byte <[Msgs+0]
@@ -149,6 +157,10 @@ MsgLo
   .byte <[Msgs+372]
   .byte <[Msgs+384]
   .byte <[Msgs+396]
+  .byte <[Msgs+408]
+  .byte <[Msgs+420]
+  .byte <[Msgs+432]
+  .byte <[Msgs+444]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -184,6 +196,10 @@ MsgHi
   .byte >[Msgs+372]
   .byte >[Msgs+384]
   .byte >[Msgs+396]
+  .byte >[Msgs+408]
+  .byte >[Msgs+420]
+  .byte >[Msgs+432]
+  .byte >[Msgs+444]
   ALIGN 256
 MixP
   .byte $67,$DD,$4D,$34,$9A,$C8,$08,$65,$FE,$15,$EA,$75,$0C,$73,$D8,$36,$0D,$4A,$38,$C9,$90,$0B,$1B,$61,$B9,$15,$39,$2E,$13,$B9,$4D,$6C

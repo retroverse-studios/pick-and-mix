@@ -104,3 +104,9 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **What went wrong on the way.** One table was written on a line too long for the assembler, which gave a puzzling message about something else. Holding the button for over a minute took too long to score and stretched one frame; it now counts four seconds at a time. The recount screen first had stray bars above the names.
 
 **Easy, normal, hard.** Michael played it: "overall this is looking good", but *How many?* was perhaps a little fast, and players could choose slow, medium or fast, or easy, normal or hard, with the same setting for other games. It is one level for the whole party, on up and down on the title. Normal is slower than what he played, and that speed is now Hard. In *Hold it* the level changes how long the times are.
+
+## 2026-12-24, session 1 continued
+
+**Hot potato built.** The potato sits on your sweet's head and flies across when you press. Five bangs, a tally of them on the screen, one yellow flash, and whoever is caught is covered in soot and starts the next one. The rule about who pays for a bang in the air was missing: it is the player it is flying to. All three games of the first test are now on the cartridge, and a party is two rounds of each.
+
+**What went wrong on the way.** The bang screen was one line too tall, which would have made the picture jump. One test expected the computer never to pass the potato on. The potato is a plain brown block, because it is drawn with the console's simplest moving object.
