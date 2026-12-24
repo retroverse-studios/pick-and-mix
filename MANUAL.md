@@ -1,18 +1,24 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has five mini-games. More are planned, and any number here may change.
+A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Choosing your own bag of them, three and four players, and the board are still to come, and any number here may change.
 
 ## Plug in
 
-Put a joystick in each port. Each player uses one button. The left player is Lolly, who is red. The right player is Toffee, who is blue.
+Put a joystick in each port. Most games use only the button. *Hacky sack*, *Catch*, *Copy me* and *Outbid* use the stick too. The left player is Lolly, who is red. The right player is Toffee, who is blue.
 
-In the Stella emulator on a keyboard, the left button is Space and the right button is F. On the game's page it is the same.
+On a keyboard:
+
+| | Lolly (left) | Toffee (right) |
+| --- | --- | --- |
+| Button | Space | F |
+| Stick, on the game's page | Arrow keys | I, J, K and L |
+| Stick, in the Stella emulator | Arrow keys | Y, G, H and J |
 
 ## Start a party
 
 ![The title: PICK & MIX in blue and red, ALL GAMES, and the two sweets. The red one is lit and the blue one is grey](site/assets/shot-joined.png)
 
-1. **Choose the games.** Push left or right. ALL GAMES plays each of the five twice, taking turns. Or stay on one game and play only that.
+1. **Choose the games.** Push left or right. ALL GAMES plays each of the twelve once. Or stay on one game and play only that.
 2. **Choose the level.** Push up or down for EASY, NORMAL or HARD. It is the same level for everybody.
 3. **Join in.** Press your button and your sweet lights up. When both are lit, the party starts. If nobody else joins in about five seconds, the computer takes the empty seat.
 
@@ -32,7 +38,7 @@ After each game the sweets climb the podium.
 
 If you share a place, you both get the medal. The table after the podium keeps count.
 
-After ten games the sweet with more points is the CHAMPION. If the points are level, you play one more round, and another if that is level too.
+After twelve games the sweet with more points is the CHAMPION. If the points are level, you play one more round, and another if that is level too.
 
 ![The medal table: gold and silver discs under LOLLY and TOFFEE, with 8 points and 7](site/assets/shot-medals.png)
 
@@ -114,6 +120,74 @@ Ducks cross over your heads. Your gun cannot move, so press just before a duck o
 There are eight waves. The most ducks wins. If you have the same, the one who fired fewer shots wins. Both of you get the same ducks, in mirror image.
 
 Harder levels have faster ducks.
+
+## Hacky sack
+
+Each of you has a strip of ground. Push left or right to get under the sack, and press to kick it up. Where it meets your foot decides which way it goes.
+
+A second sack drops in, then a third, at the same moments for both of you. A sack that lands is gone. If you have none left, a new one drops after a moment.
+
+The most kicks in 30 seconds wins. On harder levels the sacks move faster and the extra ones come sooner.
+
+## Catch
+
+Sweets drop, and you push left or right to be under them. The same things fall in both strips at the same moments.
+
+| What falls | What you get |
+| --- | --- |
+| A sweet in your colour | 1 |
+| A big gold sweet | 3 |
+| A brown brick | Dazed for a second. You turn grey and cannot move |
+
+The most sweets in 30 seconds wins. Harder levels are faster.
+
+## Stack
+
+A block swings from side to side above your pile. Press to drop it. Whatever hangs over the block below is cut off, so the next block is narrower. Miss the pile and it is finished.
+
+The swing gets quicker as your pile grows. The tallest pile wins. Time is up after 38 seconds. Harder levels swing faster.
+
+## Copy me
+
+Four sweets light up in turn, each with its own note. Up, down, left and right on your stick are the four sweets.
+
+1. Watch and listen.
+2. When the white bar appears, push the same ways in the same order. Let the stick go back to the middle between pushes. You both answer at once, and all you hear is a tick.
+3. The tune plays again. Whoever had it right jumps, and whoever did not turns grey.
+
+There are six tunes, each one note longer than the last. The most tunes right wins.
+
+| Level | First tune | Last tune |
+| --- | --- | --- |
+| Easy | 2 notes | 7 |
+| Normal | 3 notes | 8 |
+| Hard | 4 notes, and quick | 9 |
+
+## Secret doors
+
+Three doors, worth 1, 2 and 3. Tap once for door 1, twice for door 2 and three times for door 3. A fourth tap goes back to door 1. You have until the bar has gone, and you can go on changing your mind.
+
+Your sweet lights up when you have started. Nothing shows which door it is.
+
+Alone behind your door, you win its number. Both behind the same door, neither of you gets anything. There are five goes, and the most points wins. Harder levels give you less time.
+
+## All together
+
+One jar, and both of you pour from it. Hold your button and sweets fall to you. Let go and you are out of that jar, with what you have.
+
+The jar tilts while anyone is holding, and twice as fast when you both are. It wobbles when it is close to going. If it tips, **both** of you lose what you took from it, even if you had let go.
+
+There are five jars, and the most sweets wins. On harder levels the jar can tip sooner, and wobbles for less time first.
+
+## Outbid
+
+A jar of sweets is shown for a few seconds. Then you take turns to guess how many. The sweet in colour is the one to guess. Push up or down to set your number, and press to give it.
+
+- The second to guess can see the first guess, and cannot give the same number.
+- Going over loses the jar. The closest without going over wins it. If you are both over, nobody does.
+- Then the sweets are counted. The right number is in the middle.
+
+There are two jars, and each of you goes first once. If you win one each, whoever was less far out altogether wins. Harder levels have more sweets and less time to look.
 
 ## About this cartridge
 

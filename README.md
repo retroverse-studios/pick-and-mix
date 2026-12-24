@@ -13,7 +13,7 @@ One cartridge, two ways to play:
 
 It is meant to work with two joysticks, two sets of paddles, or four joysticks on a Quadtari.
 
-**Status, 2026-12-24:** an early build is out. It has *Hold it*, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot* for two players, or one against the computer, from joining in to the medal table. Filling your own bag, three and four players, and the board are still to come.
+**Status, 2026-12-24:** an early build is out. It has all twelve mini-games for two players, or one against the computer, from joining in to the medal table. Filling your own bag, three and four players, and the board are still to come.
 
 ## Read
 

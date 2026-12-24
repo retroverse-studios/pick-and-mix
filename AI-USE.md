@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. An early build of the cartridge was released on the page on 2026-12-24, to play in the browser or download. It has five mini-games, *Hold it*, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, for two players. There is a manual, a box, labels and a trailer. The page also has a sketch of *Hold it* for four people.
+A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. An early build of the cartridge was released on the page on 2026-12-24, to play in the browser or download. It has all twelve mini-games, for two players. There is a manual, a box, labels and a trailer. The page also has a sketch of *Hold it* for four people.
 
 ## What generative AI models did
 
@@ -33,7 +33,7 @@ The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the 
 
 - I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of ten rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of *Hot potato*, *Shoot-out* with early presses and ties, whether both players get the same ducks in *Duck shoot*, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
+- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of twelve rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of *Hot potato*, *Shoot-out* with early presses and ties, whether both players get the same ducks in *Duck shoot* and the same drops in *Catch*, where every block lands in *Stack*, every tune of *Copy me*, the doors, the jars and the guesses, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
 - The web page is checked by a script that plays the cartridge in a browser, with the keys and with the buttons on a phone-sized screen, and plays rounds of *Hold it* for one to four players in a browser, and by the landing kit's check of every link and page.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/pick-and-mix/issues) or send a pull request.

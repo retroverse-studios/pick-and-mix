@@ -125,7 +125,7 @@ def box_front():
 BLURB = ("Hold your nerve for nineteen seconds. Count the falling stars. Get rid of the potato. Every game "
          "is over in under a minute, everyone plays at once, and there is a podium after each. Nobody has to be "
          "good at video games. You do have to be good at waiting.")
-POINTS = ["Five small games, and one button each",
+POINTS = ["Twelve small games, most with one button",
           "Two players, or one against the computer",
           "Easy, Normal or Hard for the whole party",
           "Gold, silver and a medal table after every game",

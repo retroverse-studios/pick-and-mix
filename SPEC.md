@@ -142,12 +142,19 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 | Shoot-out, false bells | about 1 draw in 8 | 1 in 3 | 1 in 2 |
 | Shoot-out, the computer presses after | about half a second | a bit under | about a third |
 | Duck shoot | slow ducks | a little faster | fast ducks, and a computer that aims well |
+| Hacky sack | slow sacks; the second after 13 seconds, the third after 21 | 9 and 17 seconds | fast sacks, after 4 and 9 seconds |
+| Catch | slow | a third faster | faster again |
+| Stack | slow swing | faster | faster again |
+| Copy me | 2 to 7 notes | 3 to 8 | 4 to 9, played quickly |
+| Secret doors, time to pick | under 4 seconds | under 3 | under 2 |
+| All together | the jar tips late, after a long wobble | sooner | soonest, with little warning |
+| Outbid | up to 6 rows of sweets | up to 8 | up to 14, and less time to look |
 
 ## First test
 
-Built so far (2026-12-24): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, the podium, the medal table and a champion after ten rounds. The games take turns. On the title, left or right (or the SELECT switch) chooses all of them or only one. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-24): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after twelve rounds, one of each game. The games take turns. On the title, left or right (or the SELECT switch) chooses all of them or only one. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
 
-It is a 16K cartridge in four quarters: two for pictures, two for rules and sounds, swapped during every frame. About 3,800 bytes are left for pictures and 4,100 for rules, most of it in the two newer quarters.
+It is a 16K cartridge in four quarters: two for pictures, two for rules and sounds, swapped during every frame. All twelve games fit in it. About 850 bytes are left for pictures and 800 for rules. The board will need a bigger cartridge.
 
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 

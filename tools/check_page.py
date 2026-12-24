@@ -118,6 +118,14 @@ def has(page, colour):
     return sum(all(abs(a - b) < 48 for a, b in zip(p, colour)) for p in im.getdata())
 
 
+def where(page, colour):
+    """How far across, 0 to 1, the sweet of this colour stands in its strip."""
+    im = Image.open(io.BytesIO(page.locator("#tv").screenshot())).convert("RGB").resize((160, 120))
+    im = im.crop((0, 53, 160, 60) if colour == RED else (0, 93, 160, 100))
+    xs = [x for x in range(160) for y in range(7) if all(abs(a - b) < 48 for a, b in zip(im.getpixel((x, y)), colour))]
+    return sum(xs) / len(xs) / 160 if xs else 0.5
+
+
 def wait_for(page, what, *colours):
     end = time.time() + 20
     while time.time() < end:
@@ -152,6 +160,14 @@ def play(browser, errors):
     wait_for(page, "the toffee joins", BLUE)
     assert page.evaluate("scrollY") == top, "the keys scrolled the page"
     time.sleep(4); shot(page, "play-round")
+    # Hacky sack with the computer: K and L are Toffee's stick on the page, so check that they move it
+    page.click("#reset"); time.sleep(1)
+    for _ in range(5): page.keyboard.press("l", delay=120); time.sleep(0.15)      # from Hold it to Hacky sack, on the right stick
+    page.keyboard.press("Space", delay=120); page.keyboard.press("f", delay=120)
+    time.sleep(5); page.keyboard.down("l"); page.keyboard.down("ArrowLeft"); time.sleep(1.6); shot(page, "play-sticks")
+    left, right = where(page, RED), where(page, BLUE)
+    page.keyboard.up("l"); page.keyboard.up("ArrowLeft")
+    assert left < 0.2 and right > 0.8, ("the sticks did not move the sweets", left, right)
     page.click("#reset"); time.sleep(1)
     assert has(page, BLUE) < 8, "RESET did not go back to the title"
     assert page.evaluate("document.activeElement.id") == "screen"

@@ -11,13 +11,13 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | built |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | built |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | built |
-| 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
-| 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
-| 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
-| 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | agreed |
-| 10 | **Secret doors** | Pick a door that nobody else picks | One press (tap it in) | No | agreed |
-| 11 | **All together** | Take sweets from one jar, but don't tip it over | One press | No | agreed |
-| 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Up, down, button | No | agreed |
+| 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | built |
+| 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | built |
+| 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | built |
+| 9 | **Copy me** | A tune grows by one note each time | Left, right, button | Yes: reach a length | built |
+| 10 | **Secret doors** | Pick a door that nobody else picks | One press (tap it in) | No | built |
+| 11 | **All together** | Take sweets from one jar, but don't tip it over | One press | No | built |
+| 12 | **Outbid** (name to come) | Guess in turn, seeing the guesses before yours, like *The Price Is Right* | Up, down, button | No | built |
 
 The one-press games come first: four people can play them on two joysticks (see Controllers in [`SPEC.md`](SPEC.md)).
 
@@ -95,6 +95,7 @@ Your sweet runs left and right along the ground. Get under the sack and press to
 - **Each player has a strip of the screen**, with their own ground, sweet and sack, so nobody is nearer the ground than anyone else. Four players and four sacks moving at once is too many for the 2600 in one picture; four strips stacked can reuse the same two sprites down the screen.
 - **Alone on the board:** reach a number of kicks.
 - **Drop it and carry on (M, 2026-12-22):** most kicks in about 30 seconds wins. A dropped sack is gone; you may still have others in the air. With none left, a new sack drops in after a short pause.
+- **Built for two (2026-12-24):** the sack also goes the way your foot sends it. All sacks in reach go up with one kick.
 
 ## 7. Catch
 
@@ -104,6 +105,7 @@ Sweets drop from a ledge in Game & Watch style. Move left and right to catch the
 - **The sweets in your strip are your own kind** (lolly, toffee, jelly baby, allsort), only so you can find your strip at a glance.
 - **Scoring (agreed 2026-12-22):** each sweet 1. Now and then a big sweet worth 3, the same moment for everyone. Catch a brick and you are dazed for a second, so you miss what comes next.
 - **Alone on the board:** catch a number.
+- **Built for two (2026-12-24).** The next sweet is never too far from the last to reach.
 
 ## 8. Stack
 
@@ -114,6 +116,7 @@ A block swings from side to side above your pile. Press to drop it. Any part tha
 - **The swing speeds up a little** with each block, the same for everyone at the same height.
 - **The end:** when your block is cut to nothing, your pile is finished. Tallest pile wins. About 40 seconds at most; when time runs out, piles are measured as they stand.
 - **Alone on the board:** reach a height.
+- **Built for two (2026-12-24):** seven squares wide at the start, on a screen 20 squares wide each. Dropping exactly on top has its own sound.
 
 ## 9. Copy me
 
@@ -125,6 +128,7 @@ The four sweets light up one after another, each with its own note. Repeat the t
 - **Four people on two joysticks:** two heats, because a lever or a button alone cannot pick from four notes.
 - **Alone on the board:** reach a length.
 - **If that does not play well:** take turns, each player repeating the tune and adding a note of their own.
+- **Built for two (2026-12-24)** with everyone answering at once. Six tunes take 40 to 50 seconds, the longest of the games. Still to be tried with people.
 
 ## 10. Secret doors
 
@@ -134,6 +138,7 @@ A row of numbered doors, one more than there are players. Everyone picks one in 
 - **Pick by tapping:** tap fire once for door 1, twice for door 2, and so on, while the mirrored bar shrinks. One button, so four can play on two joysticks. A push of the joystick would give your choice away.
 - **Nothing gives the count away:** one steady mark shows that you have started, not a tick for each tap.
 - **Five rounds,** most points wins.
+- **Built for two (2026-12-24)** with three doors. On Hard the computer picks 2 and 3 in the mix that is hardest to beat: 3 a little more often, and 1 almost never.
 
 ## 11. All together
 
@@ -142,6 +147,7 @@ If everyone wins a medal or everyone loses one, nobody moves on the medal table.
 - **The jar:** one big jar of sweets in the middle. Hold your button and sweets pour from it to you. The more people holding, the faster it tilts. Let go and you stop collecting; you keep what you have if the jar stays up.
 - **If it tips over, everyone loses** what they took from that jar, even those who had let go (M, 2026-12-22: "more shouting that way"). Nobody can see exactly when it will go, but it wobbles more as it gets close.
 - **Five jars,** most sweets wins. One button, so four can play on two joysticks.
+- **Built for two (2026-12-24):** letting go is final for that jar. If nobody holds for four seconds, the jar is over.
 
 ## 12. Outbid
 
@@ -152,3 +158,4 @@ The name is still to come. A jar of sweets is shown for a few seconds, too many 
 - **Setting a guess:** up and down, then press, with the mirrored bar as the time limit. On paddles, turn the knob and press. One joystick is enough, passed round.
 - **It may run long:** four players and four jars is sixteen guesses, which is over the 35 seconds the other games take. To be timed.
 - **Who wins a jar:** closest without going over (M, 2026-12-22: "like the show"). If every guess is over, nobody wins that jar.
+- **Built for two (2026-12-24)** as OUTBID until it has a better name. With two jars a game is often one each, so whoever was less far out altogether wins then. A guess that went over counts as 40 out. Two players take 14 to 20 seconds.

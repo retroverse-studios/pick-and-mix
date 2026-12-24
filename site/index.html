@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pick &amp; Mix: a party game for the Atari 2600</title>
-<meta name="description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with five games plays in your browser, for two people or one against the computer.">
+<meta name="description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with twelve games plays in your browser, for two people or one against the computer.">
 <meta property="og:title" content="Pick &amp; Mix: Atari 2600">
-<meta property="og:description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with five games plays in your browser, for two people or one against the computer.">
+<meta property="og:description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with twelve games plays in your browser, for two people or one against the computer.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://pick-and-mix.retroverse.studio/assets/hero.jpg">
 <meta property="og:url" content="https://pick-and-mix.retroverse.studio/">
@@ -38,7 +38,7 @@
 
 <section class="hero" data-trailer-stage>
   <div class="wrap">
-    <p class="stamp">Early build: five games, two players</p>
+    <p class="stamp">Early build: twelve games, two players</p>
     <h1>Pick &amp;<br>Mix</h1>
     <p class="lede">A party game for the Atari 2600. A bag of small games, a podium after every one, and a medal table to argue about.</p>
     <div class="row">
@@ -55,7 +55,7 @@
 
 <section id="play">
   <h2>Play the early build</h2>
-  <p>Two of you on one keyboard, or one of you against the computer. Each of the five games comes round twice, then the medals decide it. The whole cartridge is one button each.</p>
+  <p>Two of you on one keyboard, or one of you against the computer. Each of the twelve games comes round once, then the medals decide it. Most of them are one button each, and four use the stick as well.</p>
   <div class="player">
     <div>
       <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys, Space and F.">
@@ -85,13 +85,15 @@
       <p class="small">The arrow keys do the same. Play all the games, or stay with one. EASY, NORMAL or HARD counts for the whole party.</p>
       <h3>Join in</h3>
       <p class="small">Press your button and your sweet lights up. If nobody else joins in about five seconds, the computer takes the other seat.</p>
+      <h3>The sticks</h3>
+      <p class="small">Lolly has the arrow keys, or the buttons above. Toffee has <kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd>.</p>
       <h3>Console</h3>
       <div class="row">
         <button class="btn" id="reset" type="button" disabled>RESET</button>
         <button class="btn" id="select" type="button" disabled>SELECT</button>
         <button class="btn" id="sound" type="button">Sound on</button>
       </div>
-      <p class="small">RESET goes back to the title. The ROM is 16K, cartridge type F6, and plays in Stella with two joysticks: there, Space is the red Lolly and F is the blue Toffee.</p>
+      <p class="small">RESET goes back to the title. The ROM is 16K, cartridge type F6, and plays in Stella with two joysticks: there, Space is the red Lolly and F is the blue Toffee, whose stick is Y, G, H and J.</p>
     </div>
   </div>
 </section>
@@ -104,6 +106,13 @@
     <figure><img src="assets/shot-potato.png" width="640" height="424" loading="lazy" alt="The red sweet has a brown potato over its head, under the words Hot Potato, Fire to pass"><figcaption><b>Hot potato</b>Fire passes it on. Nobody can see the fuse. Five bangs, and the fewest wins.</figcaption></figure>
     <figure><img src="assets/shot-shoot.png" width="640" height="424" loading="lazy" alt="The two sweets face each other in a white flash under the word Fire"><figcaption><b>Shoot-out</b>Wait for the bell, then press first. Press early and you go through the floor. Some bells are false.</figcaption></figure>
     <figure><img src="assets/shot-duck.png" width="640" height="424" loading="lazy" alt="Rows of small red and blue ducks crossing over the two sweets"><figcaption><b>Duck shoot</b>Your gun stays still and the ducks cross. Only your colour scores. Shoot your rival’s and it is just gone.</figcaption></figure>
+    <figure><img src="assets/shot-sack.png" width="640" height="424" loading="lazy" alt="Two strips of pink sky, a red sweet in one and a blue sweet in the other, each with two brown sacks in the air"><figcaption><b>Hacky sack</b>Run under it and kick. Then there are two, then three. The most kicks in 30 seconds.</figcaption></figure>
+    <figure><img src="assets/shot-catch.png" width="640" height="424" loading="lazy" alt="Sweets and a brick falling in two strips. The blue sweet is grey: a brick has dazed it"><figcaption><b>Catch</b>The same things fall for both of you. Big gold sweets count three. Bricks daze you.</figcaption></figure>
+    <figure><img src="assets/shot-stack.png" width="640" height="424" loading="lazy" alt="A pile of red blocks and a narrower pile of blue ones, with a red block swinging above"><figcaption><b>Stack</b>Drop the swinging block. What hangs over is cut off. The tallest pile wins.</figcaption></figure>
+    <figure><img src="assets/shot-copy.png" width="640" height="424" loading="lazy" alt="Four sweets in a diamond, three grey and the bottom one lit up yellow"><figcaption><b>Copy me</b>The tune grows by a note each time. You both give it back at once, and hear only ticks.</figcaption></figure>
+    <figure><img src="assets/shot-doors.png" width="640" height="424" loading="lazy" alt="Three open doors numbered 1, 2 and 3, with the red sweet behind the first and the blue one behind the second"><figcaption><b>Secret doors</b>Tap for a door. Alone behind it, you win its number. Together, nothing.</figcaption></figure>
+    <figure><img src="assets/shot-together.png" width="640" height="424" loading="lazy" alt="A tall jar with a few green sweets left, and a red sweet falling to the red player"><figcaption><b>All together</b>Hold to pour. If the jar tips, you both lose what you took, even if you had let go.</figcaption></figure>
+    <figure><img src="assets/shot-outbid.png" width="640" height="424" loading="lazy" alt="A jar of dots with the numbers 31, 34 and 28 over it"><figcaption><b>Outbid</b>How many in the jar? You can see the guess before yours. Closest without going over.</figcaption></figure>
     <figure><img src="assets/shot-podium.png" width="640" height="424" loading="lazy" alt="Toffee Wins: the blue sweet jumps on the high step and the red one stands on the low step"><figcaption><b>And a podium</b>After every game. Gold is three points and silver is two. If it is level at the end, one more round decides it.</figcaption></figure>
   </div>
 </section>
@@ -122,7 +131,7 @@
 
 <section id="bag">
   <h2>Fill the bag</h2>
-  <p>This is where it is going: you choose which games are in the bag and how many you play, or take a bag that is ready made. Five of these twelve are on the cartridge now. The rest are planned, and some may not make it.</p>
+  <p>This is where it is going: you choose which games are in the bag and how many you play, or take a bag that is ready made. All twelve are on the cartridge now. For the moment it plays all of them or one of them; choosing a bag comes next.</p>
   <div class="row" id="mixes" role="group" aria-label="Ready-made bags">
     <span class="label">Ready made:</span>
     <button class="btn" type="button" data-m="assorted">Assorted</button>
@@ -136,13 +145,13 @@
     <button type="button" class="bin" data-g="potato" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-potato.png" width="64" height="80" alt=""><b>Hot potato</b>Pass it on before the fuse runs out.<i>On the cartridge</i></button>
     <button type="button" class="bin" data-g="shoot" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-shoot.png" width="64" height="80" alt=""><b>Shoot-out</b>Wait for the bell, then press first.<i>On the cartridge</i></button>
     <button type="button" class="bin" data-g="duck" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-duck.png" width="64" height="80" alt=""><b>Duck shoot</b>Ducks cross. Your gun stays still.<i>On the cartridge</i></button>
-    <button type="button" class="bin" data-g="sack" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-sack.png" width="64" height="80" alt=""><b>Hacky sack</b>Get under it and kick.</button>
-    <button type="button" class="bin" data-g="catch" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-catch.png" width="64" height="80" alt=""><b>Catch</b>Sweets drop from a ledge. Dodge the brick.</button>
-    <button type="button" class="bin" data-g="stack" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-stack.png" width="64" height="80" alt=""><b>Stack</b>Drop a swinging block on the pile.</button>
-    <button type="button" class="bin" data-g="copy" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-copy.png" width="64" height="80" alt=""><b>Copy me</b>A tune grows by one note each time.</button>
-    <button type="button" class="bin" data-g="doors" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-doors.png" width="64" height="80" alt=""><b>Secret doors</b>Pick a door that nobody else picks.</button>
-    <button type="button" class="bin" data-g="together" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-together.png" width="64" height="80" alt=""><b>All together</b>Take sweets from one jar. Don’t tip it over.</button>
-    <button type="button" class="bin" data-g="outbid" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-outbid.png" width="64" height="80" alt=""><b>Outbid</b>Guess how many are in the jar. Don’t go over.</button>
+    <button type="button" class="bin" data-g="sack" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-sack.png" width="64" height="80" alt=""><b>Hacky sack</b>Get under it and kick.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="catch" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-catch.png" width="64" height="80" alt=""><b>Catch</b>Sweets drop from a ledge. Dodge the brick.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="stack" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-stack.png" width="64" height="80" alt=""><b>Stack</b>Drop a swinging block on the pile.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="copy" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-copy.png" width="64" height="80" alt=""><b>Copy me</b>A tune grows by one note each time.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="doors" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-doors.png" width="64" height="80" alt=""><b>Secret doors</b>Pick a door that nobody else picks.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="together" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-together.png" width="64" height="80" alt=""><b>All together</b>Take sweets from one jar. Don’t tip it over.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="outbid" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-outbid.png" width="64" height="80" alt=""><b>Outbid</b>Guess how many are in the jar. Don’t go over.<i>On the cartridge</i></button>
   </div>
   <div class="bag">
     <div class="row" id="rounds" role="group" aria-label="How many games">

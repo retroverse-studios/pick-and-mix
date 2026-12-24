@@ -130,3 +130,13 @@ The page now opens on a painting and the cartridge plays on it. Two people share
 **The paintings took three tries.** The image model used for the other games gave photographs of toys beside jars with made-up labels. Another model painted the four sweets well, but doubled the lolly and made the allsort a sandwich. Saying "exactly four, one of each" and describing the allsort as layers fixed most of it. In the box painting the duck is sitting on the hot potato. Nobody asked for that, and it stayed.
 
 **The trailer** is a small sweet shop after closing time, told as if it were an epic. A program plays one round of each game against the cartridge's own computer player, and the big moment is a bang in *Hot potato*.
+
+**"Let's finish the game, then we look at filling the bag."** The other seven games were built in one go, from the rules agreed on the first day: *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*. A party is now twelve rounds, one of each game.
+
+*Hacky sack* and *Catch* share their drawing: a strip each, one above the other. *Stack* is drawn with the background, which the console can colour red on the left half and blue on the right. The last three share the two sweets standing below something to watch.
+
+Things the agreed rules did not cover, decided while building: letting go is final for that jar in *All together*; two jars of *Outbid* often end one each, so the smaller total error decides; your foot steers the sack in *Hacky sack*.
+
+**What went wrong on the way.** The easy computer never kicked a sack, because two random numbers drawn one after the other could never both suit it. Scores over 60 took too long to turn into digits, and the picture jumped. In *All together* the computer never touched the jar, because its patience and a falling sweet were kept in the same byte. The quarter of the cartridge with the pictures filled up, so the words moved next door. That took a little more time for each line of words, and the games' screens had to be measured again.
+
+The checks play 57 parts now, in two halves of about a minute each.
