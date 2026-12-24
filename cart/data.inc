@@ -174,13 +174,19 @@ M_Drop = 49
   .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$46,$8C,$7D,$82 ; FIRE TO DROP
 M_Blocks = 50
   .byte $00,$00,$00,$3C,$6E,$7D,$41,$69,$91,$00,$00,$00 ;    BLOCKS
-M_Ducks = 51
+M_Copy = 51
+  .byte $00,$00,$41,$7D,$82,$AF,$00,$73,$4B,$00,$00,$00 ;   COPY ME
+M_Push = 52
+  .byte $82,$9B,$91,$5A,$00,$96,$7D,$00,$41,$7D,$82,$AF ; PUSH TO COPY
+M_Tunes = 53
+  .byte $00,$00,$00,$00,$96,$9B,$78,$4B,$91,$00,$00,$00 ;     TUNES
+M_Ducks = 54
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Kicks = 52
+M_Kicks = 55
   .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
-M_Bangs = 53
+M_Bangs = 56
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 54
+M_Wins = 57
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -238,6 +244,9 @@ MsgLo
   .byte <[Msgs+624]
   .byte <[Msgs+636]
   .byte <[Msgs+648]
+  .byte <[Msgs+660]
+  .byte <[Msgs+672]
+  .byte <[Msgs+684]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -294,6 +303,9 @@ MsgHi
   .byte >[Msgs+624]
   .byte >[Msgs+636]
   .byte >[Msgs+648]
+  .byte >[Msgs+660]
+  .byte >[Msgs+672]
+  .byte >[Msgs+684]
 MixP
   .byte $67,$DD,$4D,$34,$9A,$C8,$08,$65,$FE,$15,$EA,$75,$0C,$73,$D8,$36,$0D,$4A,$38,$C9,$90,$0B,$1B,$61,$B9,$15,$39,$2E,$13,$B9,$4D,$6C
   .byte $B3,$EF,$CB,$21,$15,$43,$9B,$29,$72,$7A,$EF,$95,$D3,$BF,$5F,$BD,$C5,$BD,$9A,$47,$61,$CD,$C9,$F5,$B7,$FA,$4A,$34,$B8,$42,$FE,$DD

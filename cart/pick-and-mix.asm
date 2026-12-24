@@ -58,9 +58,11 @@ GOLD = $1C
 SILVER = $0A
 FLOOR = $42
 POTATO = $F2
+GREEN = $C6
+YELLOW = $1A
 
 HANG = 16               ; feet of a sweet hanging from the bar
-GAMES = 8
+GAMES = 9
 ROUNDS = 10
 
 ; what is happening
@@ -90,6 +92,8 @@ G_DUCK = 4              ; the first of them
 G_SACK = 5
 G_CATCH = 6
 G_STACK = 7
+G_COPY = 8
+TUNES = 6               ; tunes in a game of Copy me
 WAVES = 8               ; four ducks each to a wave
 DUCKEND = 145           ; ducks go from 0 to here
 GONE = $FF
@@ -137,9 +141,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack, 7 Catch, 8 Stack
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack, 7 Catch, 8 Stack, 9 Copy me
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack, 6 Catch, 7 Stack
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack, 6 Catch, 7 Stack, 8 Copy me
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -218,6 +222,26 @@ swait     = msg1        ; two: frames to its next step
 cell      = y           ; 18: nine rows from the bottom up, left and right
 STACKTOP  = 6           ; the pile's top row, once it is taller than the screen
 WIDE      = 7
+; and so does Copy me. The notes are 0 up, 1 down, 2 left, 3 right
+nth       = down        ; two: how many notes each has given
+fine      = let         ; two: 1 while every one was right
+                        ; hits: the tunes each had right
+tlen      = held+2      ; how many notes this tune has
+tnum      = held+3      ; tunes gone by
+part      = clock       ; what is happening
+lit       = clock+1     ; which sweet is lit, $FF for none
+nplay     = cpugo       ; the note being played
+ptime     = cpugo+1     ; frames until the next thing
+units     = place       ; the bar: the time left, in dots
+usub      = place+1     ; frames to its next step
+song      = y           ; ten notes
+lastp     = y+10        ; two: how each lever was
+nod       = y+12        ; two: frames left of a hop
+cwait     = y+14        ; two: frames until the computer gives its next note
+P_PLAY = 0              ; the tune is played
+P_ASK = 1               ; everyone gives it back
+P_AGAIN = 2             ; it is played again
+P_TELL = 3              ; who had it right
 NOSACK    = $FF
 SACKTOP   = 30          ; the top of the flight
 SACKLOW   = 53          ; low enough to kick
@@ -1324,7 +1348,7 @@ ShowMore SUBROUTINE
   jsr TextDraw
   jmp ToPSky
 TallyMsg
-  .byte M_Ducks,M_Kicks,M_Sweets,M_Blocks
+  .byte M_Ducks,M_Kicks,M_Sweets,M_Blocks,M_Tunes
 Ground
   jsr FloorDraw
   jmp FrameEnd
@@ -1414,9 +1438,9 @@ MoreSky SUBROUTINE
   pha
   rts
 SkyLo
-  .byte <[DuckSky-1],<[SackSky-1],<[SackSky-1],<[StackSky-1]
+  .byte <[DuckSky-1],<[SackSky-1],<[SackSky-1],<[StackSky-1],<[CopySky-1]
 SkyHi
-  .byte >[DuckSky-1],>[SackSky-1],>[SackSky-1],>[StackSky-1]
+  .byte >[DuckSky-1],>[SackSky-1],>[SackSky-1],>[StackSky-1],>[CopySky-1]
 DuckSky SUBROUTINE
   lda #0
   sta VDELP0
@@ -1867,6 +1891,175 @@ RedS
   .byte RED,RED+4
 BlueS
   .byte BLUE,BLUE+4
+; ---- Copy me: four sweets, up, down, left and right, and below them the two who are playing
+rk        = chr+8       ; the row
+short     = chr+9       ; how much of the bar has gone
+CopySky SUBROUTINE
+  lda #0
+  sta VDELP0
+  sta VDELP1
+  sta HMCLR
+  sta rk
+  lda #5
+  sta NUSIZ0
+  sta NUSIZ1
+  sta WSYNC
+  lda #SKY
+  sta COLUBK
+  lda #1
+  sta CTRLPF
+  lda #WHITE
+  sta COLUPF
+  lda #20
+  sec
+  sbc units
+  sta short
+.row
+  ldx rk
+  lda RowX0,x
+  ldx #0
+  jsr PlaceB
+  ldx rk
+  lda RowX1,x
+  ldx #1
+  jsr PlaceB
+  sta WSYNC
+  sta HMOVE
+  ldx rk
+  lda RowG0,x
+  sta q0
+  lda RowG1,x
+  sta q1
+  lda #>BabyB
+  sta q0+1
+  sta q1+1
+  ldy #GREY
+  lda RowN0,x
+  cmp lit
+  bne .dim0
+  ldy RowC0,x
+.dim0
+  sty COLUP0
+  sta WSYNC
+  ldy #GREY
+  cpx #1                ; only the middle row has two
+  bne .dim1
+  lda #3
+  cmp lit
+  bne .dim1
+  ldy #BLUE
+.dim1
+  sty COLUP1
+  sta HMCLR
+  ldy #15
+.line
+  sta WSYNC
+  lda (q0),y
+  sta GRP0
+  lda (q1),y
+  sta GRP1
+  sta WSYNC
+  dey
+  bpl .line
+  sta WSYNC
+  iny
+  sty GRP0
+  sty GRP1
+  inc rk
+  lda rk
+  cmp #3
+  bne .row
+  lda part              ; the time left, while the players are put in place
+  cmp #P_ASK
+  bne .nobar
+  ldx short
+  lda Edge0,x
+  eor #$F0
+  sta PF0
+  lda Edge1,x
+  eor #$FF
+  sta PF1
+  lda Edge2,x
+  eor #$FF
+  sta PF2
+.nobar
+  lda #28
+  ldx #0
+  jsr PlaceB
+  lda #124
+  inx
+  jsr PlaceB
+  sta WSYNC
+  sta HMOVE
+  lda #0
+  sta NUSIZ0
+  sta NUSIZ1
+  sta PF0
+  sta PF1
+  sta PF2
+  ldx #1
+.who
+  lda StripG,x
+  ldy nod,x
+  beq .still
+  sec
+  sbc #2
+.still
+  sta s0,x
+  dex
+  bpl .who
+  sta WSYNC
+  lda s0
+  sta q0
+  lda s1
+  sta q1
+  lda #>StripL
+  sta q0+1
+  sta q1+1
+  ldx #RED
+  lda part              ; grey for a wrong tune
+  cmp #P_TELL
+  bne .red
+  ldy fine
+  bne .red
+  ldx #GREY
+.red
+  stx COLUP0
+  ldx #BLUE
+  cmp #P_TELL
+  bne .blue
+  ldy fine+1
+  bne .blue
+  ldx #GREY
+.blue
+  stx COLUP1
+  ldy #17
+.line2
+  sta WSYNC
+  lda (q0),y
+  sta GRP0
+  lda (q1),y
+  sta GRP1
+  dey
+  bpl .line2
+  sta WSYNC
+  iny
+  sty GRP0
+  sty GRP1
+  sty GRP0
+  jmp ToSGround
+RowX0
+  .byte 69,37,69
+RowX1
+  .byte 69,101,69
+RowG0
+  .byte <BabyB,<LollyB,<AllsortB
+RowG1
+  .byte <NoneB,<ToffeeB,<NoneB
+RowN0
+  .byte 0,2,1
+RowC0
+  .byte GREEN,RED,YELLOW
 Duck0 SUBROUTINE
   DUCK 0
   rts
@@ -1920,9 +2113,9 @@ More SUBROUTINE                    ; one frame of a game: it ends with a jump to
   pha
   rts
 MoreLo
-  .byte <[Ducks-1],<[Sacks-1],<[Catch-1],<[Stack-1]
+  .byte <[Ducks-1],<[Sacks-1],<[Catch-1],<[Stack-1],<[CopyMe-1]
 MoreHi
-  .byte >[Ducks-1],>[Sacks-1],>[Catch-1],>[Stack-1]
+  .byte >[Ducks-1],>[Sacks-1],>[Catch-1],>[Stack-1],>[CopyMe-1]
 
 Which SUBROUTINE                   ; Y = its place in the sets
   txa
@@ -3074,6 +3267,259 @@ Sure                    ; how often it drops when it is right over the pile, out
 Slip                    ; and one step out
   .byte 50,22,8
 
+; ---- Copy me. A tune that grows by a note each time; everyone gives it back at once, with only a tick to hear.
+CopyMe SUBROUTINE
+  lda t
+  bne .on
+  sta hits
+  sta hits+1
+  sta tnum
+  sta nod
+  sta nod+1
+  ldx level
+  lda First,x
+  sta tlen
+  ldx #9                ; the whole song
+.song
+  jsr Rnd
+  jsr Rnd
+  jsr Rnd
+  eor SWCHA
+  and #3
+  sta song,x
+  dex
+  bpl .song
+  jsr Start
+.on
+  ldx #1
+.n
+  lda nod,x
+  beq .nn
+  dec nod,x
+.nn
+  dex
+  bpl .n
+  lda part
+  cmp #P_ASK
+  bne .tune
+  jmp .ask
+.tune
+  dec ptime
+  bne .more
+  cmp #P_TELL
+  bne .playing
+  jmp .told
+.playing
+  lda lit               ; a note, then a gap, by turns
+  bmi .note
+  lda #$FF
+  sta lit
+  lda #6
+  sta ptime
+.more
+  clc
+  jmp ToDBack
+.note
+  ldx nplay
+  cpx tlen
+  bcs .played
+  inc nplay
+  lda song,x
+  sta lit
+  tax
+  lda NoteT,x
+  tax
+  jsr Say
+  ldx level
+  lda Length,x
+  sta ptime
+  bne .more
+.played
+  lda part
+  bne .tell
+  lda #P_ASK
+  sta part
+  lda #20
+  sta units
+  sta usub
+  ldx #1
+.go
+  lda #0
+  sta nth,x
+  lda #1
+  sta lastp,x           ; a lever held from before does not count
+  sta fine,x
+  lda #40
+  sta cwait,x
+  dex
+  bpl .go
+  ldx #T_THROW-2
+  jsr Say
+  jmp .more
+.tell
+  lda #P_TELL
+  sta part
+  lda #70
+  sta ptime
+  ldy #T_CLUNK-2
+  ldx #1
+.who
+  lda nth,x             ; right to the end?
+  cmp tlen
+  beq .all
+  lda #0
+  sta fine,x
+.all
+  lda fine,x
+  beq .wrong
+  inc hits,x
+  lda #30
+  sta nod,x
+  ldy #T_HIT-2
+.wrong
+  dex
+  bpl .who
+  tya
+  tax
+  jsr Say
+  jmp .more
+.told
+  inc tlen
+  inc tnum
+  lda tnum
+  cmp #TUNES
+  bcc .next
+  jmp TimeUp
+.next
+  jsr Start
+  jmp .more
+
+.ask
+  dec usub              ; the bar
+  bne .bar
+  lda tlen              ; two frames for each note and dot, and some to spare
+  ldx level
+  clc
+  adc Spare,x
+  sta usub
+  dec units
+  beq .up
+.bar
+  lda nth               ; or everyone has finished
+  cmp tlen
+  bne .busy
+  lda nth+1
+  cmp tlen
+  bne .busy
+  lda nod
+  ora nod+1
+  bne .busy
+.up
+  lda #P_AGAIN
+  sta part
+  lda #0
+  sta nplay
+  lda #30
+  sta ptime
+  jmp .more
+.busy
+  ldx #1
+.p
+  lda nth,x
+  cmp tlen
+  bcs .np
+  lda cpu,x
+  bne .cpu
+  jsr Push
+  bmi .np
+  bpl .given
+.cpu
+  dec cwait,x
+  bne .np
+  ldy level
+  lda Pace,y
+  sta cwait,x
+  jsr Rnd
+  eor usub
+  cmp Wrong,y
+  bcs .true
+  lda #0
+  sta fine,x
+.true
+  ldy nth,x
+  lda song,y
+.given
+  sta tmp
+  ldy nth,x
+  lda song,y
+  cmp tmp
+  beq .right
+  lda #0
+  sta fine,x
+.right
+  inc nth,x
+  lda #6
+  sta nod,x
+  lda #2                ; the tick
+  sta beatt
+  lda #4
+  sta AUDC1
+  lda #6
+  sta AUDF1
+.np
+  dex
+  bpl .p
+  jmp .more
+
+Start SUBROUTINE                   ; play the tune
+  lda #P_PLAY
+  sta part
+  sta nplay
+  lda #$FF
+  sta lit
+  lda #40
+  sta ptime
+  rts
+
+Push SUBROUTINE                    ; A = the way player X has newly pushed, 0 to 3, or minus for none
+  lda SWCHA
+  eor #$FF
+  cpx #0
+  bne .r
+  lsr
+  lsr
+  lsr
+  lsr
+.r
+  and #15
+  tay
+  beq .let              ; let go
+  lda lastp,x
+  bne .none
+  lda Ways,y
+  bmi .none
+  sty lastp,x
+  rts
+.let
+  sta lastp,x
+.none
+  lda #$FF
+  rts
+Ways                    ; one way at a time
+  .byte $FF,0,1,$FF,2,$FF,$FF,$FF,3,$FF,$FF,$FF,$FF,$FF,$FF,$FF
+NoteT
+  .byte T_N0-2,T_N1-2,T_N2-2,T_N3-2
+First                   ; notes in the first tune
+  .byte 2,3,4
+Length                  ; frames a note lasts
+  .byte 24,17,11
+Spare
+  .byte 13,10,7
+Pace                    ; how fast the computer gives them, and how often one is wrong, out of 256
+  .byte 34,26,18
+Wrong
+  .byte 34,16,6
+
 Second                  ; when the second and third sacks come, in steps of four and a quarter seconds
   .byte 3,2,1
 Third
@@ -3352,6 +3798,14 @@ T_HIT = . - Tunes
   .byte 14,2, 11,2, 8,5, 0,0
 T_THROW = . - Tunes
   .byte 26,2, 21,2, 17,3, 0,0
+T_N0 = . - Tunes
+  .byte 14,12, 0,0
+T_N1 = . - Tunes
+  .byte 29,12, 0,0
+T_N2 = . - Tunes
+  .byte 23,12, 0,0
+T_N3 = . - Tunes
+  .byte 19,12, 0,0
 T_BLIP = . - Tunes
   .byte 19,2, 0,0
 
@@ -3523,7 +3977,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -4718,9 +5172,9 @@ MoreRound SUBROUTINE
   lda #S_READYM
   jmp SetState
 Name
-  .byte M_Duck,M_Sack,M_Catch,M_Stack
+  .byte M_Duck,M_Sack,M_Catch,M_Stack,M_Copy
 Hint
-  .byte M_Colour,M_Kick,M_Dodge,M_Drop
+  .byte M_Colour,M_Kick,M_Dodge,M_Drop,M_Push
 
 DoReadyM SUBROUTINE
   lda t

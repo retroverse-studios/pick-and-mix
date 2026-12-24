@@ -37,7 +37,7 @@ async function console_() {
   c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
   const pads = [board.getJoystick0(), board.getJoystick1()];
   c.fire = (p, on) => pads[p].getFire().toggle(on);
-  c.push = (p, way, on) => pads[p][way === 'left' ? 'getLeft' : 'getRight']().toggle(on);
+  c.push = (p, way, on) => pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]]().toggle(on);
   c.lever = (p, way) => { const j = pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
   c.select = () => { const b = board.getControlPanel().getSelectSwitch(); b.toggle(true); c.run(4); b.toggle(false); c.run(4); };
   c.pick = (n) => { while (c.get('bag') !== n) c.select(); };      // 0 all, or one game
@@ -62,7 +62,7 @@ function png(px, w, h) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const GAMES = 8;
+const GAMES = 9;
 const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
 const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
@@ -280,6 +280,31 @@ async function stacking(level, who, want) {
   c.until(PODIUM); same(pair(c, 'place'), hits[0] === hits[1] ? [0, 0] : hits[0] > hits[1] ? [0, 1] : [1, 0], 'tallest wins');
   want?.(hits); steady(c); return `Stack, level ${level}: ${r.secs.toFixed(0)} seconds, piles of ${hits.join(' and ')}`;
 }
+// One Copy me. who[p]: 1 gives every tune back as it was lit up, 2 gets the last note wrong in every other tune, 0 does nothing, 'cpu' is the computer.
+function copies(c, who, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames, score = [0, 0], lengths = [], took = [];
+  const listen = (part) => { const heard = []; let was = 255; while (c.get('part') === part) { const lit = c.get('lit'); if (lit !== 255 && was === 255) heard.push(lit); if (look && lit !== 255 && heard.length === 2 && !lengths.length && part === 0) look('lit' + lit); was = lit; c.run(1); } return heard; };
+  const WAYS = ['up', 'down', 'left', 'right'];
+  for (let n = 0; n < 6; n++) {
+    const tune = listen(0); lengths.push(tune.length); same(c.get('part'), 1, 'time to give it back'); const start = c.frames; c.run(10); if (n === 1) look?.('ask'); let k = 0;
+    while (c.get('part') === 1) {
+      const step = k % 12, i = Math.floor(k / 12); k++;
+      for (const p of [0, 1]) if ((who[p] === 1 || who[p] === 2) && i < tune.length) { const wrong = who[p] === 2 && n % 2 && i === tune.length - 1; if (step === 0) c.push(p, WAYS[wrong ? tune[i] ^ 1 : tune[i]], true); if (step === 6) for (const w of WAYS) c.push(p, w, false); }
+      c.run(1);
+    }
+    took.push(((c.frames - start) / 60).toFixed(1)); for (const p of [0, 1]) for (const w of WAYS) c.push(p, w, false);
+    same(listen(2), tune, 'the tune is played again the same'); same(c.get('part'), 3, 'who was right'); c.run(4); if (n === 1) look?.('tell');
+    const right = pair(c, 'hits').map((h, p) => h - score[p]); who.forEach((w, p) => { if (w !== 'cpu') same(right[p], w === 1 ? 1 : w === 2 ? 1 - n % 2 : 0, `player ${p}, tune ${n + 1}`); score[p] += right[p]; });
+    while (c.get('state') === MORE && c.get('part') === 3) c.run(1);
+  }
+  return { secs: (c.frames - from) / 60, hits: score, lengths, took };
+}
+async function copying(level, who, want) {
+  const c = await console_(); c.pick(9); c.set('level', level); c.press(0); if (who[1] !== 'cpu') c.press(1); c.until(READYM, 1200);
+  const r = copies(c, who, level === 1 && who[0] === 1 ? (n) => c.shot('copy-' + n) : null), { hits } = r; same(r.lengths, [0, 1, 2, 3, 4, 5].map((i) => i + 2 + level), 'a note more each time');
+  c.until(PODIUM); same(pair(c, 'place'), hits[0] === hits[1] ? [0, 0] : hits[0] > hits[1] ? [0, 1] : [1, 0], 'most tunes wins');
+  want?.(hits); steady(c); return `Copy me, level ${level}: ${r.secs.toFixed(0)} seconds, tunes ${hits.join(' to ')}, answers took ${r.took}`;
+}
 async function hot(level, seats) {
   const c = await console_(); c.pick(3); c.set('level', level); c.shot('title-hot');
   c.press(0); if (seats === 2) c.press(1); c.until(HOT, 1200);
@@ -297,7 +322,7 @@ async function party(from, to) {
     // who wins each round: 0 the left, 1 the right. Five each, so that it ends level. The games take turns.
     const wins = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0], plays = wins.map((w) => [w, w ? [1, 0] : [0, 1]]), one = (w) => (w ? [0, 1] : [1, 0]);
     const GAME = [null, (w) => count(c, w ? [2, -1] : [0, 1]), (w) => potato(c, one(w)), (w) => { for (let d = 0; d < 5; d++) draw(c, one(w).map((o) => (o ? 9 : null)), d); },
-      (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w))]; same(GAME.length, GAMES, 'a way to play each game');
+      (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w)), (w) => copies(c, one(w))]; same(GAME.length, GAMES, 'a way to play each game');
     const pts = [0, 0];
     plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
     c.set('round', from); pts.forEach((v, p) => { c.set('points', v, p); c.set('golds', plays.slice(0, from).filter(([, want]) => want[p] === 0).length, p); });      // the title waits a moment before round one, time to set these
@@ -372,6 +397,8 @@ const parts = {
   catch_easy: () => catching(0, [1, 'cpu']), catch_play: () => catching(1, [1, 'cpu']), catch_hard: () => catching(2, [1, 'cpu']),
   stack_still: () => stacking(1, [0, 0], (h) => same(h, [0, 0], 'nobody dropped')), stack_play: () => stacking(1, [1, 2], (h) => { if (h[0] < 15 || h[1] > 6) throw new Error(`careful ${h[0]}, careless ${h[1]}`); }),
   stack_easy: () => stacking(0, [1, 'cpu']), stack_normal: () => stacking(1, [1, 'cpu']), stack_hard: () => stacking(2, [2, 'cpu']),
+  copy_still: () => copying(1, [0, 0]), copy_play: () => copying(1, [1, 2], (h) => same(h, [6, 3], 'tunes right')),
+  copy_easy: () => copying(0, [1, 'cpu']), copy_normal: () => copying(1, [2, 'cpu']), copy_hard: () => copying(2, [1, 'cpu']),
   shoot, shoot_easy: () => shootComputer(0), shoot_hard: () => shootComputer(2),
   hot_easy: () => hot(0, 2), hot_normal: () => hot(1, 2), hot_hard: () => hot(2, 1),
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
