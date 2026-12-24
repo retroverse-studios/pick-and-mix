@@ -110,3 +110,9 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Hot potato built.** The potato sits on your sweet's head and flies across when you press. Five bangs, a tally of them on the screen, one yellow flash, and whoever is caught is covered in soot and starts the next one. The rule about who pays for a bang in the air was missing: it is the player it is flying to. All three games of the first test are now on the cartridge, and a party is two rounds of each.
 
 **What went wrong on the way.** The bang screen was one line too tall, which would have made the picture jump. One test expected the computer never to pass the potato on. The potato is a plain brown block, because it is drawn with the console's simplest moving object.
+
+**The wait before you can pass** is now part of the level. Asked whether half a second felt right, Michael asked whether that belonged to easy, normal and hard. It does.
+
+**Shoot-out built.** "Let's continue." Five draws, a wait of two to six seconds, a bell with one white flash, and now and then a clunk with no flash, which is the false bell. First to press wins the draw. Press early and you drop through the floor to your shoulders, grey, until the next draw. If both are early nobody has it, and nobody waits for the bell. A party is now eight rounds, two of each game.
+
+**What went wrong on the way.** With one player out of the draw, choosing the colours took a few cycles too long and some frames were one line too tall. Only the check that counts lines showed it.

@@ -36,7 +36,7 @@
   <article class="doc">
 <p>Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.</p>
 <h2 id="where-the-project-is">Where the project is</h2>
-<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, <em>Hold it</em>, and two more, <em>How many?</em> and <em>Hot potato</em>, for two players.</p>
+<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, <em>Hold it</em>, and three more, <em>How many?</em>, <em>Hot potato</em> and <em>Shoot-out</em>, for two players.</p>
 <h2 id="what-generative-ai-models-did">What generative AI models did</h2>
 <ul>
 <li><strong>Design.</strong> Wrote the specification, the list of mini-games, the prior-art list, the journal and the README. Proposed the rule that every mini-game uses left, right and one button or less, the medal points, the kinds of square on the board, and some of the mini-games. <a href="mini-games.html"><code>MINI-GAMES.md</code></a> marks which ones are mine.</li>
@@ -55,7 +55,7 @@
 <ul>
 <li>I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.</li>
 <li>I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</li>
-<li>The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of six rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of <em>Hot potato</em>, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.</li>
+<li>The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of eight rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of <em>Hot potato</em>, <em>Shoot-out</em> with early presses and ties, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.</li>
 <li>The web page is checked by a script that plays rounds of <em>Hold it</em> for one to four players in a browser, and by the landing kit's check of every link and page.</li>
 </ul>
 <p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/pick-and-mix/issues">open an issue</a> or send a pull request.</p>

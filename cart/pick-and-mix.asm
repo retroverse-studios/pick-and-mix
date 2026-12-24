@@ -1,5 +1,5 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Hold it, How many? and Hot potato, for two players on two joysticks
+; Hold it, How many?, Hot potato and Shoot-out, for two players on two joysticks
 ; 8K, two banks: one holds the pictures, the other the rules. They swap twice a frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -55,7 +55,8 @@ FLOOR = $42
 POTATO = $F2
 
 HANG = 16               ; feet of a sweet hanging from the bar
-ROUNDS = 6
+GAMES = 4
+ROUNDS = GAMES*2
 
 ; what is happening
 S_TITLE = 0
@@ -73,6 +74,11 @@ S_HOT = 11              ; Hot potato: get ready
 S_PASS = 12             ; it is going round
 S_BANG = 13
 BANGS = 5
+S_SHOOT = 14            ; Shoot-out: get ready
+S_WAIT = 15             ; wait for the bell
+S_BELL = 16             ; press!
+S_SHOT = 17             ; who was first
+DRAWS = 5
 
 ; kinds of round
 K_NORMAL = 0
@@ -115,9 +121,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -155,6 +161,14 @@ think     = esec        ; frames until the computer passes it on
 bx        = ehun        ; where the potato is
 by        = ehun+1
 bally     = chr+11      ; the same, for the stage: 128 for no potato
+; and so does Shoot-out
+wins      = held        ; two: draws won
+draws     = held+2      ; draws played
+early     = down        ; two: out of this draw
+bell      = clock       ; until it rings, in twos of frames
+clunk     = clock+1     ; when the false bell goes, 0 for none
+half      = cpugo
+react     = cpugo+1     ; when the computer presses
 ; and the drawing of the shapes uses the letters' bytes
 p0        = chr
 p1        = chr+2
@@ -687,8 +701,8 @@ ShowStage SUBROUTINE
   ldx msg2
   jsr ShowMsg
   lda msg2
-  cmp #M_Bangs
-  bne .notally
+  cmp #M_Bangs          ; BANGS and WINS are the last two messages
+  bcc .notally
   lda bangs
   jsr Digit
   sta chr
@@ -702,7 +716,7 @@ ShowStage SUBROUTINE
   jsr StagePlace
   sta WSYNC
   sta HMCLR
-  lda #4                ; always the same time, whatever the colours and the bar
+  lda #5                ; always the same time, whatever the colours and the bar
   sta TIM64T
   lda #RED
   sta COLUP0
@@ -713,6 +727,8 @@ ShowStage SUBROUTINE
   ldy state
   cpy #S_HOT
   bcc .cold
+  cpy #S_SHOOT
+  bcs .shoot
   lda #POTATO
   ldx beatt             ; it glows with each tick
   beq .dull
@@ -731,6 +747,23 @@ ShowStage SUBROUTINE
   lda t                 ; one flash
   cmp #8
   lda #GOLD
+  bcc .sky
+  bcs .cold
+.shoot
+  ldx #1                ; out of it: grey
+.out
+  lda early,x
+  beq .in
+  lda #GREY
+  sta COLUP0,x
+.in
+  dex
+  bpl .out
+  cpy #S_BELL           ; the bell is a flash too
+  bne .cold
+  lda t
+  cmp #10
+  lda #WHITE
   bcc .sky
 .cold
   lda #SKY
@@ -755,7 +788,7 @@ ShowStage SUBROUTINE
 .wb
   lda INTIM
   bne .wb
-  ldx #4
+  ldx #3
 .hb
   sta WSYNC
   lda bar
@@ -1208,9 +1241,11 @@ FrameEnd
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
   .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
+  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
   .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
+  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
 
 T_LINES = 19
 SKIP_FALL = 8
@@ -1307,9 +1342,11 @@ FrameBack SUBROUTINE               ; every screen comes back here
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
   .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
+  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
   .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
+  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -1431,6 +1468,10 @@ T_WIN = . - Tunes
   .byte 29,9, 23,9, 19,9, 14,14, 19,8, 14,26, 0,0
 T_SAD = . - Tunes
   .byte 19,14, 20,14, 22,14, 24,34, 0,0
+T_BELL = . - Tunes
+  .byte 6,3, 8,3, 6,3, 8,3, 6,3, 8,3, 6,12, 0,0
+T_CLUNK = . - Tunes
+  .byte 31,5, 0,0
 T_THROW = . - Tunes
   .byte 26,2, 21,2, 17,3, 0,0
 T_BLIP = . - Tunes
@@ -1545,7 +1586,7 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   sta tmp
   and #$CC
   beq .level
-  ldy #4
+  ldy #GAMES+1
   ldx bag
   lda tmp
   and #$88              ; right goes on, left goes back
@@ -1604,7 +1645,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -1616,16 +1657,16 @@ NewRound SUBROUTINE
   dey
   sty game
   jmp .nth
-.both                   ; the three games take turns
+.both                   ; the games take turns
   ldy #0
   sec
-.three
-  sbc #3
+.turn
+  sbc #GAMES
   bcc .left
   iny
-  bne .three
+  bne .turn
 .left
-  adc #3
+  adc #GAMES
   sta game
   tya
 .nth
@@ -1642,11 +1683,14 @@ NewRound SUBROUTINE
   sta hr
   lda game
   beq HoldRound
-  lsr
-  bne .hot
+  cmp #2
+  beq .hot
+  bcs .shoot
   jmp HowRound
 .hot
   jmp HotRound
+.shoot
+  jmp ShootRound
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -2372,9 +2416,10 @@ Potato SUBROUTINE
   sta fuse
   lda #4
   sta fsub
+  lda HoldOn,x
+  sta wait
   lda #30
   sta tickt
-  sta wait
   lda #0
   sta fly
   jsr Think
@@ -2416,6 +2461,8 @@ Arc
   .byte 2,4,6,7,8,9,10,10,10,10,9,8,7,6,4,2
 FuseFrom                ; the shortest fuse, 4, 3 and 2 seconds; up to 4 more
   .byte 60,45,30
+HoldOn                  ; how long before it can be passed on
+  .byte 15,30,45
 TickMask                ; how uneven the ticking is
   .byte 3,15,31
 ThinkMask               ; how long the computer dithers
@@ -2466,7 +2513,8 @@ DoPass SUBROUTINE
   bne .where
   lda #3                ; caught: a little hop
   sta ty,x
-  lda #30               ; half a second before it can go again
+  ldy level             ; a moment before it can go again
+  lda HoldOn,y
   sta wait
   jsr Think
   jmp .where
@@ -2551,6 +2599,220 @@ DoBang SUBROUTINE
   ldx #1
 .e
   lda bangs,x
+  sta err,x
+  lda #0
+  sta err+2,x
+  dex
+  bpl .e
+  jsr Places
+  lda #S_PODIUM
+  jmp Podium
+
+; ------------------------------------------------------------ Shoot-out
+ShootRound SUBROUTINE
+  lda #0
+  sta kind
+  lda #80               ; no potato, but it is put somewhere
+  sta bx
+  lda #M_Shoot
+  sta msg1
+  lda #M_Wait
+  sta msg2
+  lda #S_SHOOT
+  jmp SetState
+
+DoShoot SUBROUTINE
+  lda t
+  cmp #120
+  bcs NewDraw
+  rts
+
+NewDraw SUBROUTINE
+  lda #0
+  sta early
+  sta early+1
+  sta y
+  sta y+1
+  sta ty
+  sta ty+1
+  sta clunk
+  jsr Random
+  jsr Random
+  and #127              ; two to six seconds
+  adc #60
+  sta bell
+  lda #2
+  sta half
+  jsr Random
+  ldx level
+  cmp ClunkOdds,x
+  bcs .true
+  jsr Random            ; a false bell, a half to a second and a half before the real one
+  and #31
+  clc
+  adc #15
+  sta clunk
+.true
+  jsr Random
+  and #7
+  clc
+  ldx level
+  adc ReactFrom,x
+  sec
+  sbc draws             ; a little quicker each draw
+  sbc draws
+  sta react
+  lda #M_Shoot
+  sta msg1
+  lda #M_Wins
+  sta msg2
+  lda #S_WAIT
+  jmp SetState
+ClunkOdds               ; how often there is a false bell, out of 256
+  .byte 30,80,140
+ReactFrom               ; how fast the computer is, in sixtieths
+  .byte 34,26,20
+
+DoWait SUBROUTINE
+  lda t                 ; a finger still coming down from the last draw
+  cmp #10
+  bcc .count
+  ldx #1
+.p
+  lda hit,x
+  beq .n
+  lda early,x
+  bne .n
+  jsr Topple
+.n
+  dex
+  bpl .p
+  lda early
+  and early+1
+  beq .count
+  ldx #M_Early          ; both of them: nobody has it
+  jmp Drawn
+.count
+  dec half
+  bne .rts
+  lda #2
+  sta half
+  dec bell
+  beq .ring
+  lda bell
+  cmp clunk
+  bne .rts
+  ldx #T_CLUNK
+  jmp Play
+.ring
+  ldx #T_BELL
+  jsr Play
+  lda #M_Now
+  sta msg1
+  lda #S_BELL
+  jmp SetState
+.rts
+  rts
+
+Topple SUBROUTINE                  ; player X is out of this draw: down through the floor to the shoulders
+  inc early,x
+  lda #250
+  sta y,x
+  sta ty,x
+  txa
+  pha
+  ldx #T_DROP
+  jsr Play
+  pla
+  tax
+  rts
+
+DoBell SUBROUTINE
+  lda #0
+  sta tmp2              ; who pressed, a bit each
+  ldx #1
+.p
+  lda early,x
+  bne .no
+  lda cpu,x
+  beq .human
+  lda react
+  cmp t
+  beq .yes
+  bne .no
+.human
+  lda hit,x
+  beq .no
+.yes
+  lda tmp2
+  ora Side,x
+  sta tmp2
+  inc wins,x
+  lda #8                ; hooray
+  sta ty,x
+.no
+  dex
+  bpl .p
+  ldy tmp2
+  bne .won
+  lda t
+  cmp #120              ; nobody wanted it
+  bcc .rts
+.won
+  ldx #1
+.lose
+  tya
+  and Side,x
+  bne .stay
+  lda early,x
+  bne .stay
+  sty tmp2
+  jsr Topple
+  ldy tmp2
+.stay
+  dex
+  bpl .lose
+  ldx ShotMsg,y
+  jmp Drawn
+.rts
+  rts
+Side
+  .byte 1,2
+ShotMsg
+  .byte M_Nobody,M_LWins,M_TWins,M_Tie
+
+Drawn SUBROUTINE                   ; X = what to say
+  stx msg1
+  inc draws
+  lda #S_SHOT
+  jmp SetState
+
+DoShot SUBROUTINE
+  ldx #1
+.p
+  lda y,x               ; the winner comes down again
+  cmp #8
+  bne .n
+  lda #0
+  sta ty,x
+.n
+  dex
+  bpl .p
+  lda t
+  cmp #100
+  bcs .on
+  rts
+.on
+  lda draws
+  cmp #DRAWS
+  bcs .done
+  jmp NewDraw
+.done                   ; most draws wins
+  ldx #1
+.e
+  lda #DRAWS
+  sec
+  sbc wins,x
   sta err,x
   lda #0
   sta err+2,x

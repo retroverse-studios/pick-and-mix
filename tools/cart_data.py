@@ -30,8 +30,10 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("All", " ALL GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
         ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
-        ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"), ("Bangs", "0  BANGS  0"),
-        ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES")]
+        ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"),
+        ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES"),
+        ("Shoot", " SHOOT OUT"), ("Wait", "WAIT FOR IT"), ("Now", "   FIRE!"), ("Early", " TOO EARLY"),
+        ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
 # the falling shapes: 8 dots wide, drawn double width, 18 lines tall
 SHAPES = {
@@ -81,14 +83,7 @@ def main():
         rows = [int(r.replace("X", "1").replace(".", "0").ljust(4, "0"), 2) for r in g.split()]
         o.append(db([r * 17 for r in rows]) + " ; " + c)
     o += [f"C_{n} = {CODE[c]}" for n, c in (("SPACE", " "), ("0", "0"), ("MEDAL", "*"))]
-    o.append("Msgs")
-    for n, (name, text) in enumerate(MSGS):
-        assert len(text) <= 12, text
-        o.append(f"M_{name} = {n}"); o.append(db([CODE[c] for c in text.ljust(12)]) + " ; " + text)
-    for name, sign in (("Lo", "<"), ("Hi", ">")):
-        o.append("Msg" + name)
-        o += [f"  .byte {sign}[Msgs+{n * 12}]" for n in range(len(MSGS))]
-    page(); o.append("MixP"); o.append(db(mix()))
+    page()
     o += ["  .byte 0", "Shapes ; last line first, with gaps between so a shape can sit higher or lower in its row"]
     bits = lambda g: [int(r.replace("X", "1").replace(".", "0"), 2) for r in reversed(g.split())]
     for g in SHAPES.values():
@@ -104,6 +99,14 @@ def main():
     for i in range(6):
         o.append(f"Logo{i} ; last row first"); o.append(db([r[i] for r in reversed(logo)]))
     o.append(f"LOGOROWS = {len(logo)}")
+    o.append("Msgs")
+    for n, (name, text) in enumerate(MSGS):
+        assert len(text) <= 12, text
+        o.append(f"M_{name} = {n}"); o.append(db([CODE[c] for c in text.ljust(12)]) + " ; " + text)
+    for name, sign in (("Lo", "<"), ("Hi", ">")):
+        o.append("Msg" + name)
+        o += [f"  .byte {sign}[Msgs+{n * 12}]" for n in range(len(MSGS))]
+    o.append("MixP"); o.append(db(mix()))
     open(OUT, "w").write("\n".join(o) + "\n")
     o = ["; made by tools/cart_data.py; change it there", "Hund ; sixtieths of a second to hundredths, as two digits"]
     o.append(db([int(str(round(i * 100 / 60)), 16) for i in range(60)]))

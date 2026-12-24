@@ -11,7 +11,7 @@ One cartridge, two ways to play:
 
 It is meant to work with two joysticks, two sets of paddles, or four joysticks on a Quadtari.
 
-**Status, 2026-12-24:** a specification, a list of mini-games, and a sketch of *Hold it* on the web page. The test cartridge has *Hold it*, *How many?* and *Hot potato* for two players, from joining in to the medal table.
+**Status, 2026-12-24:** a specification, a list of mini-games, and a sketch of *Hold it* on the web page. The test cartridge has *Hold it*, *How many?*, *Hot potato* and *Shoot-out* for two players, from joining in to the medal table.
 
 ## Read
 

@@ -9,7 +9,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 1 | **Hold it** (M) | Hold the button for the time shown, with no clock | One press | Yes: get within a second | built |
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | built |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | built |
-| 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | agreed |
+| 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | built |
 | 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
 | 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
@@ -52,7 +52,7 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
 
 - **Who wins:** fewest bangs (M, 2026-12-22). About five bangs in a game, and everyone stays in for all of them, so nobody sits and watches. The same number of bangs shares the place.
 - **After a bang:** whoever was caught starts with the next potato.
-- **Stops button-mashing:** you must hold it for half a second before you can pass.
+- **Stops button-mashing:** you must hold it for a moment before you can pass: a quarter of a second on Easy, half on Normal, three quarters on Hard (M, 2026-12-24).
 - **In the air:** it belongs to the player it is flying to, so a bang on the way counts against them.
 - **Fuse:** a new length each time, never shown. The level sets how short it can be and how uneven the ticking is: see Level in [`SPEC.md`](SPEC.md).
 - **With one real joystick:** the joystick itself could be the potato, handed round the room.
@@ -71,6 +71,7 @@ The sweets stand in a row, facing the bell. A wait of two to six seconds, never 
 - **False bell:** now and then a different sound with no flash, a clunk instead of a ring. Press on it and that counts as pressing early.
 - **Press early:** you come last in that draw (M, 2026-12-22), and play on in the next. Your sweet falls over and gets up for the next draw.
 - **Same sixtieth:** a tie, and both share the place.
+- **With two players:** the first to press wins the draw, and most draws wins. The loser, and anyone early, drops through the floor to the shoulders and turns grey until the next draw.
 - **Alone on the board:** against the computer, which presses after a time that gets a little quicker each draw.
 
 ## 5. Duck shoot
