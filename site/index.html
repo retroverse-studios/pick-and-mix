@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pick &amp; Mix: a party game for the Atari 2600</title>
-<meta name="description" content="A party game for the Atari 2600: a bag of small games for two to four people, with a podium after every one. Try the first one in your browser.">
+<meta name="description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with five games plays in your browser, for two people or one against the computer.">
 <meta property="og:title" content="Pick &amp; Mix: Atari 2600">
-<meta property="og:description" content="A party game for the Atari 2600: a bag of small games for two to four people, with a podium after every one. Try the first one in your browser.">
+<meta property="og:description" content="A party game for the Atari 2600: a bag of small games, a podium after every one and a medal table. An early build with five games plays in your browser, for two people or one against the computer.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://pick-and-mix.retroverse.studio/assets/card.png">
+<meta property="og:image" content="https://pick-and-mix.retroverse.studio/assets/hero.jpg">
 <meta property="og:url" content="https://pick-and-mix.retroverse.studio/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pick-and-mix.retroverse.studio/">
@@ -21,45 +21,105 @@
 </head>
 <body>
 
-<header>
-  <div class="hero">
-    <h1 class="unseen">Pick &amp; Mix</h1>
-    <img class="px" src="assets/podium.png" width="1280" height="590" alt="The words Pick and Mix over a podium. A red lolly stands on the first step, a blue toffee on the second and a green jelly baby on the third. A yellow allsort stands beside them.">
+<div class="top"><div class="wrap">
+  <a class="brand" href="./">Pick &amp; Mix</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="#games">The games</a>
+    <a href="manual.html">Manual</a>
+    <a href="#print">To print</a>
+    <a href="#bag">Fill the bag</a>
+    <a href="#made">How it is made</a>
+    <a href="https://github.com/retroverse-studios/pick-and-mix">GitHub</a>
+  </nav>
+</div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="stamp">Early build: five games, two players</p>
+    <h1>Pick &amp;<br>Mix</h1>
+    <p class="lede">A party game for the Atari 2600. A bag of small games, a podium after every one, and a medal table to argue about.</p>
+    <div class="row">
+      <a class="btn go" href="#play">Play in your browser</a>
+      <a class="btn" href="pick-and-mix.a26" download>Download the ROM</a>
+      <a class="btn" href="manual.html">The manual</a>
+    </div>
   </div>
-  <div class="wrap intro">
-    <p class="lede">A party game for the Atari 2600. A bag of small games, two to four people, and a podium after every one.</p>
-    <p class="state">It is being designed now, and the cartridge comes next. The picture is a sketch. The first mini-game can be tried below.</p>
-  </div>
-</header>
+</section>
+<div class="awning"></div>
 
 <main class="wrap">
 
-<section id="hold">
-  <h2>Try one: Hold it</h2>
-  <p>You are given a time and no clock. Hold your button down, count in your head, and let go. Closest wins.</p>
-  <div class="booth">
-    <div class="row" id="seats" role="group" aria-label="How many people">
-      <span class="label">Playing:</span>
-      <button class="btn" type="button" data-n="1">1</button>
-      <button class="btn" type="button" data-n="2">2</button>
-      <button class="btn" type="button" data-n="3">3</button>
-      <button class="btn" type="button" data-n="4">4</button>
+<section id="play">
+  <h2>Play the early build</h2>
+  <p>Two of you on one keyboard, or one of you against the computer. Each of the five games comes round twice, then the medals decide it. The whole cartridge is one button each.</p>
+  <div class="player">
+    <div>
+      <div class="screen" id="screen" tabindex="0" aria-label="The game screen. Click it, then use the arrow keys, Space and F.">
+        <canvas id="tv"></canvas>
+        <div class="cover" id="cover">
+          <button class="btn go" id="power" type="button">Switch on</button>
+          <span id="status">Then press your button to join in.</span>
+        </div>
+      </div>
+      <div class="fires">
+        <button type="button" class="fire" id="fire1" style="--c:var(--lolly)" disabled><b>Lolly</b><span><kbd>Space</kbd></span></button>
+        <button type="button" class="fire" id="fire2" style="--c:var(--toffee)" disabled><b>Toffee</b><span><kbd>F</kbd></span></button>
+      </div>
     </div>
-    <div class="sign" aria-live="polite"><strong id="big">Hold it</strong><span id="line"></span></div>
-    <div class="pads" id="pads"></div>
-    <div id="out" hidden>
-      <div class="bars" id="bars"></div>
-      <div class="podium" id="podium"></div>
-      <table class="tally" id="tally"><thead><tr><th>Player</th><th>Gold</th><th>Silver</th><th>Bronze</th><th>Points</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="desk">
+      <h3>Choose on the title</h3>
+      <div class="row" role="group" aria-label="Which game">
+        <span class="label">Game</span>
+        <button class="btn" id="left" type="button" aria-label="Game before" disabled>&#9664;</button>
+        <button class="btn" id="right" type="button" aria-label="Next game" disabled>&#9654;</button>
+      </div>
+      <div class="row" role="group" aria-label="Level">
+        <span class="label">Level</span>
+        <button class="btn" id="down" type="button" aria-label="Easier" disabled>&#9660;</button>
+        <button class="btn" id="up" type="button" aria-label="Harder" disabled>&#9650;</button>
+      </div>
+      <p class="small">The arrow keys do the same. Play all the games, or stay with one. EASY, NORMAL or HARD counts for the whole party.</p>
+      <h3>Join in</h3>
+      <p class="small">Press your button and your sweet lights up. If nobody else joins in about five seconds, the computer takes the other seat.</p>
+      <h3>Console</h3>
+      <div class="row">
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="sound" type="button">Sound on</button>
+      </div>
+      <p class="small">RESET goes back to the title. The ROM is 16K, cartridge type F6, and plays in Stella with two joysticks: there, Space is the red Lolly and F is the blue Toffee.</p>
     </div>
-    <div class="row" style="justify-content:center"><button class="btn go" id="go" type="button">Give us a time</button></div>
-    <p class="small">Each player has a key, or a finger on a phone or tablet. This is a sketch for the browser, made to find out if the idea is fun. The cartridge will be written for the console.</p>
   </div>
 </section>
 
+<section id="games">
+  <h2>On the cartridge now</h2>
+  <div class="shots">
+    <figure><img src="assets/shot-hold.png" width="640" height="424" loading="lazy" alt="A red bar and a blue bar against a white mark: 0.67 under and 0.17 over"><figcaption><b>Hold it</b>You are given a time and no clock. Hold fire, count in your head, let go. Some rounds are hidden, and in some you must not go over.</figcaption></figure>
+    <figure><img src="assets/shot-many.png" width="640" height="424" loading="lazy" alt="Red, blue and yellow stars, balls and squares falling on black"><figcaption><b>How many?</b>Stars, balls and squares fall. Only afterwards does it ask how many there were of one. Tap your guess.</figcaption></figure>
+    <figure><img src="assets/shot-potato.png" width="640" height="424" loading="lazy" alt="The red sweet has a brown potato over its head, under the words Hot Potato, Fire to pass"><figcaption><b>Hot potato</b>Fire passes it on. Nobody can see the fuse. Five bangs, and the fewest wins.</figcaption></figure>
+    <figure><img src="assets/shot-shoot.png" width="640" height="424" loading="lazy" alt="The two sweets face each other in a white flash under the word Fire"><figcaption><b>Shoot-out</b>Wait for the bell, then press first. Press early and you go through the floor. Some bells are false.</figcaption></figure>
+    <figure><img src="assets/shot-duck.png" width="640" height="424" loading="lazy" alt="Rows of small red and blue ducks crossing over the two sweets"><figcaption><b>Duck shoot</b>Your gun stays still and the ducks cross. Only your colour scores. Shoot your rival’s and it is just gone.</figcaption></figure>
+    <figure><img src="assets/shot-podium.png" width="640" height="424" loading="lazy" alt="Toffee Wins: the blue sweet jumps on the high step and the red one stands on the low step"><figcaption><b>And a podium</b>After every game. Gold is three points and silver is two. If it is level at the end, one more round decides it.</figcaption></figure>
+  </div>
+</section>
+
+<section id="print">
+  <h2>To print</h2>
+  <p>A box and cartridge labels, for anyone who puts the ROM on a cartridge of their own. The labels are 2 3/4 by 3 3/8 inches for the front and 2 3/4 by 9/16 for the end, with crop marks. Print at 100%.</p>
+  <div class="shots">
+    <figure><img src="print/box-front-small.jpg" width="600" height="800" loading="lazy" alt="The box front: PICK &amp; MIX in white on plum, three rules in blue, yellow and red, and a painting of four sweets leaping out of a striped paper bag, with a gold medal"><figcaption><a href="print/pick-and-mix-box.pdf">The box, front and back (PDF)</a></figcaption></figure>
+    <figure><img src="print/box-back-small.jpg" width="600" height="800" loading="lazy" alt="The box back: what the game is, six points and four screens"><figcaption>The back of the box.</figcaption></figure>
+    <figure><img src="print/label-front-small.jpg" width="600" height="725" loading="lazy" alt="The cartridge's front label, with the same title and painting"><figcaption>The labels: <a href="print/pick-and-mix-labels-a4.pdf">A4</a> or <a href="print/pick-and-mix-labels-letter.pdf">US Letter</a> (PDF).</figcaption></figure>
+  </div>
+  <p>There is also <a href="print/pick-and-mix-poster.pdf">a poster</a> of the painting, A3, and <a href="manual.pdf">the manual as a PDF</a>.</p>
+</section>
+
+
 <section id="bag">
   <h2>Fill the bag</h2>
-  <p>Choose which games you play and how many. Or take a bag that is ready made. These twelve are the list so far, and some may not make it.</p>
+  <p>This is where it is going: you choose which games are in the bag and how many you play, or take a bag that is ready made. Five of these twelve are on the cartridge now. The rest are planned, and some may not make it.</p>
   <div class="row" id="mixes" role="group" aria-label="Ready-made bags">
     <span class="label">Ready made:</span>
     <button class="btn" type="button" data-m="assorted">Assorted</button>
@@ -68,11 +128,11 @@
     <button class="btn" type="button" data-m="hands">Hands</button>
   </div>
   <div class="bins" id="bins" role="group" aria-label="Mini-games">
-    <button type="button" class="bin" data-g="hold" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-hold.png" width="64" height="80" alt=""><b>Hold it</b>Hold the button for the time shown. There is no clock.</button>
-    <button type="button" class="bin" data-g="many" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-many.png" width="64" height="80" alt=""><b>How many?</b>Shapes fall. Then it asks how many there were of one.</button>
-    <button type="button" class="bin" data-g="potato" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-potato.png" width="64" height="80" alt=""><b>Hot potato</b>Pass it on before the fuse runs out.</button>
-    <button type="button" class="bin" data-g="shoot" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-shoot.png" width="64" height="80" alt=""><b>Shoot-out</b>Wait for the bell, then press first.</button>
-    <button type="button" class="bin" data-g="duck" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-duck.png" width="64" height="80" alt=""><b>Duck shoot</b>Ducks cross. Your gun stays still.</button>
+    <button type="button" class="bin" data-g="hold" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-hold.png" width="64" height="80" alt=""><b>Hold it</b>Hold the button for the time shown. There is no clock.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="many" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-many.png" width="64" height="80" alt=""><b>How many?</b>Shapes fall. Then it asks how many there were of one.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="potato" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-potato.png" width="64" height="80" alt=""><b>Hot potato</b>Pass it on before the fuse runs out.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="shoot" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-shoot.png" width="64" height="80" alt=""><b>Shoot-out</b>Wait for the bell, then press first.<i>On the cartridge</i></button>
+    <button type="button" class="bin" data-g="duck" aria-pressed="true" style="--c:var(--toffee)"><img class="px" src="assets/game-duck.png" width="64" height="80" alt=""><b>Duck shoot</b>Ducks cross. Your gun stays still.<i>On the cartridge</i></button>
     <button type="button" class="bin" data-g="sack" aria-pressed="true" style="--c:var(--allsort)"><img class="px" src="assets/game-sack.png" width="64" height="80" alt=""><b>Hacky sack</b>Get under it and kick.</button>
     <button type="button" class="bin" data-g="catch" aria-pressed="true" style="--c:var(--baby)"><img class="px" src="assets/game-catch.png" width="64" height="80" alt=""><b>Catch</b>Sweets drop from a ledge. Dodge the brick.</button>
     <button type="button" class="bin" data-g="stack" aria-pressed="true" style="--c:var(--lolly)"><img class="px" src="assets/game-stack.png" width="64" height="80" alt=""><b>Stack</b>Drop a swinging block on the pile.</button>
@@ -93,6 +153,29 @@
   </div>
 </section>
 
+<section id="hold">
+  <h2>Three or four of you?</h2>
+  <p>The cartridge seats two so far. This sketch of <em>Hold it</em> runs in the browser and seats four, so a full sofa can try it.</p>
+  <div class="booth">
+    <div class="row" id="seats" role="group" aria-label="How many people">
+      <span class="label">Playing:</span>
+      <button class="btn" type="button" data-n="1">1</button>
+      <button class="btn" type="button" data-n="2">2</button>
+      <button class="btn" type="button" data-n="3">3</button>
+      <button class="btn" type="button" data-n="4">4</button>
+    </div>
+    <div class="sign" aria-live="polite"><strong id="big">Hold it</strong><span id="line"></span></div>
+    <div class="pads" id="pads"></div>
+    <div id="out" hidden>
+      <div class="bars" id="bars"></div>
+      <div class="podium" id="podium"></div>
+      <table class="tally" id="tally"><thead><tr><th>Player</th><th>Gold</th><th>Silver</th><th>Bronze</th><th>Points</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn go" id="go" type="button">Give us a time</button></div>
+    <p class="small">Each player has a key, or a finger on a phone or tablet. You are given a time and no clock. Hold, count in your head, and let go. Closest wins.</p>
+  </div>
+</section>
+
 <section>
   <h2>Two ways to play</h2>
   <div class="pair">
@@ -103,7 +186,7 @@
 
 <section>
   <h2>Plug in what you have</h2>
-  <p>Every game is planned to need left, right and one button, or less. The cartridge should be able to tell what is plugged in. You will be able to choose for yourself too.</p>
+  <p>The early build takes two joysticks. The others are planned: every game is meant to need left, right and one button, or less, so that any of these will do.</p>
   <table class="plug">
     <tr><th scope="row">Two joysticks</th><td>Two players. For four, one has the lever and the other has the button, and either one counts.</td></tr>
     <tr><th scope="row">Two sets of paddles</th><td>Four players, a knob and a button each.</td></tr>
@@ -111,20 +194,23 @@
   </table>
 </section>
 
-<section>
+<section id="made">
   <h2>How it is made</h2>
-  <p>Pick &amp; Mix is made with the help of generative AI models, under the direction of Michael Borck. The models wrote the plan, this page and the sketch on it. Michael brought the idea and many of the mini-games, and decides what the game is. <a href="ai-use.html">How AI is used</a> says which parts are whose, and how the work is checked.</p>
+  <p>Pick &amp; Mix is made with the help of generative AI models, under the direction of Michael Borck. The models wrote the plan, the cartridge, the manual, this page and the sketch on it, and painted the pictures of the four sweets. Michael brought the idea and many of the mini-games, and decides what the game is. <a href="ai-use.html">How AI is used</a> says which parts are whose, and how the work is checked.</p>
+  <p>The browser player is <a href="https://github.com/6502ts/6502.ts">6502.ts</a> by Christian Speckner, MIT licence.</p>
   <p><a href="spec.html">The plan</a> says what is decided and what is only proposed. <a href="mini-games.html">The mini-games</a> are being worked out one at a time. <a href="journal.html">The journal</a> records how it came about, and <a href="prior-art.html">the credits</a> name the games it learns from. The files are on <a href="https://github.com/retroverse-studios/pick-and-mix">GitHub</a>: code under the MIT licence, documents and pictures under CC BY-NC-SA 4.0.</p>
 </section>
 
 </main>
 
 <footer><div class="awning"></div><div class="wrap">
-  <p>Pick &amp; Mix is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600.
+  <p>Pick &amp; Mix is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> game for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
   See also <a href="https://worlds.retroverse.studio/">Cartridge Worlds</a> and the book <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><em>Design the Game, Direct the AI</em></a>.
   Atari and Atari 2600 are trademarks of their owner, which has no part in this.</p>
 </div></footer>
 
 <script src="hold-it.js"></script>
+<script src="player/player.js"></script>
+<script src="play.js"></script>
 </body>
 </html>

@@ -19,7 +19,8 @@
 <div class="top"><div class="wrap">
   <a class="brand" href="./">Pick &amp; Mix</a>
   <nav>
-    <a href="./#hold">Try one</a>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
     <a href="spec.html">The plan</a>
     <a href="mini-games.html">Mini-games</a>
     <a href="journal.html">Journal</a>
@@ -36,13 +37,16 @@
   <article class="doc">
 <p>Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.</p>
 <h2 id="where-the-project-is">Where the project is</h2>
-<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, <em>Hold it</em>, and four more, <em>How many?</em>, <em>Hot potato</em>, <em>Shoot-out</em> and <em>Duck shoot</em>, for two players.</p>
+<p>A specification and a <a href="https://pick-and-mix.retroverse.studio/">web page</a>, started on 2026-12-22. An early build of the cartridge was released on the page on 2026-12-24, to play in the browser or download. It has five mini-games, <em>Hold it</em>, <em>How many?</em>, <em>Hot potato</em>, <em>Shoot-out</em> and <em>Duck shoot</em>, for two players. There is a manual, a box, labels and a trailer. The page also has a sketch of <em>Hold it</em> for four people.</p>
 <h2 id="what-generative-ai-models-did">What generative AI models did</h2>
 <ul>
 <li><strong>Design.</strong> Wrote the specification, the list of mini-games, the prior-art list, the journal and the README. Proposed the rule that every mini-game uses left, right and one button or less, the medal points, the kinds of square on the board, and some of the mini-games. <a href="mini-games.html"><code>MINI-GAMES.md</code></a> marks which ones are mine.</li>
 <li><strong>Name.</strong> Proposed Pick &amp; Mix, among others.</li>
-<li><strong>Web page.</strong> Wrote the page, its words and the browser sketch of <em>Hold it</em>, and drew the pictures dot by dot in a script.</li>
+<li><strong>Web page.</strong> Wrote the page, its words and the browser sketch of <em>Hold it</em>, and drew its small pictures dot by dot in a script.</li>
 <li><strong>Cartridge.</strong> Wrote the 6507 assembly, the letters, the sweets and the sounds of the test cartridge, and the program that tests it.</li>
+<li><strong>Manual.</strong> Wrote it, from the rules in the cartridge.</li>
+<li><strong>Paintings.</strong> An image model painted the four sweets on the page, the box, the labels and in the trailer. <a href="art.html"><code>art/README.md</code></a> has the words it was given. The type on the box and labels is set by a script.</li>
+<li><strong>Trailer.</strong> Wrote its words, spoke them, composed its music and cut it, with <a href="https://trailerwright.retroverse.studio/">Trailerwright</a>. The game footage is the cartridge running in an emulator. A program holds the left joystick and the cartridge's own computer player has the right.</li>
 <li><strong>Research.</strong> Searched for earlier games of this kind, and read the Stella emulator's source to learn how a program can tell which controllers are plugged in.</li>
 </ul>
 <p>More than one model may be used as the work goes on.</p>
@@ -50,13 +54,13 @@
 <p>I brought the idea: a party game for the 2600 with a board, mini-games and badges to win, with small games in the manner of the <em>Game &amp; Watch</em> series. I chose generic mini-games over ones tied to our other games. The shoot-out, the duck shoot, hacky sack, hot potato, guessing a time by holding the button, and counting a shape that is only named afterwards are mine. So are the podium after each game, the medals and the tally. I decided that the party and the board are one cartridge with the same mini-games, and that it should take joysticks, paddles or a Quadtari. I chose the name, and asked that players choose which games they play and how many, with some ready-made choices.</p>
 <p>I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a> are.</p>
 <h2 id="what-ai-did-not-make">What AI did not make</h2>
-<p>The games this one learns from, credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>, the Quadtari, the <a href="https://dasm-assembler.github.io/">dasm</a> assembler, the <a href="https://github.com/6502ts/6502.ts">6502.ts</a> emulator that the tests run on, and the <a href="https://stella-emu.github.io/">Stella</a> emulator.</p>
+<p>The games this one learns from, credited in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>, the Quadtari, the <a href="https://dasm-assembler.github.io/">dasm</a> assembler, the <a href="https://github.com/6502ts/6502.ts">6502.ts</a> emulator that the tests and the player on the web page run on, and the <a href="https://stella-emu.github.io/">Stella</a> emulator.</p>
 <h2 id="how-the-work-is-checked">How the work is checked</h2>
 <ul>
 <li>I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.</li>
 <li>I check the work by playing it. I do not review the code line by line; the automated checks below do that job.</li>
 <li>The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of ten rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of <em>Hot potato</em>, <em>Shoot-out</em> with early presses and ties, whether both players get the same ducks in <em>Duck shoot</em>, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.</li>
-<li>The web page is checked by a script that plays rounds of <em>Hold it</em> for one to four players in a browser, and by the landing kit's check of every link and page.</li>
+<li>The web page is checked by a script that plays the cartridge in a browser, with the keys and with the buttons on a phone-sized screen, and plays rounds of <em>Hold it</em> for one to four players in a browser, and by the landing kit's check of every link and page.</li>
 </ul>
 <p>Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/pick-and-mix/issues">open an issue</a> or send a pull request.</p>
 <h2 id="the-project-history">The project history</h2>

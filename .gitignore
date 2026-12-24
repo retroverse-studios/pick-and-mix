@@ -10,3 +10,6 @@ __pycache__/
 
 # the full record of each session, kept on Michael's machine
 journal-raw/
+
+# the browser player's parts, from `npm install` in site/player-src
+site/player-src/node_modules/

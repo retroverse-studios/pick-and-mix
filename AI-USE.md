@@ -4,14 +4,17 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, *Hold it*, and four more, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, for two players.
+A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. An early build of the cartridge was released on the page on 2026-12-24, to play in the browser or download. It has five mini-games, *Hold it*, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, for two players. There is a manual, a box, labels and a trailer. The page also has a sketch of *Hold it* for four people.
 
 ## What generative AI models did
 
 - **Design.** Wrote the specification, the list of mini-games, the prior-art list, the journal and the README. Proposed the rule that every mini-game uses left, right and one button or less, the medal points, the kinds of square on the board, and some of the mini-games. [`MINI-GAMES.md`](MINI-GAMES.md) marks which ones are mine.
 - **Name.** Proposed Pick & Mix, among others.
-- **Web page.** Wrote the page, its words and the browser sketch of *Hold it*, and drew the pictures dot by dot in a script.
+- **Web page.** Wrote the page, its words and the browser sketch of *Hold it*, and drew its small pictures dot by dot in a script.
 - **Cartridge.** Wrote the 6507 assembly, the letters, the sweets and the sounds of the test cartridge, and the program that tests it.
+- **Manual.** Wrote it, from the rules in the cartridge.
+- **Paintings.** An image model painted the four sweets on the page, the box, the labels and in the trailer. [`art/README.md`](art/README.md) has the words it was given. The type on the box and labels is set by a script.
+- **Trailer.** Wrote its words, spoke them, composed its music and cut it, with [Trailerwright](https://trailerwright.retroverse.studio/). The game footage is the cartridge running in an emulator. A program holds the left joystick and the cartridge's own computer player has the right.
 - **Research.** Searched for earlier games of this kind, and read the Stella emulator's source to learn how a program can tell which controllers are plugged in.
 
 More than one model may be used as the work goes on.
@@ -24,14 +27,14 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the Quadtari, the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests run on, and the [Stella](https://stella-emu.github.io/) emulator.
+The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the Quadtari, the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests and the player on the web page run on, and the [Stella](https://stella-emu.github.io/) emulator.
 
 ## How the work is checked
 
 - I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
 - The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of ten rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of *Hot potato*, *Shoot-out* with early presses and ties, whether both players get the same ducks in *Duck shoot*, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
-- The web page is checked by a script that plays rounds of *Hold it* for one to four players in a browser, and by the landing kit's check of every link and page.
+- The web page is checked by a script that plays the cartridge in a browser, with the keys and with the buttons on a phone-sized screen, and plays rounds of *Hold it* for one to four players in a browser, and by the landing kit's check of every link and page.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/pick-and-mix/issues) or send a pull request.
 

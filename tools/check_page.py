@@ -1,18 +1,19 @@
-"""Plays the web page's sketch of Hold it, and fills the bag, in a real browser.
+"""Plays the cartridge on the web page and the sketch of Hold it, and fills the bag, in a real browser.
 
     python3 tools/check_page.py [PART] [FOLDER]
 
-PART is hold, bag or phone, and all three without it. They do not depend on
+PART is play, touch, hold, bag or phone, and all of them without it. They do not depend on
 each other, so tools/site.sh runs them side by side. FOLDER: save pictures there.
 
-Needs Playwright and Google Chrome.
+Needs Playwright, Pillow and Google Chrome.
 """
-import functools, http.server, os, re, sys, threading, time
+import functools, http.server, io, os, re, sys, threading, time
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 KEYS = {1: [" "], 2: list("qp"), 3: list("qbp"), 4: list("qcnp")}
-PARTS = ("hold", "bag", "phone")
+PARTS = ("play", "touch", "hold", "bag", "phone")
 args = sys.argv[1:]
 parts = [a for a in args if a in PARTS] or PARTS
 shots = next((a for a in args if a not in PARTS), None)
@@ -107,6 +108,68 @@ def bag(browser, errors):
     print("The bag: right")
 
 
+RED, BLUE = (180, 50, 50), (66, 72, 200)      # the lolly and the toffee, once they have joined in
+
+
+def has(page, colour):
+    """How much of the game's picture is near this colour. It is read from a picture of the page."""
+    im = Image.open(io.BytesIO(page.locator("#tv").screenshot())).convert("RGB").resize((160, 120))
+    im = im.crop((0, 66, 160, 120))            # the floor, under the title, which is red and blue itself
+    return sum(all(abs(a - b) < 48 for a, b in zip(p, colour)) for p in im.getdata())
+
+
+def wait_for(page, what, *colours):
+    end = time.time() + 20
+    while time.time() < end:
+        if all(has(page, c) > 25 for c in colours):
+            return
+        time.sleep(0.15)
+    shot(page, "failed-" + what.replace(" ", "-"))
+    raise AssertionError((what, [has(page, c) for c in colours]))
+
+
+def switch_on(browser, errors, **kind):
+    page = browser.new_context(**kind).new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(URL, wait_until="load")
+    page.click("#power")
+    page.wait_for_selector("#cover", state="hidden", timeout=30000)
+    time.sleep(1.5)
+    assert has(page, BLUE) < 8, "the toffee is lit before anyone joined"
+    return page
+
+
+def play(browser, errors):
+    page = switch_on(browser, errors, viewport={"width": 1200, "height": 900})
+    shot(page, "play-title")
+    top = page.evaluate("scrollY")
+    page.keyboard.press("ArrowRight", delay=120)       # Hold it alone
+    time.sleep(0.5); shot(page, "play-chosen")
+    page.keyboard.press("Space", delay=120)
+    wait_for(page, "the lolly joins", RED)
+    assert has(page, BLUE) < 8, "Space lit the toffee too"
+    page.keyboard.press("f", delay=120)
+    wait_for(page, "the toffee joins", BLUE)
+    assert page.evaluate("scrollY") == top, "the keys scrolled the page"
+    time.sleep(4); shot(page, "play-round")
+    page.click("#reset"); time.sleep(1)
+    assert has(page, BLUE) < 8, "RESET did not go back to the title"
+    assert page.evaluate("document.activeElement.id") == "screen"
+    print("The cartridge on the page, with the keys: right")
+
+
+def touch(browser, errors):
+    page = switch_on(browser, errors, viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page.locator("#play").scroll_into_view_if_needed()
+    page.tap("#fire1"); wait_for(page, "the lolly joins by touch", RED)
+    page.tap("#fire2"); wait_for(page, "the toffee joins by touch", BLUE)
+    # both fire buttons in reach under the picture, at once
+    tv, one, two = (page.locator(q).bounding_box() for q in ("#tv", "#fire1", "#fire2"))
+    assert one["y"] == two["y"] and two["y"] + two["height"] - tv["y"] < 844, (tv, one, two)
+    shot(page, "touch")
+    print("The cartridge on a phone, with the buttons: right")
+
+
 def phone(browser, errors):
     # every page on a phone: nothing wider than the screen
     small = browser.new_page(viewport={"width": 375, "height": 760})
@@ -124,6 +187,6 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome")
     errors = []
     for part in parts:
-        {"hold": hold, "bag": bag, "phone": phone}[part](browser, errors)
+        {"play": play, "touch": touch, "hold": hold, "bag": bag, "phone": phone}[part](browser, errors)
     assert not errors, errors
     browser.close()

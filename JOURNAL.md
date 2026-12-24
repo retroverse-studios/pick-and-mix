@@ -122,3 +122,11 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 A test that shot carefully hit 16 of its own ducks with 22 shots. One that fired all the time hit 10 with 51. So aiming pays, as Michael wanted when he asked for a reward for being precise.
 
 **What went wrong on the way.** The whole screen was one line short, and bars from the sweets showed above the words, the same fault as in *How many?*.
+
+**Released as an early build.** Michael asked for a landing page like the studio's other games, with paintings, a manual, box art and a cartridge label. Then: "Do we have a cart they can play in the browser and a ROM to download? I know we're not finished, but I am okay to release what we currently have." And a trailer.
+
+The page now opens on a painting and the cartridge plays on it. Two people share one keyboard, or two large buttons on a phone. The browser sketch of *Hold it* stays, further down, because it seats four and the cartridge seats two. The manual has the rules of the five games as they are now.
+
+**The paintings took three tries.** The image model used for the other games gave photographs of toys beside jars with made-up labels. Another model painted the four sweets well, but doubled the lolly and made the allsort a sandwich. Saying "exactly four, one of each" and describing the allsort as layers fixed most of it. In the box painting the duck is sitting on the hot potato. Nobody asked for that, and it stayed.
+
+**The trailer** is a small sweet shop after closing time, told as if it were an epic. A program plays one round of each game against the cartridge's own computer player, and the big moment is a bang in *Hot potato*.
