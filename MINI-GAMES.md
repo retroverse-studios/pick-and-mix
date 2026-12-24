@@ -10,7 +10,7 @@ To be worked through one at a time. **M** is Michael's idea. The rest are sugges
 | 2 | **How many?** (M) | Shapes fall, then it asks how many there were of one | One press (tap it in) | Yes: exactly right | built |
 | 3 | **Hot potato** (M) | Pass it on before the fuse runs out | One press | No | built |
 | 4 | **Shoot-out** (M) | Wait for the bell, then press first | One press | Against the computer | built |
-| 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | agreed |
+| 5 | **Duck shoot** (M) | Ducks cross, your gun stays still | One press | Yes: hit a number | built |
 | 6 | **Hacky sack** (M) | Get under it and kick | Left, right, button | Yes: keep it up | agreed |
 | 7 | **Catch** | Sweets drop from a ledge; dodge the odd brick | Left, right | Yes: catch a number | agreed |
 | 8 | **Stack** | Drop a swinging block on the pile | One press | Yes: reach a height | agreed |
@@ -82,6 +82,7 @@ Ducks cross the screen. Your gun is fixed at the bottom and cannot move, so you 
 - **One shot in the air at a time**, so pressing over and over does not help.
 - **Who wins:** most ducks. Fewest shots breaks a tie.
 - **Alone on the board:** hit a set number.
+- **Built for two:** eight waves of four ducks each, 32 ducks a player. The players' ducks are mirror images: whatever one gets in a wave, the other gets the other way round in the next.
 - **One sky, ducks in each player's colour (M, 2026-12-22):** the guns stand in a line along the bottom. Every duck is one player's colour, and only its owner scores for it, so the gun a duck reaches first has no advantage. The other colours get in the way of your eye. Each player gets the same number of ducks. (Split rows were the other idea: fair, but dull, and Michael asked whether the lower rows would be easier.)
 - **Four shots at once:** the 2600 has only three small moving objects for shots. The guns never move, so each shot can be drawn by the background graphics in its gun's column instead. To be tried.
 - **Hit a rival's duck:** it is gone, so you have spoiled their chance. You score only for ducks in your colour, with no penalty and no option to change it (M, 2026-12-22: "it's just a game, don't make it too flexible"). Firing at random is already held back by one shot at a time and fewest shots breaking a tie.

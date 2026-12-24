@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, *Hold it*, and three more, *How many?*, *Hot potato* and *Shoot-out*, for two players.
+A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. The page has a sketch of one mini-game that runs in the browser. A test cartridge has that mini-game, *Hold it*, and four more, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, for two players.
 
 ## What generative AI models did
 
@@ -30,7 +30,7 @@ The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the 
 
 - I will play the cartridge in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of eight rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of *Hot potato*, *Shoot-out* with early presses and ties, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
+- The cartridge is checked by a program that plays it with two joysticks and no window: a whole party of ten rounds, close calls to a sixtieth of a second, ties, going over, how many shapes fall and are counted back, five bangs of *Hot potato*, *Shoot-out* with early presses and ties, whether both players get the same ducks in *Duck shoot*, the three levels, the computer's seat and the RESET switch. It also checks that every TV frame has 262 lines.
 - The web page is checked by a script that plays rounds of *Hold it* for one to four players in a browser, and by the landing kit's check of every link and page.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/pick-and-mix/issues) or send a pull request.

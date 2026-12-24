@@ -141,12 +141,13 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 | Hot potato, wait before you can pass | a quarter of a second | half | three quarters |
 | Shoot-out, false bells | about 1 draw in 8 | 1 in 3 | 1 in 2 |
 | Shoot-out, the computer presses after | about half a second | a bit under | about a third |
+| Duck shoot | slow ducks | a little faster | fast ducks, and a computer that aims well |
 
 ## First test
 
-Built so far (2026-12-24): joining, *Hold it*, *How many?*, *Hot potato* and *Shoot-out*, the podium, the medal table and a champion after eight rounds. The games take turns. On the title, left or right (or the SELECT switch) chooses all of them or only one. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-24): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out* and *Duck shoot*, the podium, the medal table and a champion after ten rounds. The games take turns. On the title, left or right (or the SELECT switch) chooses all of them or only one. Up or down chooses the level. If only one person joins, the computer takes the other seat after five seconds.
 
-It is an 8K cartridge in two halves: the pictures in one, the rules and sounds in the other, swapped twice a frame. About 400 bytes are left for pictures and 850 for rules, so the games after this need a 16K cartridge.
+It is a 16K cartridge in four quarters: two for pictures, two for rules and sounds, swapped during every frame. About 3,800 bytes are left for pictures and 4,100 for rules, most of it in the two newer quarters.
 
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 

@@ -1,6 +1,6 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Hold it, How many?, Hot potato and Shoot-out, for two players on two joysticks
-; 8K, two banks: one holds the pictures, the other the rules. They swap twice a frame.
+; Hold it, How many?, Hot potato, Shoot-out and Duck shoot, for two players on two joysticks
+; 16K, four banks: two for the pictures, two for the rules. They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
 
@@ -11,6 +11,8 @@ VBLANK = $01
 WSYNC = $02
 NUSIZ0 = $04
 NUSIZ1 = $05
+REFP0 = $0B
+REFP1 = $0C
 COLUP0 = $06
 COLUP1 = $07
 COLUPF = $08
@@ -29,8 +31,11 @@ AUDV1 = $1A
 GRP0 = $1B
 GRP1 = $1C
 ENAM0 = $1D
+ENAM1 = $1E
 ENABL = $1F
 HMP0 = $20
+HMM0 = $22
+HMM1 = $23
 VDELP0 = $25
 VDELP1 = $26
 VDELBL = $27
@@ -55,7 +60,7 @@ FLOOR = $42
 POTATO = $F2
 
 HANG = 16               ; feet of a sweet hanging from the bar
-GAMES = 4
+GAMES = 5
 ROUNDS = GAMES*2
 
 ; what is happening
@@ -79,6 +84,13 @@ S_WAIT = 15             ; wait for the bell
 S_BELL = 16             ; press!
 S_SHOT = 17             ; who was first
 DRAWS = 5
+S_READYD = 18           ; Duck shoot: get ready
+S_DUCK = 19
+WAVES = 8               ; four ducks each to a wave
+DUCKEND = 145           ; ducks go from 0 to here
+GONE = $FF
+GUN0 = 28
+GUN1 = 124
 
 ; kinds of round
 K_NORMAL = 0
@@ -121,9 +133,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -169,6 +181,22 @@ bell      = clock       ; until it rings, in twos of frames
 clunk     = clock+1     ; when the false bell goes, 0 for none
 half      = cpugo
 react     = cpugo+1     ; when the computer presses
+; and so does Duck shoot
+shot      = down        ; two: how high each shot is, 0 for none
+facing    = let         ; two: a bit for each duck going left
+hits      = held        ; two
+fired     = held+2      ; two
+wave      = clock
+wlo       = clock+1     ; frames of this wave
+whi       = cpugo
+duck      = len         ; eight: where across, four of the left player's from the bottom up, then the right's
+; the drawing of it uses the letters' bytes
+q0        = chr
+q1        = chr+2
+s0        = chr+4       ; the foot of each shot
+s1        = chr+5
+zb        = chr+6
+bob       = chr+7
 ; and the drawing of the shapes uses the letters' bytes
 p0        = chr
 p1        = chr+2
@@ -178,14 +206,27 @@ zf        = chr+6
 zshow     = chr+7
 zstop     = chr+8
 
-; Both banks have the same bytes here, so the swap can happen in the middle of them.
+; Every bank has the same bytes here, so a swap can happen in the middle of them.
+; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules.
   MAC SWAPS
 To{1}Pictures
-  sta $1FF8
+  sta $1FF6
   jmp Pictures
 To{1}Rules
   sta $1FF9
   jmp FrameBack
+To{1}Sky
+  sta $1FF7
+  jmp DuckSky
+To{1}Ground
+  sta $1FF6
+  jmp Ground
+To{1}Ducks
+  sta $1FF8
+  jmp Ducks
+To{1}Back
+  sta $1FF9
+  jmp DuckBack
 {1}Boot
   sta $1FF9
   jmp Reset
@@ -1229,6 +1270,30 @@ Bits
 ShapeCol
   .byte $48,$1C,$C8,$9A
 
+ShowDuck SUBROUTINE
+  ldx #SKIP_DUCK
+  jsr Skip
+  jsr TextPlace
+  sta WSYNC
+  sta HMCLR
+  lda #T_LINES
+  sta TIM64T
+  ldx #M_Ducks
+  jsr ShowMsg
+  lda hits
+  ldx #0
+  jsr TwoDigits
+  lda hits+1
+  ldx #10
+  jsr TwoDigits
+  lda #GOLD
+  sta tcol
+  jsr TextDraw
+  jmp ToPSky
+Ground
+  jsr FloorDraw
+  jmp FrameEnd
+
 Pictures SUBROUTINE                ; draw this state's screen
   ldx state
   lda ShowHi,x
@@ -1241,28 +1306,618 @@ FrameEnd
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
   .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
-  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
+  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowDuck-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
   .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
-  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
+  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowDuck-1]
 
 T_LINES = 19
 SKIP_FALL = 8
 SKIP_COUNT = 2
+SKIP_DUCK = 4
   include "data.inc"
-  ECHO "Pictures: bytes free", [$DFE0 - .]d
+  ECHO "Pictures: bytes free", [$DFC0 - .]d
 
-  ORG $1FE0
-  RORG $DFE0
+  ORG $1FC0
+  RORG $DFC0
   SWAPS P
   ORG $1FFC
   RORG $DFFC
   .word PBoot
   .word PBoot
 
-; ============================================================ the rules
+; ============================================================ more pictures
   ORG $2000
+  RORG $B000
+PlaceB SUBROUTINE                  ; the same as PlaceX, for this bank
+  sta WSYNC
+  sec
+.d
+  sbc #15
+  bcs .d
+  eor #7
+  asl
+  asl
+  asl
+  asl
+  sta HMP0,x
+  sta RESP0,x
+  sta WSYNC
+  rts
+
+; One duck: player 0 or 1
+  MAC DUCK
+  ldx zb
+  ldy bob
+  lda duck+{1}*4,x
+  cmp #GONE
+  bne .here
+  ldy #<[NoDuck-1]
+  lda #0
+.here
+  sty q{1}
+  pha
+  lda facing+{1}
+  and BandBit,x
+  beq .right
+  lda #8
+.right
+  sta REFP{1}
+  pla
+  ldx #{1}
+  jsr PlaceB
+  ENDM
+
+; ---- Duck shoot: four rows of ducks, one of each colour to a row, and a shot each.
+; A row is 24 lines: seven to put the ducks in place, 17 to draw them.
+DuckSky SUBROUTINE
+  lda #0
+  sta VDELP0
+  sta VDELP1
+  lda #$20              ; shots four dots wide
+  sta NUSIZ0
+  sta NUSIZ1
+  lda #GUN0
+  ldx #2
+  jsr PlaceB
+  lda #GUN1
+  inx
+  jsr PlaceB
+  sta WSYNC
+  sta HMOVE
+  lda #RED
+  sta COLUP0
+  lda #BLUE
+  sta COLUP1
+  lda #5                ; a black frame at the sides, in front, for the ducks to come out of
+  sta CTRLPF
+  lda #>DuckG
+  sta q0+1
+  sta q1+1
+  lda #0
+  sta COLUPF
+  sta HMM0
+  sta HMM1
+  ldx #1
+.shot
+  lda shot,x
+  beq .none
+  sec
+  sbc #136              ; eight below the tip, with the 128 below
+.none
+  eor #128
+  sta s0,x
+  dex
+  bpl .shot
+  lda #3
+  sta zb
+  sta WSYNC
+  lda #SKY
+  sta COLUBK
+  lda #$70
+  sta PF0
+.row
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  ldx zb
+  lda wlo               ; every other row bobs up and down
+  lsr
+  lsr
+  lsr
+  and BobMask,x
+  tay
+  lda Bobs,y
+  clc
+  adc #<[DuckG-1]
+  sta bob
+  sta WSYNC
+  jsr Duck0
+  jsr Duck1
+  sta WSYNC
+  sta HMOVE
+  ldx zb
+  lda RowTop,x
+  tax
+  ldy #17
+.line
+  sta WSYNC
+  lda (q0),y
+  sta GRP0
+  lda (q1),y
+  sta GRP1
+  txa
+  sec
+  sbc s0
+  cmp #8
+  lda #$FF
+  adc #0
+  sta ENAM0
+  txa
+  sec
+  sbc s1
+  cmp #8
+  lda #$FF
+  adc #0
+  sta ENAM1
+  dex
+  dey
+  bne .line
+  dec zb
+  bpl .row
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta ENAM0
+  sta ENAM1
+  sta REFP0
+  sta REFP1
+  lda #21               ; the sweets, below the sky
+  ldx #0
+  jsr PlaceB
+  lda #117
+  inx
+  jsr PlaceB
+  sta WSYNC
+  sta HMOVE
+  lda #5
+  sta NUSIZ0
+  sta NUSIZ1
+  ldy #15
+.sweet
+  sta WSYNC
+  lda LollyB,y
+  sta GRP0
+  lda ToffeeB,y
+  sta GRP1
+  sta WSYNC
+  dey
+  bpl .sweet
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta GRP0              ; and the copy the words' double buffering would show
+  sta PF0
+  jmp ToSGround
+Duck0 SUBROUTINE
+  DUCK 0
+  rts
+Duck1 SUBROUTINE
+  DUCK 1
+  rts
+RowTop
+  .byte 16,40,64,88
+BandBit
+  .byte 1,2,4,8
+BobMask
+  .byte 0,7,0,7
+Bobs
+  .byte 0,2,4,5,6,5,4,2
+  include "sky.inc"
+  ECHO "More pictures: bytes free", [$BFC0 - .]d
+  ORG $2FC0
+  RORG $BFC0
+  SWAPS S
+  ORG $2FFC
+  RORG $BFFC
+  .word SBoot
+  .word SBoot
+
+; ============================================================ more rules
+  ORG $3000
+  RORG $9000
+Rnd SUBROUTINE
+  lda rnd
+  lsr
+  bcc .r
+  eor #$B4
+.r
+  sta rnd
+  rts
+
+Say SUBROUTINE                     ; X = tune - 2: it starts with the next frame
+  stx tune
+  lda #1
+  sta tunet
+  rts
+
+; A duck is one of 8 (X). Its speed and way come from a set of four, and the two players
+; swap sets, mirrored, in the next wave: so each has had exactly the same ducks.
+Which SUBROUTINE                   ; Y = its place in the sets
+  txa
+  lsr
+  lsr
+  eor wave
+  and #1
+  sta tmp
+  lda wave
+  and #6
+  ora tmp
+  asl
+  asl
+  sta tmp
+  txa
+  and #3
+  ora tmp
+  tay
+  rts
+
+Speed SUBROUTINE                   ; A = quarters of a dot a frame, for set place Y
+  lda Sets,y
+  and #15
+  sty tmp2
+  ldy level
+  clc
+  adc Faster,y
+  ldy tmp2
+  rts
+
+Left SUBROUTINE                    ; carry set when duck Y of the sets goes left
+  lda wave
+  lsr
+  lda Sets,y
+  bcc .as
+  eor #$80
+.as
+  asl
+  rts
+
+NewWave SUBROUTINE
+  ldx #7
+  lda #0
+  sta wlo
+  sta whi
+  sta facing
+  sta facing+1
+.d
+  lda #GONE
+  sta duck,x
+  jsr Which
+  jsr Left
+  txa
+  bcc .right
+  and #3
+  tay
+  lda Bit4,y
+  cpx #4
+  bcs .blue
+  ora facing
+  sta facing
+  bne .right
+.blue
+  ora facing+1
+  sta facing+1
+.right
+  dex
+  bpl .d
+  rts
+
+Ducks SUBROUTINE
+  lda t                 ; the first frame
+  cmp #2
+  bcs .on
+  jsr NewWave
+.on
+  inc wlo
+  bne .nohi
+  inc whi
+.nohi
+  ldx #7
+.d
+  jsr Which
+  lda duck,x
+  cmp #GONE
+  bne .fly
+  lda whi               ; is it time for this one?
+  bne .next
+  lda wlo
+  cmp Delays,y
+  bne .next
+  jsr Left
+  lda #0
+  bcc .set
+  lda #DUCKEND
+  bne .set
+.fly
+  jsr Speed
+  asl
+  asl
+  sta tmp
+  lda wlo
+  and #3
+  ora tmp
+  sta tmp               ; which step of which speed
+  jsr Left
+  ldy tmp
+  bcs .left
+  lda duck,x
+  clc
+  adc Steps,y
+  cmp #DUCKEND+1
+  bcc .set
+  lda #GONE
+  bne .set
+.left
+  lda duck,x
+  sec
+  sbc Steps,y
+  bcs .set
+  lda #GONE
+.set
+  sta duck,x
+.next
+  dex
+  bpl .d
+
+  ldx #1
+.gun
+  lda shot,x
+  beq .ready
+  clc                   ; the shot rises
+  adc #3
+  cmp #104
+  bcc .up
+  lda #0
+.up
+  sta shot,x
+  jsr Struck
+  jmp .g
+.ready
+  lda cpu,x
+  beq .human
+  jsr Aim
+  bcs .fire
+  bcc .g
+.human
+  lda hit,x
+  beq .g
+.fire
+  lda #1
+  sta shot,x
+  inc fired,x
+  txa
+  pha
+  ldx #T_THROW-2
+  jsr Say
+  pla
+  tax
+.g
+  dex
+  bpl .gun
+
+  lda whi               ; the wave is over when the last duck has gone
+  bne .late
+  lda wlo
+  cmp #100
+  bcc .rts
+.late
+  ldx #7
+.any
+  lda duck,x
+  cmp #GONE
+  bne .rts
+  dex
+  bpl .any
+  lda shot              ; and both shots have landed
+  ora shot+1
+  bne .rts
+  inc wave
+  lda wave
+  cmp #WAVES
+  bcs .rts
+  jsr NewWave
+.rts
+  jmp ToDBack
+
+Struck SUBROUTINE                  ; has player X's shot reached a duck?
+  lda shot,x
+  beq .no
+  ldy #0
+.row
+  cmp #24
+  bcc .found
+  sbc #24
+  iny
+  bne .row
+.found
+  cpy #4
+  bcs .no
+  cmp #3                ; between the rows
+  bcc .no
+  cmp #18
+  bcs .no
+  txa                   ; your own duck first
+  beq .own
+  iny
+  iny
+  iny
+  iny
+.own
+  jsr Touch
+  bcc .rival
+  inc hits,x
+  bne .gone
+.rival
+  tya
+  eor #4
+  tay
+  jsr Touch
+  bcc .no
+.gone
+  lda #GONE
+  sta duck,y
+  lda #0
+  sta shot,x
+  txa
+  pha
+  ldx #T_HIT-2
+  tya                   ; a rival's duck: a duller sound
+  lsr
+  lsr
+  sta tmp
+  pla
+  pha
+  cmp tmp
+  beq .own2
+  ldx #T_BLIP-2
+.own2
+  jsr Say
+  pla
+  tax
+.no
+  rts
+
+Touch SUBROUTINE                   ; carry set when duck Y is over player X's gun
+  lda duck,y
+  cmp #GONE
+  beq .no
+  lda Guns,x
+  clc
+  adc #2
+  sec
+  sbc duck,y
+  cmp #11
+  bcs .no
+  sec
+  rts
+.no
+  clc
+  rts
+
+Aim SUBROUTINE                     ; the computer looks at one row a frame: carry set to fire
+  jsr Rnd
+  ldy level
+  cmp Nerve,y
+  bcc .no
+  stx tmp2
+  lda wlo
+  and #3
+  sta cnt               ; the row
+  cpx #0
+  beq .p0
+  ora #4
+.p0
+  tax
+  lda duck,x
+  cmp #GONE
+  beq .back
+  lda tmp2
+  pha
+  jsr Which
+  jsr Speed             ; how far it will go while the shot rises
+  sta tmp
+  lda cnt
+  asl
+  sta cnt
+  lda tmp
+.times
+  dec cnt
+  bmi .far
+  clc
+  adc tmp
+  bne .times
+.far
+  sta tmp
+  jsr Left
+  lda duck,x
+  bcs .left
+  adc tmp
+  bcc .aimed
+.left
+  sbc tmp
+.aimed
+  sta tmp
+  pla
+  tax
+  lda tmp
+  sec
+  sbc Guns,x
+  clc
+  adc #3
+  ldy level
+  clc
+  adc Slack,y
+  cmp Slack2,y
+  bcs .no
+  sec
+  rts
+.back
+  ldx tmp2
+.no
+  clc
+  rts
+
+Guns
+  .byte GUN0,GUN1
+Bit4
+  .byte 1,2,4,8
+Faster                  ; easy, normal, hard
+  .byte 0,1,3
+Nerve                   ; how often the computer hesitates, out of 256
+  .byte 170,110,40
+Slack                   ; and how well it aims, in dots
+  .byte 12,8,5
+Slack2
+  .byte 25,17,11
+Sets                    ; speed in quarters of a dot, and $80 for going left; from the bottom row up
+  .byte $03,$82,$04,$82
+  .byte $82,$03,$82,$04
+  .byte $84,$03,$85,$03
+  .byte $03,$84,$03,$85
+  .byte $05,$04,$86,$84
+  .byte $84,$05,$04,$86
+  .byte $86,$05,$84,$85
+  .byte $05,$86,$05,$04
+Delays                  ; the frame each sets off
+  .byte 40,5,60,15
+  .byte 10,50,1,70
+  .byte 30,5,70,20
+  .byte 8,45,20,80
+  .byte 60,10,90,25
+  .byte 15,70,5,85
+  .byte 90,30,5,55
+  .byte 20,95,60,3
+Steps                   ; how far each speed moves on each frame of four
+SP SET 0
+  REPEAT 10
+  .byte SP/4, [SP*2]/4-SP/4, [SP*3]/4-[SP*2]/4, SP-[SP*3]/4
+SP SET SP+1
+  REPEND
+  ECHO "More rules: bytes free", [$9FC0 - .]d
+  ORG $3FC0
+  RORG $9FC0
+  SWAPS D
+  ORG $3FFC
+  RORG $9FFC
+  .word DBoot
+  .word DBoot
+
+; ============================================================ the rules
+  ORG $4000
   RORG $F000
 
 Reset SUBROUTINE
@@ -1342,11 +1997,11 @@ FrameBack SUBROUTINE               ; every screen comes back here
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
   .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
-  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1]
+  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyD-1],<[DoDuck-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
   .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
-  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1]
+  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyD-1],>[DoDuck-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -1472,6 +2127,8 @@ T_BELL = . - Tunes
   .byte 6,3, 8,3, 6,3, 8,3, 6,3, 8,3, 6,12, 0,0
 T_CLUNK = . - Tunes
   .byte 31,5, 0,0
+T_HIT = . - Tunes
+  .byte 14,2, 11,2, 8,5, 0,0
 T_THROW = . - Tunes
   .byte 26,2, 21,2, 17,3, 0,0
 T_BLIP = . - Tunes
@@ -1645,7 +2302,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -1685,12 +2342,16 @@ NewRound SUBROUTINE
   beq HoldRound
   cmp #2
   beq .hot
-  bcs .shoot
+  bcs .more
   jmp HowRound
 .hot
   jmp HotRound
-.shoot
+.more
+  cmp #3
+  bne .duck
   jmp ShootRound
+.duck
+  jmp DuckRound
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -2822,6 +3483,58 @@ DoShot SUBROUTINE
   lda #S_PODIUM
   jmp Podium
 
+; ------------------------------------------------------------ Duck shoot (the rest of it is in the other bank)
+DuckRound SUBROUTINE
+  lda #0
+  sta kind
+  lda #80
+  sta bx
+  lda #M_Duck
+  sta msg1
+  lda #M_Colour
+  sta msg2
+  lda #S_READYD
+  jmp SetState
+
+DoReadyD SUBROUTINE
+  lda t
+  cmp #140
+  bcc .rts
+  ldx #7
+  lda #GONE
+.d
+  sta duck,x
+  dex
+  bpl .d
+  ldx #T_GO
+  jsr Play
+  lda #S_DUCK
+  jmp SetState
+.rts
+  rts
+
+DoDuck SUBROUTINE
+  jmp ToRDucks
+DuckBack
+  lda wave
+  cmp #WAVES
+  bcs .done
+  rts
+.done                   ; most ducks wins, and fewest shots breaks a tie
+  ldx #1
+.e
+  lda fired,x
+  sta err,x
+  lda #WAVES*4
+  sec
+  sbc hits,x
+  sta err+2,x
+  dex
+  bpl .e
+  jsr Places
+  lda #S_PODIUM
+  jmp Podium
+
 ; ------------------------------------------------------------ the podium
 Podium SUBROUTINE                  ; place[] says who stands where
   jsr SetState
@@ -2964,12 +3677,12 @@ DoTable SUBROUTINE
 
 RULESEND = .
   include "rules.inc"
-  ECHO "Rules: bytes free", [$FFE0 - .]d
+  ECHO "Rules: bytes free", [$FFC0 - .]d
 
-  ORG $2FE0
-  RORG $FFE0
+  ORG $4FC0
+  RORG $FFC0
   SWAPS R
-  ORG $2FFC
+  ORG $4FFC
   RORG $FFFC
   .word RBoot
   .word RBoot

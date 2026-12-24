@@ -116,3 +116,9 @@ He pointed at Nintendo's *Game & Watch* for the rest: "simple catch, bounce, sta
 **Shoot-out built.** "Let's continue." Five draws, a wait of two to six seconds, a bell with one white flash, and now and then a clunk with no flash, which is the false bell. First to press wins the draw. Press early and you drop through the floor to your shoulders, grey, until the next draw. If both are early nobody has it, and nobody waits for the bell. A party is now eight rounds, two of each game.
 
 **What went wrong on the way.** With one player out of the draw, choosing the colours took a few cycles too long and some frames were one line too tall. Only the check that counts lines showed it.
+
+**Duck shoot built, on 16K.** The cartridge doubled again, with two new quarters mostly empty. Four rows of ducks cross one sky, a red one and a blue one to each row at most, and every other row bobs. Your shot goes up from your sweet's head and takes about half a second to reach the top row, so you have to aim ahead. Both players get exactly the same 32 ducks, mirrored, in turn. A rival's duck is just gone, with a duller sound. Black strips at the sides hide the ducks as they come and go.
+
+A test that shot carefully hit 16 of its own ducks with 22 shots. One that fired all the time hit 10 with 51. So aiming pays, as Michael wanted when he asked for a reward for being precise.
+
+**What went wrong on the way.** The whole screen was one line short, and bars from the sweets showed above the words, the same fault as in *How many?*.

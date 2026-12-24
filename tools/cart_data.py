@@ -32,7 +32,8 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
         ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"),
         ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES"),
-        ("Shoot", " SHOOT OUT"), ("Wait", "WAIT FOR IT"), ("Now", "   FIRE!"), ("Early", " TOO EARLY"),
+        ("Shoot", " SHOOT OUT"), ("Wait", "WAIT FOR IT"), ("Now", "   FIRE!"), ("Early", " TOO EARLY"), ("Duck", " DUCK SHOOT"), ("Colour", "YOUR COLOUR"),
+        ("Ducks", "    DUCKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
 # the falling shapes: 8 dots wide, drawn double width, 18 lines tall
@@ -41,6 +42,9 @@ SHAPES = {
 "ball": "..XX.... ..XX.... .XXXX... .XXXX... XXXXXX.. XX.XXX.. X.XXXX.. X.XXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. XXXXXX.. .XXXX... .XXXX... ..XX.... ..XX....",
 "square": "XXXXXXX. " * 3 + "XX...XX. " * 12 + "XXXXXXX. " * 3,
 }
+
+
+DUCK = "....XXX. ....X.XX ....XXX. X...XX.. XX.XXXX. XXXXXXX. XXX..XX. XXXXXXX. .XXXXX.. ..XXX..."
 
 
 def mix():
@@ -112,6 +116,11 @@ def main():
     o.append(db([int(str(round(i * 100 / 60)), 16) for i in range(60)]))
     o += ["MixR ; the same as MixP"] + [db(mix())]
     open(os.path.join(os.path.dirname(OUT), "rules.inc"), "w").write("\n".join(o) + "\n")
+    bits = lambda g: [int(r.replace("X", "1").replace(".", "0"), 2) for r in reversed(g.split())]
+    o = ["; made by tools/cart_data.py; change it there", "  ALIGN 256", "  .byte 0"]
+    o += ["DuckG ; last line first; gaps so that it can bob", db([0] * 6 + bits(DUCK) + [0] * 7), "NoDuck", db([0] * 17)]
+    o += [f"{n.capitalize()}B\n" + db(bits(PLAYERS[n][1])) for n in ("lolly", "toffee")]
+    open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
 
 
 main()
