@@ -140,3 +140,7 @@ Things the agreed rules did not cover, decided while building: letting go is fin
 **What went wrong on the way.** The easy computer never kicked a sack, because two random numbers drawn one after the other could never both suit it. Scores over 60 took too long to turn into digits, and the picture jumped. In *All together* the computer never touched the jar, because its patience and a falling sweet were kept in the same byte. The quarter of the cartridge with the pictures filled up, so the words moved next door. That took a little more time for each line of words, and the games' screens had to be measured again.
 
 The checks play 57 parts now, in two halves of about a minute each.
+
+## 2026-12-24: a song
+
+*What's in the Bag?*, party ska, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.

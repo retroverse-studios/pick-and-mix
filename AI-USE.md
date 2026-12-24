@@ -25,6 +25,10 @@ I brought the idea: a party game for the 2600 with a board, mini-games and badge
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
 
+## The song
+
+*What's in the Bag?*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the game's plan, its list of mini-games and its README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The games this one learns from, credited in [`PRIOR-ART.md`](PRIOR-ART.md), the Quadtari, the [dasm](https://dasm-assembler.github.io/) assembler, the [6502.ts](https://github.com/6502ts/6502.ts) emulator that the tests and the player on the web page run on, and the [Stella](https://stella-emu.github.io/) emulator.

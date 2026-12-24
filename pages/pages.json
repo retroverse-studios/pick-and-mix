@@ -7,6 +7,7 @@
     { "from": "PRIOR-ART.md", "to": "prior-art.html" },
     { "from": "JOURNAL.md", "to": "journal.html", "toc": 2 },
     { "from": "AI-USE.md", "to": "ai-use.html" },
-    { "from": "art/README.md", "to": "art.html" }
+    { "from": "art/README.md", "to": "art.html" },
+    { "from": "LYRICS.md", "to": "lyrics.html" }
   ]
 }
