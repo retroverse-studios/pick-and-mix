@@ -4,8 +4,8 @@
 import { createRequire } from 'node:module';
 import { deflateSync, crc32 } from 'node:zlib';
 import { spawn } from 'node:child_process';
-import fs from 'node:fs';
 import os from 'node:os';
+import fs from 'node:fs';
 import path from 'node:path';
 
 const EMU = process.env.EMU ?? path.join(os.homedir(), '.claude/skills/atari-2600/scripts');
@@ -62,7 +62,7 @@ function png(px, w, h) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const GAMES = 9;
+const GAMES = 12;
 const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
 const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
@@ -305,6 +305,67 @@ async function copying(level, who, want) {
   c.until(PODIUM); same(pair(c, 'place'), hits[0] === hits[1] ? [0, 0] : hits[0] > hits[1] ? [0, 1] : [1, 0], 'most tunes wins');
   want?.(hits); steady(c); return `Copy me, level ${level}: ${r.secs.toFixed(0)} seconds, tunes ${hits.join(' to ')}, answers took ${r.took}`;
 }
+// Begin one of the later games on its own, play it, and check the medals and the frames.
+async function alone(game, level, human, play, wait = 0) {
+  const c = await console_(); c.run(wait); c.pick(game); c.set('level', level); c.press(0); if (human) c.press(1); c.until(READYM, 1200);
+  const r = play(c); c.until(PODIUM); r.place = pair(c, 'place'); steady(c); return r;
+}
+const medals = (a, b) => (a === b ? [0, 0] : a > b ? [0, 1] : [1, 0]);
+const quick = (c, p) => { c.fire(p, true); c.run(2); c.fire(p, false); c.run(2); };
+// Secret doors. taps(round, p): how many times each taps, or 'cpu'.
+function doors(c, taps, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames, score = [0, 0], picks = [], tap = typeof taps === 'function' ? taps : (_, p) => taps[p];
+  for (let n = 0; n < 5; n++) {
+    while (c.get('part') !== 1) c.run(1); const start = c.frames; c.run(3); if (n === 0) look?.('shut');
+    for (const p of [0, 1]) for (let k = 0; k < tap(n, p); k++) quick(c, p);
+    c.run(4); if (n === 0) look?.('begun'); while (c.get('part') === 1) c.run(1); if (n === 4) look?.('time' + Math.round((c.frames - start) / 6) / 10);
+    const want = [0, 1].map((p) => (tap(n, p) === 'cpu' ? c.get('pick', p) : tap(n, p) && (tap(n, p) - 1) % 3 + 1)); same(pair(c, 'pick'), want, 'the doors'); if (tap(n, 1) === 'cpu') { picks.push(want[1]); if (!(want[1] >= 1 && want[1] <= 3)) throw new Error('the computer picked nothing'); }
+    if (want[0] !== want[1]) want.forEach((d, p) => { score[p] += d; }); same(pair(c, 'hits'), score, `the score after doors ${want}`);
+    c.run(20); look?.(`open${n + 1}`); while (c.get('state') === MORE && c.get('part') === 3) c.run(1);
+  }
+  return { secs: (c.frames - from) / 60, score, picks };
+}
+// All together. how[p]: 1 lets go when the wobble starts, 2 never lets go, 3 after a second, 0 never holds, 'cpu'.
+function jars(c, how, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames, log = [];
+  for (let n = 0; n < 5; n++) {
+    while (c.get('part') !== 1) c.run(1); const start = c.frames, was = pair(c, 'hits'); c.run(3); for (const p of [0, 1]) if ([1, 2, 3].includes(how[p])) c.fire(p, true);
+    let most = was, shown = 0;
+    while (c.get('part') === 1) {
+      for (const p of [0, 1]) if ((how[p] === 1 && Math.abs(c.get('jarx') - 64) >= 1) || (how[p] === 3 && c.frames - start > 60)) c.fire(p, false);
+      most = pair(c, 'hits'); if (look && n === 0 && c.frames - start === 50) look('pour'); if (look && !shown && Math.abs(c.get('jarx') - 64) >= 2) { shown = 1; look('wobble' + n); } c.run(1);
+    }
+    for (const p of [0, 1]) c.fire(p, false); c.run(1); const tipped = c.get('tipped'), now = pair(c, 'hits'); same(now, tipped ? was : most, tipped ? 'it tipped: nobody keeps any' : 'they keep them');
+    log.push(`${((c.frames - start) / 60).toFixed(1)}${tipped ? ' tipped' : ''}`); c.run(15); look?.((tipped ? 'tipped' : 'safe') + n); while (c.get('state') === MORE && c.get('part') === 3) c.run(1); c.hits = now;
+  }
+  return { secs: (c.frames - from) / 60, score: c.hits, log };
+}
+// Outbid. off[p]: how far from the right number each guesses, or 'cpu'.
+function outbid(c, off, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); c.run(2); const from = c.frames, won = [0, 0], miss = [0, 0], log = [];
+  for (let n = 0; n < 2; n++) {
+    const right = c.get('jcount'), rows = c.get('jrows'), seed = c.get('jseed'), dots = Array.from({ length: rows }, (_, i) => [0, 32].map((k) => { let v = rom[(sym.get('Dots') & 0xFFF) + 0x1000 + seed + i + k], b = 0; while (v) { b += v & 1; v >>= 1; } return b; })).flat().reduce((a, b) => a + b);
+    same(right, dots, 'the count against the dots in the jar'); if (n === 0) look?.('jar'); while (c.get('part') === 0) c.run(1);
+    for (let g = 0; g < 2; g++) {
+      const p = c.get('who'); same(p, n ^ g, 'whose turn'); same(c.get('second'), g, 'which guess');
+      if (off[p] === 'cpu') { let k = 0; while (c.get('part') === 1 && c.get('who') === p && c.get('second') === g) { c.run(1); if (++k > 500) throw new Error('the computer never guessed'); } }
+      else {
+        const goal = Math.max(1, right + off[p]); let k = 0; if (g === 1 && n === 0) look?.('guess');
+        while (c.get('hits', p) !== goal && k++ < 300 && c.get('part') === 1) { const way = c.get('hits', p) < goal ? 'up' : 'down'; c.push(p, way, true); c.run(1); if (Math.abs(c.get('hits', p) - goal) < 3 || k % 2) { c.push(p, way, false); c.run(1); } c.push(p, way === 'up' ? 'down' : 'up', false); }
+        c.push(p, 'up', false); c.push(p, 'down', false); same(c.get('hits', p), goal, 'the guess it was set to'); c.run(1); quick(c, p);
+      }
+    }
+    const guess = pair(c, 'hits'); if (guess[0] === guess[1] || guess.some((v) => v < 1 || v > 99)) throw new Error(`guesses ${guess}`);
+    while (c.get('jshown') < rows) c.run(1); c.run(3); same(c.get('seen'), right, 'the recount'); if (n === 0) look?.('count');
+    const far = guess.map((v) => (v > right ? 255 : right - v)); guess.forEach((v, p) => { miss[p] += v > right ? 40 : right - v; }); if (Math.min(...far) < 255) won[far[0] < far[1] ? 0 : 1]++; same(pair(c, 'lots'), won, `guesses ${guess} of ${right}`);
+    log.push(`${guess.join(' and ')} of ${right}`); while (c.get('state') === MORE && c.get('part') === 3) c.run(1);
+  }
+  return { secs: (c.frames - from) / 60, score: won[0] === won[1] ? miss.map((m) => -m) : won, log };
+}
+const picture = (c, name, on) => (on ? (n) => c.shot(`${name}-${n}`) : null);
+async function door(level, taps, want, wait) { const r = await alone(10, level, taps[1] !== 'cpu', (c) => doors(c, taps, picture(c, 'doors', want)), wait); same(r.place, medals(...r.score), 'most points wins'); if (want) same(r.score, want, 'points'); return `Secret doors, level ${level}: ${r.secs.toFixed(0)} seconds, points ${r.score.join(' to ')}${r.picks.length ? `, the computer picked ${r.picks}` : ''}`; }
+async function jar(level, how, want, wait) { const r = await alone(11, level, how[1] !== 'cpu', (c) => jars(c, how, picture(c, 'jar', want)), wait); same(r.place, medals(...r.score), 'most sweets wins'); want?.(r); return `All together, level ${level}: ${r.secs.toFixed(0)} seconds, sweets ${r.score.join(' to ')}, jars of ${r.log.join(', ')}`; }
+async function lot(level, off, show, wait) { const r = await alone(12, level, off[1] !== 'cpu', (c) => outbid(c, off, picture(c, 'lot', show)), wait); same(r.place, medals(...r.score), 'most jars, then the least far out'); return `Outbid, level ${level}: ${r.secs.toFixed(0)} seconds, ${r.log.join('; ')}`; }
 async function hot(level, seats) {
   const c = await console_(); c.pick(3); c.set('level', level); c.shot('title-hot');
   c.press(0); if (seats === 2) c.press(1); c.until(HOT, 1200);
@@ -319,10 +380,10 @@ async function hot(level, seats) {
 async function party(from, to) {
   const c = await console_();
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
-    // who wins each round: 0 the left, 1 the right. Five each, so that it ends level. The games take turns.
-    const wins = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0], plays = wins.map((w) => [w, w ? [1, 0] : [0, 1]]), one = (w) => (w ? [0, 1] : [1, 0]);
+    // who wins each round: 0 the left, 1 the right. Six each, so that it ends level. The games take turns.
+    const wins = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1], plays = wins.map((w) => [w, w ? [1, 0] : [0, 1]]), one = (w) => (w ? [0, 1] : [1, 0]);
     const GAME = [null, (w) => count(c, w ? [2, -1] : [0, 1]), (w) => potato(c, one(w)), (w) => { for (let d = 0; d < 5; d++) draw(c, one(w).map((o) => (o ? 9 : null)), d); },
-      (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w)), (w) => copies(c, one(w))]; same(GAME.length, GAMES, 'a way to play each game');
+      (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w)), (w) => copies(c, one(w)), (w) => doors(c, w ? [0, 2] : [2, 0]), (w) => jars(c, one(w)), (w) => outbid(c, w ? [-9, -2] : [-2, -9])]; same(GAME.length, GAMES, 'a way to play each game');
     const pts = [0, 0];
     plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
     c.set('round', from); pts.forEach((v, p) => { c.set('points', v, p); c.set('golds', plays.slice(0, from).filter(([, want]) => want[p] === 0).length, p); });      // the title waits a moment before round one, time to set these
@@ -344,14 +405,14 @@ async function party(from, to) {
       same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
       c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
     }
-    if (to < 10) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
-    same(pts, [25, 25], 'level after ten rounds'); c.run(5); same([c.get('round'), c.get('game')], [11, 10 % GAMES], 'a deciding round');
-    if (10 % GAMES) GAME[10 % GAMES](1); else { c.until(READY); c.set('target', 5); round(c, [-30, -5]); }
+    if (to < 12) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
+    same(pts, [30, 30], 'level after twelve rounds'); c.run(5); same([c.get('round'), c.get('game')], [13, 12 % GAMES], 'a deciding round');
+    { c.until(READY); c.set('target', 5); round(c, [-30, -5]); }
     c.until(PODIUM); same(pair(c, 'place'), [1, 0], 'the decider'); pts[0] += 2; pts[1] += 3;
     c.until(FINAL); c.run(100); c.shot('final');
     same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
     c.press(1); c.until(TITLE); steady(c);
-    return `rounds 9 and 10, level, a decider and the champion, points ${pts.join(' to ')}`;
+    return `rounds 11 and 12, level, a decider and the champion, points ${pts.join(' to ')}`;
   }
 
 // Nobody taps on the left and the computer sits on the right.
@@ -399,6 +460,10 @@ const parts = {
   stack_easy: () => stacking(0, [1, 'cpu']), stack_normal: () => stacking(1, [1, 'cpu']), stack_hard: () => stacking(2, [2, 'cpu']),
   copy_still: () => copying(1, [0, 0]), copy_play: () => copying(1, [1, 2], (h) => same(h, [6, 3], 'tunes right')),
   copy_easy: () => copying(0, [1, 'cpu']), copy_normal: () => copying(1, [2, 'cpu']), copy_hard: () => copying(2, [1, 'cpu']),
+  door_play: () => door(1, (n, p) => [[1, 2], [3, 3], [4, 0], [0, 0], [2, 3]][n][p], [4, 5]), door_easy: () => door(0, [2, 'cpu']), door_normal: () => door(1, [3, 'cpu'], null, 9), door_hard: () => door(2, [2, 'cpu']),
+  jar_play: () => jar(1, [1, 3], (r) => { if (r.score[0] <= r.score[1] || r.log.some((l) => l.includes('tipped'))) throw new Error(`careful ${r.score}`); }), jar_greedy: () => jar(1, [2, 3], (r) => { same(r.score, [0, 0], 'one never lets go'); }),
+  jar_still: () => jar(1, [0, 0]), jar_easy: () => jar(0, [1, 'cpu']), jar_hard: () => jar(2, [1, 'cpu']),
+  lot_play: () => lot(1, [-3, -6], true), lot_over: () => lot(1, [4, 9]), lot_easy: () => lot(0, [-4, 'cpu']), lot_normal: () => lot(1, [-4, 'cpu'], null, 17), lot_hard: () => lot(2, [-2, 'cpu']),
   shoot, shoot_easy: () => shootComputer(0), shoot_hard: () => shootComputer(2),
   hot_easy: () => hot(0, 2), hot_normal: () => hot(1, 2), hot_hard: () => hot(2, 1),
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
@@ -418,7 +483,7 @@ const parts = {
   many_computer_b: () => manyComputer([2, 1]),
   party_start: () => party(0, 3),
   party_middle: () => party(3, 5), party_more: () => party(5, 7), party_late: () => party(7, 8),
-  party_end: () => party(8, 10),
+  party_last: () => party(8, 10), party_end: () => party(10, 12),
   async rules(part_cases) {
     const c = await console_(); c.lever(0, 'right'); c.press(0); c.press(1);
     const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];
@@ -453,9 +518,10 @@ if (one > 0) {
   try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
   process.exit(0);
 }
-const names = Object.keys(parts), codes = [];
+const half = process.argv.indexOf('--half') > 0 ? +process.argv[process.argv.indexOf('--half') + 1] : 0;      // --half 1 or 2: every other part
+const names = Object.keys(parts).filter((_, i) => !half || i % 2 === half - 1), codes = [];
 const next = async () => { for (let n; (n = names.shift());) codes.push(await new Promise((done) => {
   spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' }).on('exit', done);
 })); };
-await Promise.all([1, 2, 3, 4].map(next));      // four at a time, to leave the computer some room
+await Promise.all(Array.from({ length: Math.max(4, Math.floor(os.cpus().length * 0.6)) }, next));      // leave the computer some room
 process.exit(codes.some((c) => c !== 0) ? 1 : 0);

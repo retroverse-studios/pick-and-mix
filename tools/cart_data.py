@@ -37,6 +37,8 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Catch", "   CATCH"), ("Dodge", "DODGE BRICKS"), ("Sweets", "   SWEETS"),
         ("Stack", "   STACK"), ("Drop", "FIRE TO DROP"), ("Blocks", "   BLOCKS"),
         ("Copy", "  COPY ME"), ("Push", "PUSH TO COPY"), ("Tunes", "    TUNES"),
+        ("Doors", "SECRET DOORS"), ("Pick", " TAP TO PICK"), ("Points", "   POINTS"), ("Jars", "ALL TOGETHER"), ("Pour", "HOLD TO POUR"),
+        ("Outbid", "   OUTBID"), ("Bids", "     ?      "),
         ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
@@ -57,6 +59,20 @@ def mix():
     kinds = [0] * 40 + [1] * 72 + [2] * 72 + [3] * 72
     r.shuffle(kinds)
     return [k | r.randrange(64) << 2 for k in kinds]
+
+JAR = {     # 14 rows, drawn four dots to each
+"JarUp": "..XXXX.. .XXXXXX. ..X..X.. .X....X. X......X X......X X......X X......X X......X X......X X......X X......X X......X .XXXXXX.",
+"JarIn": "........ ........ ........ ..XXXX.. .X.XX.X. .XXXXXX. .XX.XXX. .XXXXXX. .X.XX.X. .XXXXXX. .XXX.XX. .XXXXXX. .XXXXXX. ........",
+"JarOver": "........ ........ ........ ........ ........ ........ ........ .......X XXXXXXXX X.....XX X......X X.....XX XXXXXXXX .......X",
+"JarSpilt": "........ ........ ........ ........ ........ ........ ........ ........ ........ ..X..... .X.XX... XXXX.X.. ........ ........",
+}
+
+
+def lots():
+    """Rows of dots for Outbid: 80 bytes, never two dots side by side, every other row moved along by one."""
+    r = random.Random(1977)
+    return [sum(1 << (b * 2 + (i & 1)) for b in r.sample(range(4), r.choice((1, 2, 2, 3, 3, 3, 4)))) for i in range(80)]
+
 
 BIG = {
 "P": "XXXX XX.X XX.X XXXX XX.. XX.. XX..", "I": "XX XX XX XX XX XX XX", "C": ".XXX XX.. XX.. XX.. XX.. XX.. .XXX",
@@ -107,6 +123,9 @@ def main():
     for i in range(6):
         o.append(f"Logo{i} ; last row first"); o.append(db([r[i] for r in reversed(logo)]))
     o.append(f"LOGOROWS = {len(logo)}")
+    o.append("MixP"); o.append(db(mix()))
+    open(OUT, "w").write("\n".join(o) + "\n")
+    o = ["; made by tools/cart_data.py; change it there"]
     o.append("Msgs")
     for n, (name, text) in enumerate(MSGS):
         assert len(text) <= 12, text
@@ -114,8 +133,7 @@ def main():
     for name, sign in (("Lo", "<"), ("Hi", ">")):
         o.append("Msg" + name)
         o += [f"  .byte {sign}[Msgs+{n * 12}]" for n in range(len(MSGS))]
-    o.append("MixP"); o.append(db(mix()))
-    open(OUT, "w").write("\n".join(o) + "\n")
+    open(os.path.join(os.path.dirname(OUT), "words.inc"), "w").write("\n".join(o) + "\n")
     o = ["; made by tools/cart_data.py; change it there", "Hund ; sixtieths of a second to hundredths, as two digits"]
     o.append(db([int(str(round(i * 100 / 60)), 16) for i in range(60)]))
     o += ["MixR ; the same as MixP"] + [db(mix())]
@@ -134,6 +152,13 @@ def main():
     edge = [pf("X" * n + "." * (40 - n)) for n in range(21)]
     for i in range(3):
         o += [f"Edge{i}", db([e[i] for e in edge])]
+    o.append("  ALIGN 256")
+    o += [f"{n}\n" + db(bits(g)) for n, g in JAR.items()]
+    o += ["Dots", db(lots())]
+    digit = lambda c: [int(r.replace("X", "11").replace(".", "00"), 2) << 1 for r in reversed(FONT[c].split())]
+    for c in "123":                                 # each row of a door's number is three lines; the last one two
+        o += [f"Door{c}", db([v for v in digit(c) for _ in range(3)][:14])]
+    open(os.path.join(os.path.dirname(OUT), "lots.inc"), "w").write("; made by tools/cart_data.py; change it there\nPops ; dots in each byte of Dots\n" + db([bin(v).count("1") for v in lots()]) + "\n")
     open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
 
 
