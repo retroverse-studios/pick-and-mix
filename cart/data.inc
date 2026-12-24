@@ -158,11 +158,17 @@ M_Duck = 41
   .byte $00,$46,$9B,$41,$69,$00,$91,$5A,$7D,$7D,$96,$00 ;  DUCK SHOOT
 M_Colour = 42
   .byte $AF,$7D,$9B,$8C,$00,$41,$7D,$6E,$7D,$9B,$8C,$00 ; YOUR COLOUR
-M_Ducks = 43
+M_Sack = 43
+  .byte $00,$5A,$37,$41,$69,$AF,$00,$91,$37,$41,$69,$00 ;  HACKY SACK
+M_Kick = 44
+  .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$69,$5F,$41,$69 ; FIRE TO KICK
+M_Ducks = 45
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Bangs = 44
+M_Kicks = 46
+  .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
+M_Bangs = 47
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 45
+M_Wins = 48
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -211,6 +217,9 @@ MsgLo
   .byte <[Msgs+516]
   .byte <[Msgs+528]
   .byte <[Msgs+540]
+  .byte <[Msgs+552]
+  .byte <[Msgs+564]
+  .byte <[Msgs+576]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -258,6 +267,9 @@ MsgHi
   .byte >[Msgs+516]
   .byte >[Msgs+528]
   .byte >[Msgs+540]
+  .byte >[Msgs+552]
+  .byte >[Msgs+564]
+  .byte >[Msgs+576]
 MixP
   .byte $67,$DD,$4D,$34,$9A,$C8,$08,$65,$FE,$15,$EA,$75,$0C,$73,$D8,$36,$0D,$4A,$38,$C9,$90,$0B,$1B,$61,$B9,$15,$39,$2E,$13,$B9,$4D,$6C
   .byte $B3,$EF,$CB,$21,$15,$43,$9B,$29,$72,$7A,$EF,$95,$D3,$BF,$5F,$BD,$C5,$BD,$9A,$47,$61,$CD,$C9,$F5,$B7,$FA,$4A,$34,$B8,$42,$FE,$DD

@@ -33,7 +33,8 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"),
         ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES"),
         ("Shoot", " SHOOT OUT"), ("Wait", "WAIT FOR IT"), ("Now", "   FIRE!"), ("Early", " TOO EARLY"), ("Duck", " DUCK SHOOT"), ("Colour", "YOUR COLOUR"),
-        ("Ducks", "    DUCKS"),
+        ("Sack", " HACKY SACK"), ("Kick", "FIRE TO KICK"),
+        ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
 # the falling shapes: 8 dots wide, drawn double width, 18 lines tall
@@ -120,6 +121,11 @@ def main():
     o = ["; made by tools/cart_data.py; change it there", "  ALIGN 256", "  .byte 0"]
     o += ["DuckG ; last line first; gaps so that it can bob", db([0] * 6 + bits(DUCK) + [0] * 7), "NoDuck", db([0] * 17)]
     o += [f"{n.capitalize()}B\n" + db(bits(PLAYERS[n][1])) for n in ("lolly", "toffee")]
+    o.append("  ALIGN 256")
+    for n, l in (("lolly", "L"), ("toffee", "T")):     # for the strips of Hacky sack: a sweet one line to a row, and sky above
+        o += [f"Strip{l}0", db([0] * 2), f"Strip{l}", db(bits(PLAYERS[n][1]) + [0] * 44)]
+    # the flight of a sack, in steps of two lines: up from the foot, over the top at 30 and down to the ground at 62
+    o += ["SackArc", db([max(0, round(23 - 19 * ((p - 30) / 30) ** 2)) for p in range(64)])]
     open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
 
 

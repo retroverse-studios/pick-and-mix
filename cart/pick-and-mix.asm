@@ -1,5 +1,5 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Hold it, How many?, Hot potato, Shoot-out and Duck shoot, for two players on two joysticks
+; Hold it, How many?, Hot potato, Shoot-out, Duck shoot and Hacky sack, for two players on two joysticks
 ; 16K, four banks: two for the pictures, two for the rules. They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -60,8 +60,8 @@ FLOOR = $42
 POTATO = $F2
 
 HANG = 16               ; feet of a sweet hanging from the bar
-GAMES = 5
-ROUNDS = GAMES*2
+GAMES = 6
+ROUNDS = 12
 
 ; what is happening
 S_TITLE = 0
@@ -84,8 +84,9 @@ S_WAIT = 15             ; wait for the bell
 S_BELL = 16             ; press!
 S_SHOT = 17             ; who was first
 DRAWS = 5
-S_READYD = 18           ; Duck shoot: get ready
-S_DUCK = 19
+S_READYM = 18           ; Duck shoot and every game after it: get ready
+S_MORE = 19             ; and play
+G_DUCK = 4              ; the first of them
 WAVES = 8               ; four ducks each to a wave
 DUCKEND = 145           ; ducks go from 0 to here
 GONE = $FF
@@ -133,9 +134,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -190,6 +191,20 @@ wave      = clock
 wlo       = clock+1     ; frames of this wave
 whi       = cpugo
 duck      = len         ; eight: where across, four of the left player's from the bottom up, then the right's
+; and so does Hacky sack. The sacks are 0 to 5: player + 2 times which of the three
+sx        = down        ; two: where each sweet stands
+kick      = let         ; two: frames until it can kick again
+                        ; hits: the kicks
+gap       = held+2      ; two: frames with no sack
+                        ; wlo and whi: the time
+lucky     = cpugo+1
+sackx     = len         ; six
+sackp     = len+6       ; six: how far through its flight, NOSACK for none
+sackv     = y           ; six: which way and how fast across
+NOSACK    = $FF
+SACKTOP   = 30          ; the top of the flight
+SACKLOW   = 53          ; low enough to kick
+SACKEND   = 63
 ; the drawing of it uses the letters' bytes
 q0        = chr
 q1        = chr+2
@@ -217,16 +232,16 @@ To{1}Rules
   jmp FrameBack
 To{1}Sky
   sta $1FF7
-  jmp DuckSky
+  jmp MoreSky
 To{1}Ground
   sta $1FF6
   jmp Ground
-To{1}Ducks
+To{1}More
   sta $1FF8
-  jmp Ducks
+  jmp More
 To{1}Back
   sta $1FF9
-  jmp DuckBack
+  jmp MoreBack
 {1}Boot
   sta $1FF9
   jmp Reset
@@ -1270,15 +1285,16 @@ Bits
 ShapeCol
   .byte $48,$1C,$C8,$9A
 
-ShowDuck SUBROUTINE
-  ldx #SKIP_DUCK
+ShowMore SUBROUTINE
+  ldx #SKIP_MORE
   jsr Skip
   jsr TextPlace
   sta WSYNC
   sta HMCLR
   lda #T_LINES
   sta TIM64T
-  ldx #M_Ducks
+  ldy game
+  ldx TallyMsg-G_DUCK,y
   jsr ShowMsg
   lda hits
   ldx #0
@@ -1290,6 +1306,8 @@ ShowDuck SUBROUTINE
   sta tcol
   jsr TextDraw
   jmp ToPSky
+TallyMsg
+  .byte M_Ducks,M_Kicks
 Ground
   jsr FloorDraw
   jmp FrameEnd
@@ -1306,16 +1324,16 @@ FrameEnd
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
   .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
-  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowDuck-1]
+  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowMore-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
   .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
-  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowDuck-1]
+  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1]
 
 T_LINES = 19
 SKIP_FALL = 8
 SKIP_COUNT = 2
-SKIP_DUCK = 4
+SKIP_MORE = 3
   include "data.inc"
   ECHO "Pictures: bytes free", [$DFC0 - .]d
 
@@ -1371,6 +1389,17 @@ PlaceB SUBROUTINE                  ; the same as PlaceX, for this bank
 
 ; ---- Duck shoot: four rows of ducks, one of each colour to a row, and a shot each.
 ; A row is 24 lines: seven to put the ducks in place, 17 to draw them.
+MoreSky SUBROUTINE
+  ldx game
+  lda SkyHi-G_DUCK,x
+  pha
+  lda SkyLo-G_DUCK,x
+  pha
+  rts
+SkyLo
+  .byte <[DuckSky-1],<[SackSky-1]
+SkyHi
+  .byte >[DuckSky-1],>[SackSky-1]
 DuckSky SUBROUTINE
   lda #0
   sta VDELP0
@@ -1503,6 +1532,149 @@ DuckSky SUBROUTINE
   sta GRP0              ; and the copy the words' double buffering would show
   sta PF0
   jmp ToSGround
+; ---- Hacky sack: a strip each, one over the other. A strip is black for ten lines while things are put in place,
+; then 56 lines of sky, then the ground. One player sprite is the sweet; the other sprite, a shot and the ball are the sacks.
+u0        = chr+2       ; the foot of each sack, in steps of two lines
+v0        = chr+5       ; and whether it shows on this line
+strip     = chr+8
+SackSky SUBROUTINE
+  lda #0
+  sta VDELP0
+  sta VDELP1
+  sta VDELBL
+  sta NUSIZ0
+  sta strip
+  sta WSYNC
+  sta WSYNC
+  sta PF0
+  lda #$20              ; the shot and the ball four dots wide
+  sta NUSIZ1
+  sta CTRLPF
+  lda #POTATO
+  sta COLUP1
+  lda #GOLD
+  sta COLUPF
+.strip
+  sta WSYNC
+  lda #0
+  sta COLUBK
+  sta HMCLR
+  ldx strip
+  lda StripCol,x
+  sta COLUP0
+  lda sx,x
+  ldx #0
+  jsr PlaceB
+  ldx strip
+  lda sackx,x
+  ldx #1
+  jsr PlaceB
+  ldx strip
+  lda sackx+2,x
+  ldx #3
+  jsr PlaceB
+  ldx strip
+  lda sackx+4,x
+  ldx #4
+  jsr PlaceB
+  sta WSYNC
+  sta HMOVE
+  ldx strip
+  ldy sackp,x
+  jsr Foot
+  sta u0
+  ldy sackp+2,x
+  jsr Foot
+  sta u0+1
+  sta WSYNC
+  ldy sackp+4,x
+  jsr Foot
+  sta u0+2
+  lda StripG,x
+  ldy kick,x            ; a hop with each kick
+  cpy #10
+  bcc .still
+  sbc #2
+.still
+  sta q0
+  lda #>StripL
+  sta q0+1
+  lda #0
+  sta v0
+  sta v0+1
+  sta v0+2
+  ldx #27
+  ldy #55
+  sta WSYNC
+  lda #SKY
+  sta COLUBK
+.line
+  sta WSYNC
+  lda (q0),y
+  sta GRP0
+  lda v0
+  sta GRP1
+  lda v0+1
+  sta ENAM1
+  lda v0+2
+  sta ENABL
+  dey
+  txa
+  sec
+  sbc u0
+  cmp #4
+  lda #$FF
+  adc #0
+  and #$F0
+  sta v0
+  txa
+  sec
+  sbc u0+1
+  cmp #4
+  lda #$FF
+  adc #0
+  sta v0+1
+  sta WSYNC
+  lda (q0),y
+  sta GRP0
+  txa
+  sec
+  sbc u0+2
+  cmp #4
+  lda #$FF
+  adc #0
+  sta v0+2
+  dey
+  dex
+  bpl .line
+  sta WSYNC
+  lda #FLOOR
+  sta COLUBK
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta ENAM1
+  sta ENABL
+  sta WSYNC
+  inc strip
+  lda strip
+  cmp #2
+  bcs .out
+  jmp .strip
+.out
+  sta WSYNC
+  jmp ToSGround
+Foot SUBROUTINE                    ; Y = how far through its flight, to how high it is
+  lda #$80
+  cpy #NOSACK
+  beq .rts
+  lda SackArc,y
+.rts
+  rts
+StripCol
+  .byte RED,BLUE
+StripG
+  .byte <StripL,<StripT
 Duck0 SUBROUTINE
   DUCK 0
   rts
@@ -1545,8 +1717,21 @@ Say SUBROUTINE                     ; X = tune - 2: it starts with the next frame
   sta tunet
   rts
 
-; A duck is one of 8 (X). Its speed and way come from a set of four, and the two players
+; ---- Duck shoot. A duck is one of 8 (X). Its speed and way come from a set of four, and the two players
 ; swap sets, mirrored, in the next wave: so each has had exactly the same ducks.
+
+More SUBROUTINE                    ; one frame of a game: it ends with a jump to ToDBack, carry set when it is over
+  ldx game
+  lda MoreHi-G_DUCK,x
+  pha
+  lda MoreLo-G_DUCK,x
+  pha
+  rts
+MoreLo
+  .byte <[Ducks-1],<[Sacks-1]
+MoreHi
+  .byte >[Ducks-1],>[Sacks-1]
+
 Which SUBROUTINE                   ; Y = its place in the sets
   txa
   lsr
@@ -1618,8 +1803,7 @@ NewWave SUBROUTINE
 
 Ducks SUBROUTINE
   lda t                 ; the first frame
-  cmp #2
-  bcs .on
+  bne .on
   jsr NewWave
 .on
   inc wlo
@@ -1728,9 +1912,23 @@ Ducks SUBROUTINE
   inc wave
   lda wave
   cmp #WAVES
-  bcs .rts
+  bcs .over
   jsr NewWave
 .rts
+  clc
+  jmp ToDBack
+.over                   ; most ducks wins, and fewest shots breaks a tie
+  ldx #1
+.e
+  lda fired,x
+  sta err,x
+  lda #WAVES*4
+  sec
+  sbc hits,x
+  sta err+2,x
+  dex
+  bpl .e
+  sec
   jmp ToDBack
 
 Struck SUBROUTINE                  ; has player X's shot reached a duck?
@@ -1871,6 +2069,361 @@ Aim SUBROUTINE                     ; the computer looks at one row a frame: carr
   clc
   rts
 
+; ---- Hacky sack. Thirty seconds. Both players get their second and third sacks at the same moments,
+; and each kick sends the sack where the same list says, more or less, by where the foot met it.
+Sacks SUBROUTINE
+  lda t
+  bne .on
+  ldx #5
+  lda #NOSACK
+.none
+  sta sackp,x
+  dex
+  bpl .none
+  lda #76
+  sta sx
+  sta sx+1
+  lda rnd
+  sta lucky
+  lda #0
+  sta wlo
+  sta whi
+  sta hits
+  sta hits+1
+  sta kick
+  sta kick+1
+  sta gap
+  sta gap+1
+  tax
+  jsr Launch
+  inx
+  jsr Launch
+.on
+  inc wlo
+  bne .moves
+  inc whi
+  lda whi
+  cmp #7
+  bcc .play
+  ldx #1                ; time: most kicks wins
+.e
+  lda #0
+  sta err,x
+  lda #99
+  sec
+  sbc hits,x
+  sta err+2,x
+  dex
+  bpl .e
+  sec
+  jmp ToDBack
+.play
+  ldy level             ; is it time for another?
+  ldx #2
+  cmp Second,y
+  beq .both
+  ldx #4
+  cmp Third,y
+  bne .moves
+.both
+  jsr Launch
+  inx
+  jsr Launch
+.moves
+  lda wlo               ; easy: three steps in four frames, hard: five
+  and #3
+  bne .one
+  lda level
+  beq .still
+  cmp #2
+  bne .one
+  jsr Fly
+.one
+  jsr Fly
+.still
+  ldx #1
+.p
+  lda kick,x
+  beq .foot
+  dec kick,x
+.foot
+  lda cpu,x
+  bne .cpu
+  lda SWCHA
+  eor #$FF
+  cpx #0
+  bne .r
+  lsr
+  lsr
+  lsr
+  lsr
+.r
+  and #12               ; 4 left, 8 right
+  jsr Walk
+  lda hit,x
+  beq .next
+  bne .try
+.cpu
+  jsr Player
+  bcc .next
+.try
+  lda kick,x
+  bne .next
+  lda #15
+  sta kick,x
+  jsr Boot
+.next
+  jsr Rest
+  dex
+  bpl .p
+  clc
+  jmp ToDBack
+
+Launch SUBROUTINE                  ; sack X drops in from the top
+  lda lucky
+  and #63
+  clc
+  adc #44
+  sta sackx,x
+  lda #SACKTOP
+  sta sackp,x
+  lda #0
+  sta sackv,x
+  rts
+
+Rest SUBROUTINE                    ; with no sack left, player X gets a new one after a moment
+  lda sackp,x
+  and sackp+2,x
+  and sackp+4,x
+  cmp #NOSACK
+  bne .has
+  inc gap,x
+  lda gap,x
+  cmp #45
+  bcc .rts
+  jsr Launch
+.has
+  lda #0
+  sta gap,x
+.rts
+  rts
+
+Walk SUBROUTINE                    ; A = 4 left, 8 right
+  cmp #8
+  beq .right
+  cmp #4
+  bne .rts
+  lda sx,x
+  cmp #6
+  bcc .rts
+  sbc #2
+  sta sx,x
+  rts
+.right
+  lda sx,x
+  cmp #142
+  bcs .rts
+  adc #2
+  sta sx,x
+.rts
+  rts
+
+Fly SUBROUTINE                     ; one step for every sack
+  ldx #5
+.s
+  lda sackp,x
+  cmp #NOSACK
+  beq .next
+  and #7
+  tay
+  lda Bit8,y
+  sta tmp
+  lda sackv,x
+  bpl .plus
+  eor #$FF
+  clc
+  adc #1
+.plus
+  tay
+  lda Across,y
+  and tmp
+  beq .up
+  lda sackv,x
+  bmi .left
+  inc sackx,x
+  lda sackx,x
+  cmp #146
+  bcs .turn
+  bcc .up
+.left
+  dec sackx,x
+  lda sackx,x
+  cmp #6
+  bcs .up
+.turn                   ; off the wall
+  lda #0
+  sec
+  sbc sackv,x
+  sta sackv,x
+.up
+  inc sackp,x
+  lda sackp,x
+  cmp #SACKEND
+  bcc .next
+  lda #NOSACK           ; dropped
+  sta sackp,x
+  stx tmp2
+  ldx #T_CLUNK-2
+  jsr Say
+  ldx tmp2
+.next
+  dex
+  bpl .s
+  rts
+
+Reach SUBROUTINE                   ; carry clear when sack Y is near enough to player X to kick. A = how far right of the middle it is, plus 11
+  lda sackp,y
+  cmp #NOSACK
+  beq .no
+  cmp #SACKLOW
+  bcc .no
+  lda sackx,y
+  sec
+  sbc sx,x
+  clc
+  adc #9
+  cmp #23
+  rts
+.no
+  sec
+  rts
+
+Boot SUBROUTINE                    ; player X kicks: every sack in reach goes up again
+  txa
+  tay
+.s
+  jsr Reach
+  bcs .next
+  lsr                   ; 0 to 11: which side of the foot
+  sec
+  sbc #5
+  sta tmp
+  lda hits,x
+  clc
+  adc lucky
+  sty tmp2
+  and #15
+  tay
+  lda Nudge,y
+  ldy tmp2
+  clc
+  adc tmp
+  bmi .minus            ; no faster than 6 either way
+  cmp #7
+  bcc .set
+  lda #6
+  bne .set
+.minus
+  cmp #$FA
+  bcs .set
+  lda #$FA
+.set
+  sta sackv,y
+  lda #0
+  sta sackp,y
+  lda hits,x
+  cmp #99
+  bcs .full
+  inc hits,x
+.full
+  stx tmp
+  sty tmp2
+  ldx #T_THROW-2
+  jsr Say
+  ldx tmp
+  ldy tmp2
+.next
+  iny
+  iny
+  cpy #6
+  bcc .s
+  rts
+
+Player SUBROUTINE                  ; the computer: get under the sack that lands next. Carry set to kick
+  jsr Rnd
+  ldy level
+  cmp Lazy,y
+  bcc .no
+  txa                   ; which is lowest on its way down?
+  tay
+  lda #SACKTOP-8
+  sta tmp
+  lda #$FF
+  sta cnt
+.s
+  lda sackp,y
+  cmp #NOSACK
+  beq .next
+  cmp tmp
+  bcc .next
+  sta tmp
+  sty cnt
+.next
+  iny
+  iny
+  cpy #6
+  bcc .s
+  ldy cnt
+  bmi .no
+  lda sackx,y
+  sec
+  sbc sx,x
+  clc
+  adc #6                ; 4 when it is over the middle
+  cmp #3
+  bcc .left
+  cmp #7
+  bcc .under
+  cmp #170
+  bcs .left
+  lda #8
+  bne .go
+.left
+  lda #4
+.go
+  jsr Walk
+.under
+  ldy cnt
+  jsr Reach
+  bcs .no
+  lda sackp,y           ; and wait until it is low
+  cmp #SACKLOW+3
+  bcc .no
+  jsr Rnd               ; one roll follows from the last, so mix the time in
+  eor wlo
+  ldy level
+  cmp Swing,y
+  bcs .no
+  sec
+  rts
+.no
+  clc
+  rts
+
+Second                  ; when the second and third sacks come, in steps of four and a quarter seconds
+  .byte 3,2,1
+Third
+  .byte 5,4,2
+Lazy                    ; how often the computer stands still, out of 256
+  .byte 150,90,20
+Swing                   ; how often it kicks when it could
+  .byte 50,90,170
+Bit8
+  .byte 1,2,4,8,16,32,64,128
+Across                  ; the steps of eight on which a sack moves a dot across
+  .byte $00,$10,$22,$4A,$55,$6B,$77,$7F
+Nudge                   ; which way each kick sends it, as well as the foot
+  .byte 2,-3,1,4,-2,3,-4,-1,3,-2,4,-3,1,-4,2,-1
 Guns
   .byte GUN0,GUN1
 Bit4
@@ -1997,11 +2550,11 @@ FrameBack SUBROUTINE               ; every screen comes back here
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
   .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
-  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyD-1],<[DoDuck-1]
+  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyM-1],<[DoMore-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
   .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
-  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyD-1],>[DoDuck-1]
+  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyM-1],>[DoMore-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -2043,6 +2596,9 @@ AnyHit SUBROUTINE                  ; not zero when somebody pressed, but not in 
   rts
 
 Move SUBROUTINE                    ; sweets move one step a frame towards where they are going
+  lda state
+  cmp #S_MORE           ; these games use the bytes for something else
+  beq .rts
   ldx #1
 .m
   lda y,x
@@ -2056,6 +2612,7 @@ Move SUBROUTINE                    ; sweets move one step a frame towards where 
 .same
   dex
   bpl .m
+.rts
   rts
 
 SetState SUBROUTINE                ; A = the new state
@@ -2302,7 +2859,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -2348,10 +2905,10 @@ NewRound SUBROUTINE
   jmp HotRound
 .more
   cmp #3
-  bne .duck
+  bne .others
   jmp ShootRound
-.duck
-  jmp DuckRound
+.others
+  jmp MoreRound
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -3483,54 +4040,40 @@ DoShot SUBROUTINE
   lda #S_PODIUM
   jmp Podium
 
-; ------------------------------------------------------------ Duck shoot (the rest of it is in the other bank)
-DuckRound SUBROUTINE
+; ------------------------------------------------------------ Duck shoot and the games after it (the rest of each is in the other banks)
+MoreRound SUBROUTINE
+  ldx game
   lda #0
   sta kind
   lda #80
   sta bx
-  lda #M_Duck
+  lda Name-G_DUCK,x
   sta msg1
-  lda #M_Colour
+  lda Hint-G_DUCK,x
   sta msg2
-  lda #S_READYD
+  lda #S_READYM
   jmp SetState
+Name
+  .byte M_Duck,M_Sack
+Hint
+  .byte M_Colour,M_Kick
 
-DoReadyD SUBROUTINE
+DoReadyM SUBROUTINE
   lda t
   cmp #140
-  bcc .rts
-  ldx #7
-  lda #GONE
-.d
-  sta duck,x
-  dex
-  bpl .d
+  bcs .go
+  rts
+.go
   ldx #T_GO
   jsr Play
-  lda #S_DUCK
-  jmp SetState
-.rts
-  rts
-
-DoDuck SUBROUTINE
-  jmp ToRDucks
-DuckBack
-  lda wave
-  cmp #WAVES
+  lda #S_MORE
+  jsr SetState          ; t is 0: the game sets itself up
+DoMore
+  jmp ToRMore
+MoreBack
   bcs .done
   rts
-.done                   ; most ducks wins, and fewest shots breaks a tie
-  ldx #1
-.e
-  lda fired,x
-  sta err,x
-  lda #WAVES*4
-  sec
-  sbc hits,x
-  sta err+2,x
-  dex
-  bpl .e
+.done
   jsr Places
   lda #S_PODIUM
   jmp Podium

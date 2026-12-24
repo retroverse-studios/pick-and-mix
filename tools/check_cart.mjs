@@ -20,7 +20,7 @@ const at = process.argv.indexOf('--shots');
 const shots = at > 0 ? process.argv[at + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
-const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10, HOT = 11, PASS = 12, BANG = 13, SHOOT = 14, WAIT = 15, BELL = 16, SHOT = 17, READYD = 18, DUCK = 19;
+const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10, HOT = 11, PASS = 12, BANG = 13, SHOOT = 14, WAIT = 15, BELL = 16, SHOT = 17, READYM = 18, MORE = 19;
 
 async function console_() {
   const board = new Board(Config.create({ tvMode: 0 }), await new Factory().createCartridge(rom));
@@ -37,6 +37,7 @@ async function console_() {
   c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
   const pads = [board.getJoystick0(), board.getJoystick1()];
   c.fire = (p, on) => pads[p].getFire().toggle(on);
+  c.push = (p, way, on) => pads[p][way === 'left' ? 'getLeft' : 'getRight']().toggle(on);
   c.lever = (p, way) => { const j = pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
   c.select = () => { const b = board.getControlPanel().getSelectSwitch(); b.toggle(true); c.run(4); b.toggle(false); c.run(4); };
   c.pick = (n) => { while (c.get('bag') !== n) c.select(); };      // 0 all, or one game
@@ -167,9 +168,9 @@ async function shootComputer(level) {
 }
 // One Duck shoot. aim[p]: 1 shoots at its own ducks, 2 shoots all the time, 0 not at all. Works out where each duck goes from the table in the cartridge.
 function ducks(c, aim, look) {
-  c.until(READYD); c.run(30); look?.('ready'); c.until(DUCK); const from = c.frames;
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames;
   const seen = [0, 0], fired = [0, 0], held = [0, 0], old = Array(8).fill(255), crossed = [[], []], start = Array(8).fill(0); let snapped = 0, spoiled = 0, before = [0, 0]; const past = [];      // the last eight frames
-  while (c.get('state') === DUCK) {
+  while (c.get('state') === MORE) {
     const x = old.map((_, i) => c.get('duck', i)), hits = pair(c, 'hits');
     x.forEach((v, i) => {
       if (old[i] === 255 && v !== 255) { seen[i >> 2]++; start[i] = c.frames; }
@@ -193,13 +194,42 @@ function ducks(c, aim, look) {
   return { secs: (c.frames - from) / 60, hits: before, fired, spoiled, crossed };
 }
 async function duck(level, aim, want) {
-  const c = await console_(); c.pick(5); c.set('level', level); c.press(0); if (aim[1] !== 'cpu') c.press(1); c.until(READYD, 1200);
+  const c = await console_(); c.pick(5); c.set('level', level); c.press(0); if (aim[1] !== 'cpu') c.press(1); c.until(READYM, 1200);
   const r = ducks(c, aim.map((a) => (a === 'cpu' ? 0 : a)), level === 1 ? (n) => c.shot('duck-' + n) : null);
   if (r.secs < 18 || r.secs > 48) throw new Error(`${r.secs} seconds`);
   if (!aim[0]) same(r.hits[0], 0, 'no shots, no ducks');
   if (aim[0] === 0 && aim[1] === 0) { const sum = r.crossed.map((l) => [l.length, l.reduce((a, b) => a + b, 0)]); same(sum[0], sum[1], 'the same ducks for both'); }
   want?.(r, pair(c, 'place')); steady(c);
   return `Duck shoot, level ${level}: ${r.secs.toFixed(0)} seconds, hits ${r.hits.join(' to ')} of 32, shots ${r.fired.join(' and ')}, ${r.spoiled} spoiled`;
+}
+// One Hacky sack. who[p]: 1 gets under the sacks and kicks, 2 stands still and taps all the time, 0 does nothing, 'cpu' is the computer.
+function sacks(c, who, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames; let seen = 0, most = 0; const drops = [0, 0], came = []; let old = Array(6).fill(255), hops = [0, 0];
+  const lever = (p, dx) => { c.push(p, 'left', dx < -2); c.push(p, 'right', dx > 2); };
+  while (c.get('state') === MORE) {
+    const at = old.map((_, i) => c.get('sackp', i)), hits = pair(c, 'hits');
+    at.forEach((v, i) => { if (old[i] !== 255 && v === 255) drops[i & 1]++; if (old[i] === 255 && v !== 255 && i > 1) came.push([i, c.frames - from]); const x = c.get('sackx', i); if (v !== 255 && (x < 4 || x > 152)) throw new Error(`a sack at ${x}`); });
+    for (const p of [0, 1]) {
+      const x = c.get('sx', p); if (x < 4 || x > 148) throw new Error(`a sweet at ${x}`);
+      if (who[p] === 1) {
+        const mine = [0, 2, 4].map((k) => p + k).filter((i) => at[i] !== 255 && at[i] > 15).sort((a, b) => at[b] - at[a]);
+        const to = mine.length ? c.get('sackx', mine[0]) - 2 : x; lever(p, to - x);
+        const ready = mine.length && at[mine[0]] > 55 && Math.abs(to - x) < 8 && !c.get('kick', p); if (ready && !hops[p]) { c.fire(p, true); hops[p] = 3; } else if (hops[p] && --hops[p] === 0) c.fire(p, false);
+      } else if (who[p] === 2) c.fire(p, c.frames % 8 < 4);
+    }
+    const up = at.filter((v) => v !== 255).length; most = Math.max(most, up); if (up === 4 && !seen) { seen = 1; look?.('busy'); }
+    old = at; look && c.frames - from === 90 && look('one'); c.hits = hits; c.run(1);
+  }
+  for (const p of [0, 1]) { lever(p, 0); c.fire(p, false); }
+  return { secs: (c.frames - from) / 60, hits: c.hits, drops, most, came };
+}
+async function sack(level, who, want, wait = 0) {
+  const c = await console_(); c.run(wait); c.pick(6); c.set('level', level); c.press(0); if (who[1] !== 'cpu') c.press(1); c.until(READYM, 1200);
+  const r = sacks(c, who, level === 1 && who[0] === 1 ? (n) => c.shot('sack-' + n) : null);
+  if (r.secs < 28 || r.secs > 31) throw new Error(`${r.secs} seconds`);
+  const second = r.came.filter(([i]) => i === 2 || i === 3); if (second.length !== 2 || second[0][1] !== second[1][1]) throw new Error(`second sacks at ${JSON.stringify(second)}`);
+  c.until(PODIUM); same(pair(c, 'place'), r.hits[0] === r.hits[1] ? [0, 0] : r.hits[0] > r.hits[1] ? [0, 1] : [1, 0], 'most kicks wins');
+  want?.(r); steady(c); return `Hacky sack, level ${level}: ${r.secs.toFixed(0)} seconds, kicks ${r.hits.join(' to ')}, dropped ${r.drops.join(' and ')}, up to ${r.most} sacks at once`;
 }
 async function hot(level, seats) {
   const c = await console_(); c.pick(3); c.set('level', level); c.shot('title-hot');
@@ -216,20 +246,22 @@ async function party(from, to) {
   const c = await console_();
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
     // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing. The games take turns; in Hot potato and Shoot-out the off is who plays
-    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]]];
+    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]],
+      [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, 1]]];
     const pts = [0, 0];
     plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
-    c.set('round', from); pts.forEach((v, p) => c.set('points', v, p));      // the title waits a moment before round one, time to set these
+    c.set('round', from); pts.forEach((v, p) => { c.set('points', v, p); c.set('golds', plays.slice(0, from).filter(([, want]) => want[p] === 0).length, p); });      // the title waits a moment before round one, time to set these
     for (let i = from; i < to; i++) {
       const [off, want] = plays[i];
-      if (i % 5 === 1) count(c, off);
-      else if (i % 5 === 2) potato(c, off);
-      else if (i % 5 === 4) ducks(c, off);
-      else if (i % 5 === 3) { for (let d = 0; d < 5; d++) draw(c, off.map((o) => (o ? 9 : null)), d); c.until(PODIUM); }
+      if (i % 6 === 1) count(c, off);
+      else if (i % 6 === 2) potato(c, off);
+      else if (i % 6 === 4) ducks(c, off);
+      else if (i % 6 === 5) { sacks(c, off); c.until(PODIUM); }
+      else if (i % 6 === 3) { for (let d = 0; d < 5; d++) draw(c, off.map((o) => (o ? 9 : null)), d); c.until(PODIUM); }
       else {
         c.until(READY); c.set('target', 5 + i);
         const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
-        same(kind, i / 5, 'kind of round');
+        same(kind, i / 6, 'kind of round');
         const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
         e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
         c.run(300); c.shot(`round${i + 1}-reveal`);
@@ -241,13 +273,13 @@ async function party(from, to) {
       same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
       c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
     }
-    if (to < 10) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
-    same(pts, [25, 25], 'level after ten rounds'); c.until(READY); c.set('target', 5); same([c.get('round'), c.get('game')], [11, 0], 'a deciding round of Hold it');
+    if (to < 12) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
+    same(pts, [30, 30], 'level after twelve rounds'); c.until(READY); c.set('target', 5); same([c.get('round'), c.get('game')], [13, 0], 'a deciding round of Hold it');
     round(c, [-30, -5]); same(pair(c, 'place'), [1, 0], 'the decider'); pts[0] += 2; pts[1] += 3;
     c.until(FINAL); c.run(100); c.shot('final');
     same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
     c.press(1); c.until(TITLE); steady(c);
-    return `rounds 9 and 10, level, a decider and the champion, points ${pts.join(' to ')}`;
+    return `rounds 10 to 12, level, a decider and the champion, points ${pts.join(' to ')}`;
   }
 
 // Nobody taps on the left and the computer sits on the right.
@@ -286,12 +318,15 @@ const parts = {
   duck_aim: () => duck(1, [1, 2], (r, place) => { if (r.hits[0] < 10) throw new Error(`a careful shot hit only ${r.hits[0]}`); if (!r.spoiled) throw new Error('nobody spoiled a duck'); same(place, r.hits[0] > r.hits[1] ? [0, 1] : [1, 0], 'most ducks wins'); }),
   duck_easy: () => duck(0, [0, 'cpu'], (r) => { if (r.hits[1] < 5 || r.hits[1] > 20) throw new Error(`the computer hit ${r.hits[1]}`); }),
   duck_hard: () => duck(2, [0, 'cpu'], (r) => { if (r.hits[1] < 12) throw new Error(`the computer hit ${r.hits[1]}`); }),
+  sack_still: () => sack(1, [0, 0], (r) => same(r.hits, [0, 0], 'nobody kicked')),
+  sack_play: () => sack(1, [1, 2], (r) => { if (r.hits[0] < 25 || r.hits[0] < 2 * r.hits[1]) throw new Error(`playing well ${r.hits[0]}, tapping ${r.hits[1]}`); }),
+  sack_easy: () => sack(0, [1, 'cpu'], (r) => { if (r.hits[1] < 5 || r.hits[1] > 22) throw new Error(`the computer kicked ${r.hits[1]}`); }), sack_hard: () => sack(2, [1, 'cpu'], (r) => { if (r.hits[1] < 24) throw new Error(`the computer kicked ${r.hits[1]}`); }),
   shoot, shoot_easy: () => shootComputer(0), shoot_hard: () => shootComputer(2),
   hot_easy: () => hot(0, 2), hot_normal: () => hot(1, 2), hot_hard: () => hot(2, 1),
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
-    c.lever(0, 'left'); same(c.get('bag'), 5, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
+    c.lever(0, 'left'); same(c.get('bag'), 6, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
     c.lever(0, 'up'); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {
@@ -304,8 +339,8 @@ const parts = {
   many_computer_a: () => manyComputer([0, 1, 2]),
   many_computer_b: () => manyComputer([2, 1]),
   party_start: () => party(0, 3),
-  party_middle: () => party(3, 5), party_late: () => party(5, 8),
-  party_end: () => party(8, 10),
+  party_middle: () => party(3, 6), party_late: () => party(6, 9),
+  party_end: () => party(9, 12),
   async rules(part_cases) {
     const c = await console_(); c.lever(0, 'right'); c.press(0); c.press(1);
     const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];
@@ -335,6 +370,7 @@ const parts = {
 };
 // Each part runs in a process of its own.
 const one = process.argv.indexOf('--part');
+if (process.env.TRY) parts.try = async () => { const [l, w] = process.env.TRY.split(',').map(Number); return sack(l, [1, 'cpu'], null, w); };
 if (one > 0) {
   try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
   process.exit(0);
