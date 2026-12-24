@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Lexend:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="trailer/player.css">
+<script src="trailer/player.js" defer></script>
 </head>
 <body>
 
@@ -34,7 +36,7 @@
   </nav>
 </div></div>
 
-<section class="hero">
+<section class="hero" data-trailer-stage>
   <div class="wrap">
     <p class="stamp">Early build: five games, two players</p>
     <h1>Pick &amp;<br>Mix</h1>
@@ -43,6 +45,7 @@
       <a class="btn go" href="#play">Play in your browser</a>
       <a class="btn" href="pick-and-mix.a26" download>Download the ROM</a>
       <a class="btn" href="manual.html">The manual</a>
+<!-- trailer --><a class="btn" data-poster="trailer/pick-and-mix.jpg" data-trailer data-captions="trailer/pick-and-mix.vtt" href="trailer/pick-and-mix.mp4" aria-label="Watch the Pick &amp; Mix trailer, 52 seconds">Watch the trailer <span class="rv-time">0:52</span></a><!-- /trailer -->
     </div>
   </div>
 </section>

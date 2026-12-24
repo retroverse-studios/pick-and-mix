@@ -137,3 +137,4 @@ footer .awning { margin-bottom:1.4rem; } footer p { max-width:none; } footer a {
 .doc img { max-width:100%; height:auto; display:block; }
 @media (max-width:780px) { .doc-wrap.has-toc { grid-template-columns:minmax(0,1fr); } .toc { position:static; } }
 @media print { .top, .toc, .pdf, footer { display:none; } .doc table, .doc img { break-inside:avoid; } .doc h2, .doc h3 { break-after:avoid; } .doc img { max-width:9cm; } html, body { background:#fff; } }
+.rv-stage p { max-width:none; }      /* the trailer's caption */
