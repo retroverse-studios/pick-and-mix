@@ -162,13 +162,25 @@ M_Sack = 43
   .byte $00,$5A,$37,$41,$69,$AF,$00,$91,$37,$41,$69,$00 ;  HACKY SACK
 M_Kick = 44
   .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$69,$5F,$41,$69 ; FIRE TO KICK
-M_Ducks = 45
+M_Catch = 45
+  .byte $00,$00,$00,$41,$37,$96,$41,$5A,$00,$00,$00,$00 ;    CATCH
+M_Dodge = 46
+  .byte $46,$7D,$46,$55,$4B,$00,$3C,$8C,$5F,$41,$69,$91 ; DODGE BRICKS
+M_Sweets = 47
+  .byte $00,$00,$00,$91,$A5,$4B,$4B,$96,$91,$00,$00,$00 ;    SWEETS
+M_Stack = 48
+  .byte $00,$00,$00,$91,$96,$37,$41,$69,$00,$00,$00,$00 ;    STACK
+M_Drop = 49
+  .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$46,$8C,$7D,$82 ; FIRE TO DROP
+M_Blocks = 50
+  .byte $00,$00,$00,$3C,$6E,$7D,$41,$69,$91,$00,$00,$00 ;    BLOCKS
+M_Ducks = 51
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Kicks = 46
+M_Kicks = 52
   .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
-M_Bangs = 47
+M_Bangs = 53
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 48
+M_Wins = 54
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -220,6 +232,12 @@ MsgLo
   .byte <[Msgs+552]
   .byte <[Msgs+564]
   .byte <[Msgs+576]
+  .byte <[Msgs+588]
+  .byte <[Msgs+600]
+  .byte <[Msgs+612]
+  .byte <[Msgs+624]
+  .byte <[Msgs+636]
+  .byte <[Msgs+648]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -270,6 +288,12 @@ MsgHi
   .byte >[Msgs+552]
   .byte >[Msgs+564]
   .byte >[Msgs+576]
+  .byte >[Msgs+588]
+  .byte >[Msgs+600]
+  .byte >[Msgs+612]
+  .byte >[Msgs+624]
+  .byte >[Msgs+636]
+  .byte >[Msgs+648]
 MixP
   .byte $67,$DD,$4D,$34,$9A,$C8,$08,$65,$FE,$15,$EA,$75,$0C,$73,$D8,$36,$0D,$4A,$38,$C9,$90,$0B,$1B,$61,$B9,$15,$39,$2E,$13,$B9,$4D,$6C
   .byte $B3,$EF,$CB,$21,$15,$43,$9B,$29,$72,$7A,$EF,$95,$D3,$BF,$5F,$BD,$C5,$BD,$9A,$47,$61,$CD,$C9,$F5,$B7,$FA,$4A,$34,$B8,$42,$FE,$DD

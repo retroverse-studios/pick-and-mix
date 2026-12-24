@@ -62,6 +62,7 @@ function png(px, w, h) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
+const GAMES = 8;
 const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
 const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
@@ -231,6 +232,54 @@ async function sack(level, who, want, wait = 0) {
   c.until(PODIUM); same(pair(c, 'place'), r.hits[0] === r.hits[1] ? [0, 0] : r.hits[0] > r.hits[1] ? [0, 1] : [1, 0], 'most kicks wins');
   want?.(r); steady(c); return `Hacky sack, level ${level}: ${r.secs.toFixed(0)} seconds, kicks ${r.hits.join(' to ')}, dropped ${r.drops.join(' and ')}, up to ${r.most} sacks at once`;
 }
+// One Catch. who[p]: 1 goes for the sweets, 0 stands still, 'cpu' is the computer.
+function catches(c, who, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames, n = { sweets: 0, big: 0, bricks: 0 }; let old = Array(6).fill(255), hits, dazed = [0, 0], was = [0, 0], shown = 0;
+  while (c.get('state') === MORE) {
+    const at = old.map((_, i) => c.get('sackp', i)); hits = pair(c, 'hits');
+    for (const k of [0, 2, 4]) if (at[k] === 0 && old[k] !== 0) { same([c.get('sackx', k), at[k]], [c.get('sackx', k + 1), at[k + 1]], 'the same drops for both'); n[k < 4 ? 'sweets' : c.get('big') ? 'big' : 'bricks']++; }
+    [0, 1].forEach((p) => { const d = c.get('kick', p); if (d > was[p]) dazed[p]++; was[p] = d; });
+    for (const p of [0, 1]) if (who[p] === 1) {
+      const goals = [0, 2].concat(c.get('big') ? [4] : []).filter((i) => at[i] !== 255).sort((a, b) => at[b] - at[a]), x = c.get('sx', p), dx = goals.length ? c.get('sackx', goals[0]) - 2 - x : 0;
+      c.push(p, 'left', dx < -2); c.push(p, 'right', dx > 2);
+    }
+    if (look && !shown && at.filter((v) => v !== 255).length === 6 && c.frames - from > 300) { shown = 1; look('fall'); }
+    old = at; c.run(1);
+  }
+  for (const p of [0, 1]) for (const way of ['left', 'right']) c.push(p, way, false);
+  return { secs: (c.frames - from) / 60, n, hits, dazed };
+}
+async function catching(level, who, want) {
+  const c = await console_(); c.pick(7); c.set('level', level); c.press(0); if (who[1] !== 'cpu') c.press(1); c.until(READYM, 1200);
+  const { secs, n, hits, dazed } = catches(c, who, level === 1 && who[0] === 1 ? (k) => c.shot('catch-' + k) : null); if (secs < 28 || secs > 31) throw new Error(`${secs} seconds`);
+  c.until(PODIUM); same(pair(c, 'place'), hits[0] === hits[1] ? [0, 0] : hits[0] > hits[1] ? [0, 1] : [1, 0], 'most sweets wins');
+  want?.(hits, n, dazed); steady(c); return `Catch, level ${level}: ${n.sweets} sweets, ${n.big} big and ${n.bricks} bricks fell; caught ${hits.join(' to ')}, dazed ${dazed.join(' and ')} times`;
+}
+// One Stack. who[p]: 1 drops when it is right over, 2 drops every two seconds whatever, 0 never, 'cpu' is the computer. Keeps its own pile and compares.
+function stack(c, who, look) {
+  c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames, piles = [[[6, 7]], [[6, 7]]], tall = [0, 0]; let hits, was = [0, 0], held = [0, 0]; const from2 = [null, null];
+  while (c.get('state') === MORE) {
+    hits = pair(c, 'hits'); if (c.frames - from > 1) for (const p of [0, 1]) {
+      const fall = c.get('fall', p), sl = c.get('sl', p), sw = c.get('sw', p), pile = piles[p], [l, w] = pile[pile.length - 1];
+      if (fall === 9 && was[p] !== 9) from2[p] = [sl, sw];
+      if (was[p] && !(fall && sw) && from2[p]) {      // it has landed: where should it be?
+        const [a, b] = from2[p]; same(b, w, 'a piece as wide as the one below'); const left = Math.max(a, l), right = Math.min(a + b, l + w); from2[p] = null;
+        if (right > left) pile.push([left, right - left]); else same(sw, 0, 'a miss ends the pile');
+        same(hits[p], pile.length - 1, 'how tall'); for (let r = 0; r <= Math.min(6, hits[p]); r++) { const [x, n] = pile[pile.length - 1 - Math.min(6, hits[p]) + r]; same(c.get('cell', r * 2 + p), x * 8 + n, `player ${p}, row ${r}`); }
+      }
+      was[p] = sw ? fall : 0;
+      if (held[p]) { if (--held[p] === 0) c.fire(p, false); } else if (!fall && ((who[p] === 1 && sl === l) || (who[p] === 2 && (c.frames - from) % 120 === 100))) { c.fire(p, true); held[p] = 2; }
+    }
+    if (look && c.frames - from === 330) look('early'); if (look && c.frames - from === 1500) look('tall'); c.run(1);
+  }
+  [0, 1].forEach((p) => c.fire(p, false)); return { secs: (c.frames - from) / 60, hits };
+}
+async function stacking(level, who, want) {
+  const c = await console_(); c.pick(8); c.set('level', level); c.press(0); if (who[1] !== 'cpu') c.press(1); c.until(READYM, 1200);
+  const r = stack(c, who, level === 1 && who[0] === 1 ? (n) => c.shot('stack-' + n) : null), { hits } = r; if (r.secs > 39) throw new Error(`${r.secs} seconds`);
+  c.until(PODIUM); same(pair(c, 'place'), hits[0] === hits[1] ? [0, 0] : hits[0] > hits[1] ? [0, 1] : [1, 0], 'tallest wins');
+  want?.(hits); steady(c); return `Stack, level ${level}: ${r.secs.toFixed(0)} seconds, piles of ${hits.join(' and ')}`;
+}
 async function hot(level, seats) {
   const c = await console_(); c.pick(3); c.set('level', level); c.shot('title-hot');
   c.press(0); if (seats === 2) c.press(1); c.until(HOT, 1200);
@@ -245,23 +294,20 @@ async function hot(level, seats) {
 async function party(from, to) {
   const c = await console_();
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
-    // [left, right] off, medals wanted: 0 gold, 1 silver, 2 nothing. The games take turns; in Hot potato and Shoot-out the off is who plays
-    const plays = [[[-40, 10], [1, 0]], [[0, 1], [0, 1]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]],
-      [[25, 90], [0, 1]], [[2, -1], [1, 0]], [[0, 1], [1, 0]], [[1, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [0, 1]]];
+    // who wins each round: 0 the left, 1 the right. Five each, so that it ends level. The games take turns.
+    const wins = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0], plays = wins.map((w) => [w, w ? [1, 0] : [0, 1]]), one = (w) => (w ? [0, 1] : [1, 0]);
+    const GAME = [null, (w) => count(c, w ? [2, -1] : [0, 1]), (w) => potato(c, one(w)), (w) => { for (let d = 0; d < 5; d++) draw(c, one(w).map((o) => (o ? 9 : null)), d); },
+      (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w))]; same(GAME.length, GAMES, 'a way to play each game');
     const pts = [0, 0];
     plays.slice(0, from).forEach(([, want]) => want.forEach((w, p) => { pts[p] += [3, 2, 0][w]; }));
     c.set('round', from); pts.forEach((v, p) => { c.set('points', v, p); c.set('golds', plays.slice(0, from).filter(([, want]) => want[p] === 0).length, p); });      // the title waits a moment before round one, time to set these
     for (let i = from; i < to; i++) {
-      const [off, want] = plays[i];
-      if (i % 6 === 1) count(c, off);
-      else if (i % 6 === 2) potato(c, off);
-      else if (i % 6 === 4) ducks(c, off);
-      else if (i % 6 === 5) { sacks(c, off); c.until(PODIUM); }
-      else if (i % 6 === 3) { for (let d = 0; d < 5; d++) draw(c, off.map((o) => (o ? 9 : null)), d); c.until(PODIUM); }
+      const [w, want] = plays[i], off = w ? [-40, 10] : [10, -40];
+      if (i % GAMES) { GAME[i % GAMES](w); c.until(PODIUM); }
       else {
         c.until(READY); c.set('target', 5 + i);
         const { kind } = round(c, off, (n) => c.shot(`round${i + 1}-${n}`));
-        same(kind, i / 6, 'kind of round');
+        same(kind, i / GAMES, 'kind of round');
         const e = [0, 1].map((p) => c.get('esec', p) * 100 + parseInt(c.get('ehun', p).toString(16)));
         e.forEach((v, p) => { if (Math.abs(v - Math.abs(off[p]) * 100 / 60) > 3.4) throw new Error(`round ${i + 1}, player ${p}: shows ${v / 100} off, played ${off[p] / 60}`); });
         c.run(300); c.shot(`round${i + 1}-reveal`);
@@ -273,13 +319,14 @@ async function party(from, to) {
       same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
       c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
     }
-    if (to < 12) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
-    same(pts, [30, 30], 'level after twelve rounds'); c.until(READY); c.set('target', 5); same([c.get('round'), c.get('game')], [13, 0], 'a deciding round of Hold it');
-    round(c, [-30, -5]); same(pair(c, 'place'), [1, 0], 'the decider'); pts[0] += 2; pts[1] += 3;
+    if (to < 10) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
+    same(pts, [25, 25], 'level after ten rounds'); c.run(5); same([c.get('round'), c.get('game')], [11, 10 % GAMES], 'a deciding round');
+    if (10 % GAMES) GAME[10 % GAMES](1); else { c.until(READY); c.set('target', 5); round(c, [-30, -5]); }
+    c.until(PODIUM); same(pair(c, 'place'), [1, 0], 'the decider'); pts[0] += 2; pts[1] += 3;
     c.until(FINAL); c.run(100); c.shot('final');
     same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
     c.press(1); c.until(TITLE); steady(c);
-    return `rounds 10 to 12, level, a decider and the champion, points ${pts.join(' to ')}`;
+    return `rounds 9 and 10, level, a decider and the champion, points ${pts.join(' to ')}`;
   }
 
 // Nobody taps on the left and the computer sits on the right.
@@ -321,12 +368,16 @@ const parts = {
   sack_still: () => sack(1, [0, 0], (r) => same(r.hits, [0, 0], 'nobody kicked')),
   sack_play: () => sack(1, [1, 2], (r) => { if (r.hits[0] < 25 || r.hits[0] < 2 * r.hits[1]) throw new Error(`playing well ${r.hits[0]}, tapping ${r.hits[1]}`); }),
   sack_easy: () => sack(0, [1, 'cpu'], (r) => { if (r.hits[1] < 5 || r.hits[1] > 22) throw new Error(`the computer kicked ${r.hits[1]}`); }), sack_hard: () => sack(2, [1, 'cpu'], (r) => { if (r.hits[1] < 24) throw new Error(`the computer kicked ${r.hits[1]}`); }),
+  catch_still: () => catching(1, [0, 0], (h) => same(h[0], h[1], 'standing still in the same place')),
+  catch_easy: () => catching(0, [1, 'cpu']), catch_play: () => catching(1, [1, 'cpu']), catch_hard: () => catching(2, [1, 'cpu']),
+  stack_still: () => stacking(1, [0, 0], (h) => same(h, [0, 0], 'nobody dropped')), stack_play: () => stacking(1, [1, 2], (h) => { if (h[0] < 15 || h[1] > 6) throw new Error(`careful ${h[0]}, careless ${h[1]}`); }),
+  stack_easy: () => stacking(0, [1, 'cpu']), stack_normal: () => stacking(1, [1, 'cpu']), stack_hard: () => stacking(2, [2, 'cpu']),
   shoot, shoot_easy: () => shootComputer(0), shoot_hard: () => shootComputer(2),
   hot_easy: () => hot(0, 2), hot_normal: () => hot(1, 2), hot_hard: () => hot(2, 1),
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
-    c.lever(0, 'left'); same(c.get('bag'), 6, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
+    c.lever(0, 'left'); same(c.get('bag'), GAMES, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
     c.lever(0, 'up'); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {
@@ -339,8 +390,8 @@ const parts = {
   many_computer_a: () => manyComputer([0, 1, 2]),
   many_computer_b: () => manyComputer([2, 1]),
   party_start: () => party(0, 3),
-  party_middle: () => party(3, 6), party_late: () => party(6, 9),
-  party_end: () => party(9, 12),
+  party_middle: () => party(3, 5), party_more: () => party(5, 7), party_late: () => party(7, 8),
+  party_end: () => party(8, 10),
   async rules(part_cases) {
     const c = await console_(); c.lever(0, 'right'); c.press(0); c.press(1);
     const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];

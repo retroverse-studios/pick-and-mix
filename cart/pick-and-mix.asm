@@ -60,8 +60,8 @@ FLOOR = $42
 POTATO = $F2
 
 HANG = 16               ; feet of a sweet hanging from the bar
-GAMES = 6
-ROUNDS = 12
+GAMES = 8
+ROUNDS = 10
 
 ; what is happening
 S_TITLE = 0
@@ -87,6 +87,9 @@ DRAWS = 5
 S_READYM = 18           ; Duck shoot and every game after it: get ready
 S_MORE = 19             ; and play
 G_DUCK = 4              ; the first of them
+G_SACK = 5
+G_CATCH = 6
+G_STACK = 7
 WAVES = 8               ; four ducks each to a wave
 DUCKEND = 145           ; ducks go from 0 to here
 GONE = $FF
@@ -134,9 +137,9 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack
+bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack, 7 Catch, 8 Stack
 level     ds 1          ; 0 easy, 1 normal, 2 hard
-game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack
+game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack, 6 Catch, 7 Stack
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
 tcol      ds 1
@@ -201,6 +204,20 @@ lucky     = cpugo+1
 sackx     = len         ; six
 sackp     = len+6       ; six: how far through its flight, NOSACK for none
 sackv     = y           ; six: which way and how fast across
+; Catch is the same, with the sweets falling as 0 to 3, and a brick or a big sweet as 4 and 5
+big       = gap         ; not zero when it is a big sweet
+lastx     = gap+1       ; where the last one fell
+                        ; kick: frames left dazed; lucky: counts the steps
+; and so does Stack. The screen is 20 blocks wide for each player, and a piece is its left edge times 8, plus how wide it is
+sl        = down        ; two: the left edge of the piece on the move
+sw        = let         ; two: how wide it is, 0 when the pile is finished
+phase     = held+2      ; two: how far through its swing, there and back
+                        ; hits: the pieces on the pile
+fall      = place       ; two: the row it is falling through, 0 while it swings
+swait     = msg1        ; two: frames to its next step
+cell      = y           ; 18: nine rows from the bottom up, left and right
+STACKTOP  = 6           ; the pile's top row, once it is taller than the screen
+WIDE      = 7
 NOSACK    = $FF
 SACKTOP   = 30          ; the top of the flight
 SACKLOW   = 53          ; low enough to kick
@@ -1291,7 +1308,7 @@ ShowMore SUBROUTINE
   jsr TextPlace
   sta WSYNC
   sta HMCLR
-  lda #T_LINES
+  lda #T_LINES+1        ; numbers up to 99 take a little longer
   sta TIM64T
   ldy game
   ldx TallyMsg-G_DUCK,y
@@ -1307,7 +1324,7 @@ ShowMore SUBROUTINE
   jsr TextDraw
   jmp ToPSky
 TallyMsg
-  .byte M_Ducks,M_Kicks
+  .byte M_Ducks,M_Kicks,M_Sweets,M_Blocks
 Ground
   jsr FloorDraw
   jmp FrameEnd
@@ -1333,7 +1350,7 @@ ShowHi
 T_LINES = 19
 SKIP_FALL = 8
 SKIP_COUNT = 2
-SKIP_MORE = 3
+SKIP_MORE = 2
   include "data.inc"
   ECHO "Pictures: bytes free", [$DFC0 - .]d
 
@@ -1397,9 +1414,9 @@ MoreSky SUBROUTINE
   pha
   rts
 SkyLo
-  .byte <[DuckSky-1],<[SackSky-1]
+  .byte <[DuckSky-1],<[SackSky-1],<[SackSky-1],<[StackSky-1]
 SkyHi
-  .byte >[DuckSky-1],>[SackSky-1]
+  .byte >[DuckSky-1],>[SackSky-1],>[SackSky-1],>[StackSky-1]
 DuckSky SUBROUTINE
   lda #0
   sta VDELP0
@@ -1532,7 +1549,7 @@ DuckSky SUBROUTINE
   sta GRP0              ; and the copy the words' double buffering would show
   sta PF0
   jmp ToSGround
-; ---- Hacky sack: a strip each, one over the other. A strip is black for ten lines while things are put in place,
+; ---- Hacky sack and Catch: a strip each, one over the other. A strip is black for ten lines while things are put in place,
 ; then 56 lines of sky, then the ground. One player sprite is the sweet; the other sprite, a shot and the ball are the sacks.
 u0        = chr+2       ; the foot of each sack, in steps of two lines
 v0        = chr+5       ; and whether it shows on this line
@@ -1544,8 +1561,6 @@ SackSky SUBROUTINE
   sta VDELBL
   sta NUSIZ0
   sta strip
-  sta WSYNC
-  sta WSYNC
   sta PF0
   lda #$20              ; the shot and the ball four dots wide
   sta NUSIZ1
@@ -1562,6 +1577,22 @@ SackSky SUBROUTINE
   ldx strip
   lda StripCol,x
   sta COLUP0
+  ldy game
+  cpy #G_CATCH
+  bne .sacks
+  sta COLUP1            ; sweets of your own colour, and a brick or a big sweet
+  ldy big
+  bne .gold
+  ldy #POTATO
+  sty COLUPF
+.gold
+  lda #$30
+  sta CTRLPF
+  ldy kick,x
+  beq .sacks
+  lda #GREY             ; dazed
+  sta COLUP0
+.sacks
   lda sx,x
   ldx #0
   jsr PlaceB
@@ -1583,26 +1614,32 @@ SackSky SUBROUTINE
   ldy sackp,x
   jsr Foot
   sta u0
-  ldy sackp+2,x
-  jsr Foot
-  sta u0+1
-  sta WSYNC
-  ldy sackp+4,x
-  jsr Foot
-  sta u0+2
-  lda StripG,x
   ldy kick,x            ; a hop with each kick
+  lda game
+  cmp #G_SACK
+  beq .hops
+  ldy #0
+.hops
+  lda StripG,x
   cpy #10
   bcc .still
   sbc #2
 .still
   sta q0
+  sta WSYNC
+  ldy sackp+2,x
+  jsr Foot
+  sta u0+1
   lda #>StripL
   sta q0+1
   lda #0
   sta v0
   sta v0+1
   sta v0+2
+  sta WSYNC
+  ldy sackp+4,x
+  jsr Foot
+  sta u0+2
   ldx #27
   ldy #55
   sta WSYNC
@@ -1662,12 +1699,19 @@ SackSky SUBROUTINE
   bcs .out
   jmp .strip
 .out
-  sta WSYNC
   jmp ToSGround
 Foot SUBROUTINE                    ; Y = how far through its flight, to how high it is
   lda #$80
   cpy #NOSACK
   beq .rts
+  lda game
+  cmp #G_SACK
+  beq .arc
+  tya                   ; straight down
+  lsr
+  eor #31
+  rts
+.arc
   lda SackArc,y
 .rts
   rts
@@ -1675,6 +1719,154 @@ StripCol
   .byte RED,BLUE
 StripG
   .byte <StripL,<StripT
+; ---- Stack: ten rows of the background, with a different colour for each half. Three lines to work out a row, ten to draw it.
+z0        = chr         ; six bytes of background
+c0        = chr+8       ; the two pieces in this row
+c1        = chr+9
+sh0       = chr+10      ; the shades go by turns, and stay with the pieces when the pile moves down
+sh1       = chr+11
+  MAC PIECE                          ; {1} to three bytes from {2}
+  lda {1}
+  lsr
+  lsr
+  lsr
+  tay
+  lda {1}
+  and #7
+  sty tmp
+  clc
+  adc tmp
+  tax
+  lda Edge0,x
+  eor Edge0,y
+  sta {2}
+  lda Edge1,x
+  eor Edge1,y
+  sta {2}+1
+  lda Edge2,x
+  eor Edge2,y
+  sta {2}+2
+  ENDM
+StackSky SUBROUTINE
+  sta WSYNC
+  ldx #1
+.p
+  lda hits,x
+  sec
+  sbc #STACKTOP
+  bcs .tall
+  lda #0
+.tall
+  sta sh0,x
+  lda fall,x
+  beq .swing
+  cmp #9
+  bne .none
+.swing
+  lda sw,x
+  beq .none
+  lda sl,x
+  asl
+  asl
+  asl
+  ora sw,x
+  bne .c
+.none
+  lda #0
+.c
+  sta c0,x
+  dex
+  bpl .p
+  lda #2                ; a colour for each half
+  sta CTRLPF
+  lda #RED
+  sta COLUP0
+  lda #BLUE
+  sta COLUP1
+  lda #18
+  sta zb
+  sta WSYNC
+  lda #SKY
+  sta COLUBK
+  ldx #SKIP_STACK
+.sk
+  sta WSYNC
+  dex
+  bne .sk
+  beq .work
+.row
+  sta WSYNC
+  lda #0
+  sta PF0
+  sta PF1
+  sta PF2
+  ldx zb
+  lda cell,x
+  sta c0
+  lda cell+1,x
+  sta c1
+  txa
+  lsr
+  sta tmp
+  eor sh0
+  and #1
+  tay
+  lda RedS,y
+  sta COLUP0
+  lda tmp
+  eor sh1
+  and #1
+  tay
+  lda BlueS,y
+  sta COLUP1
+.work
+  sta WSYNC
+  PIECE c0,z0
+  sta WSYNC
+  PIECE c1,z0+3
+  ldy #10
+.line
+  sta WSYNC
+  lda z0
+  sta PF0
+  lda z0+1
+  sta PF1
+  lda z0+2
+  sta PF2
+  nop
+  nop
+  nop
+  nop
+  lda z0+3
+  sta PF0
+  lda z0+4
+  nop
+  sta PF1
+  lda z0+5
+  nop
+  nop
+  nop
+  sta PF2
+  dey
+  bne .line
+  dec zb
+  dec zb
+  bmi .end
+  jmp .row
+.end
+  sta WSYNC
+  lda #0
+  sta PF0
+  sta PF1
+  sta PF2
+  lda #1
+  sta CTRLPF
+  jmp ToSGround
+SKIP_STACK = 10
+RedS
+  .byte RED,RED+4
+BlueS
+  .byte BLUE,BLUE+4
 Duck0 SUBROUTINE
   DUCK 0
   rts
@@ -1728,9 +1920,9 @@ More SUBROUTINE                    ; one frame of a game: it ends with a jump to
   pha
   rts
 MoreLo
-  .byte <[Ducks-1],<[Sacks-1]
+  .byte <[Ducks-1],<[Sacks-1],<[Catch-1],<[Stack-1]
 MoreHi
-  .byte >[Ducks-1],>[Sacks-1]
+  .byte >[Ducks-1],>[Sacks-1],>[Catch-1],>[Stack-1]
 
 Which SUBROUTINE                   ; Y = its place in the sets
   txa
@@ -2105,7 +2297,8 @@ Sacks SUBROUTINE
   lda whi
   cmp #7
   bcc .play
-  ldx #1                ; time: most kicks wins
+TimeUp                  ; the most wins
+  ldx #1
 .e
   lda #0
   sta err,x
@@ -2149,16 +2342,7 @@ Sacks SUBROUTINE
 .foot
   lda cpu,x
   bne .cpu
-  lda SWCHA
-  eor #$FF
-  cpx #0
-  bne .r
-  lsr
-  lsr
-  lsr
-  lsr
-.r
-  and #12               ; 4 left, 8 right
+  jsr Lever
   jsr Walk
   lda hit,x
   beq .next
@@ -2206,6 +2390,19 @@ Rest SUBROUTINE                    ; with no sack left, player X gets a new one 
   lda #0
   sta gap,x
 .rts
+  rts
+
+Lever SUBROUTINE                   ; A = 4 when player X pushes left, 8 for right
+  lda SWCHA
+  eor #$FF
+  cpx #0
+  bne .r
+  lsr
+  lsr
+  lsr
+  lsr
+.r
+  and #12
   rts
 
 Walk SUBROUTINE                    ; A = 4 left, 8 right
@@ -2360,6 +2557,15 @@ Player SUBROUTINE                  ; the computer: get under the sack that lands
   sta tmp
   lda #$FF
   sta cnt
+  lda #6
+  sta tmp2
+  lda game              ; and leave the bricks alone
+  cmp #G_CATCH
+  bne .s
+  lda big
+  bne .s
+  lda #4
+  sta tmp2
 .s
   lda sackp,y
   cmp #NOSACK
@@ -2371,7 +2577,7 @@ Player SUBROUTINE                  ; the computer: get under the sack that lands
 .next
   iny
   iny
-  cpy #6
+  cpy tmp2
   bcc .s
   ldy cnt
   bmi .no
@@ -2409,6 +2615,464 @@ Player SUBROUTINE                  ; the computer: get under the sack that lands
 .no
   clc
   rts
+
+; ---- Catch. Thirty seconds. The same things fall in both strips at the same moments.
+Catch SUBROUTINE
+  lda t
+  bne .on
+  ldx #5
+  lda #NOSACK
+.none
+  sta sackp,x
+  dex
+  bpl .none
+  lda #76
+  sta sx
+  sta sx+1
+  sta lastx
+  lda #0
+  sta wlo
+  sta whi
+  sta hits
+  sta hits+1
+  sta kick
+  sta kick+1
+  sta lucky
+.on
+  inc wlo
+  bne .moves
+  inc whi
+  lda whi
+  cmp #7
+  bcc .moves
+  jmp TimeUp
+.moves
+  lda wlo               ; the levels, as in Hacky sack
+  and #3
+  bne .one
+  lda level
+  beq .still
+  cmp #2
+  bne .one
+  jsr Fall
+.one
+  jsr Fall
+.still
+  ldx #1
+.p
+  lda kick,x
+  beq .awake
+  dec kick,x
+  jmp .next
+.awake
+  lda cpu,x
+  bne .cpu
+  jsr Lever
+  jsr Walk
+  jmp .look
+.cpu
+  jsr Player
+.look
+  txa                   ; anything in reach?
+  tay
+.s
+  jsr Reach
+  bcs .no
+  cmp #3                ; it has to land on you
+  bcc .no
+  cmp #17
+  bcs .no
+  cpy #4
+  bcc .sweet
+  lda big
+  bne .three
+  lda #60               ; a brick
+  sta kick,x
+  lda #T_CLUNK-2
+  bne .gone
+.three
+  inc hits,x
+  inc hits,x
+  inc hits,x
+  lda #T_HIT-2
+  bne .gone
+.sweet
+  inc hits,x
+  lda #T_BLIP-2
+.gone
+  pha
+  lda hits,x
+  cmp #100
+  bcc .room
+  lda #99
+  sta hits,x
+.room
+  pla
+  stx tmp
+  tax
+  jsr Say
+  ldx tmp
+  lda #NOSACK
+  sta sackp,y
+.no
+  iny
+  iny
+  cpy #6
+  bcc .s
+.next
+  dex
+  bpl .p
+  clc
+  jmp ToDBack
+
+Fall SUBROUTINE                    ; one step down for everything, and a new thing every sixteen steps or thirty-two
+  ldx #5
+.s
+  lda sackp,x
+  cmp #NOSACK
+  beq .n
+  inc sackp,x
+  lda sackp,x
+  cmp #SACKEND
+  bcc .n
+  lda #NOSACK
+  sta sackp,x
+.n
+  dex
+  bpl .s
+  inc lucky
+  lda lucky
+  and #63
+  ldx #1
+  cmp #1
+  beq .drop
+  ldx #3
+  cmp #33
+  beq .drop
+  cmp #17
+  bne .rts
+  jsr Rnd               ; one in four is a big sweet, and the others are bricks
+  and #3
+  cmp #1
+  lda #0
+  rol
+  eor #1
+  sta big
+  jsr Rnd               ; close to the last sweet
+  and #31
+  clc
+  adc lastx
+  sec
+  sbc #16
+  ldx #5
+  bne .place
+.drop
+  jsr Rnd               ; up to 48 dots from the last one
+  lsr
+  clc
+  adc lastx
+  bcs .far
+  sbc #47               ; 0 to 127, less 48, then a little more or less
+  bcc .low
+  sec
+  sbc #15
+  bcc .low
+  cmp #140
+  bcc .keep
+.far
+  lda #132
+  bne .keep
+.low
+  lda #14
+.keep
+  sta lastx
+.place
+  cmp #144
+  bcc .in
+  lda #140
+.in
+  cmp #8
+  bcs .in2
+  lda #8
+.in2
+  sta sackx,x
+  sta sackx-1,x
+  lda #0
+  sta sackp,x
+  sta sackp-1,x
+.rts
+  rts
+
+; ---- Stack. A piece swings over each pile; what hangs over is cut off. Under forty seconds.
+Stack SUBROUTINE
+  lda t
+  bne .on
+  sta wlo
+  sta whi
+  ldx #17
+.none
+  sta cell,x
+  dex
+  bpl .none
+  sta hits
+  sta hits+1
+  ldx #1
+.new
+  lda #[[20-WIDE]/2]*8+WIDE
+  sta cell,x
+  lda #WIDE
+  sta sw,x
+  jsr Fresh
+  dex
+  bpl .new
+.on
+  inc wlo
+  bne .nohi
+  inc whi
+  lda whi
+  cmp #9
+  bcs .over
+.nohi
+  lda sw                ; or when both piles are finished
+  ora sw+1
+  bne .play
+.over
+  jmp TimeUp
+.play
+  ldx #1
+.p
+  lda sw,x
+  beq .next
+  lda fall,x
+  beq .swing
+  lda wlo               ; a row every other frame
+  lsr
+  bcs .next
+  jsr Lower
+  jmp .next
+.swing
+  dec swait,x
+  bne .still
+  jsr Step
+  lda cpu,x
+  beq .still
+  jsr Dropper
+  bcs .drop
+  bcc .next
+.still
+  lda cpu,x
+  bne .next
+  lda hit,x
+  beq .next
+.drop
+  lda #9
+  sta fall,x
+.next
+  dex
+  bpl .p
+  clc
+  jmp ToDBack
+
+Range SUBROUTINE                   ; tmp = how many steps there are across
+  lda #20
+  sec
+  sbc sw,x
+  sta tmp
+  rts
+
+Fresh SUBROUTINE                   ; player X's next piece, from the left and the right by turns
+  jsr Range
+  lda #0
+  sta fall,x
+  sta phase,x
+  lda hits,x
+  lsr
+  bcc Swing2
+  lda tmp
+  sta phase,x
+  bcs Swing2
+Step
+  jsr Range
+  inc phase,x
+Swing2
+  lda phase,x
+  lsr
+  cmp tmp
+  bcc .in
+  lda #0                ; there and back
+  sta phase,x
+.in
+  lda phase,x
+  cmp tmp
+  bcc .there
+  lda tmp
+  asl
+  sec
+  sbc phase,x
+.there
+  sta sl,x
+  lda hits,x            ; a frame quicker every four pieces
+  lsr
+  lsr
+  sta tmp
+  ldy level
+  lda Swift,y
+  sec
+  sbc tmp
+  bcc .least
+  cmp Least,y
+  bcs .set
+.least
+  lda Least,y
+.set
+  sta swait,x
+  rts
+Swift
+  .byte 7,5,4
+Least
+  .byte 4,3,2
+
+Top SUBROUTINE                     ; Y = the pile's top piece, among the cells. tmp = its left edge
+  lda hits,x
+  cmp #STACKTOP
+  bcc .low
+  lda #STACKTOP
+.low
+  asl
+  sta tmp
+  txa
+  ora tmp
+  tay
+  lda cell,y
+  lsr
+  lsr
+  lsr
+  sta tmp
+  rts
+
+Lower SUBROUTINE                   ; one row down
+  lda fall,x
+  asl
+  sta tmp2
+  txa
+  ora tmp2
+  sta tmp2              ; the cell it is in
+  cmp #18
+  bcs .notyet           ; the row it swings in is not a cell
+  tay
+  lda #0
+  sta cell,y
+.notyet
+  jsr Top
+  iny
+  iny
+  cpy tmp2
+  beq .land
+  dec fall,x
+  ldy tmp2
+  dey
+  dey
+  lda sl,x
+  asl
+  asl
+  asl
+  ora sw,x
+  sta cell,y
+  rts
+.land
+  lda sl,x
+  sec
+  sbc tmp
+  beq .right
+  bcs .over
+  eor #$FF              ; it hangs over on the left
+  adc #1
+  sta tmp2
+  lda tmp
+  sta sl,x
+  lda tmp2
+.over
+  sta tmp2
+  lda sw,x
+  sec
+  sbc tmp2
+  beq .miss
+  bcs .cut
+.miss
+  lda #0
+  sta sw,x
+  lda #T_CLUNK-2
+  bne .say
+.right
+  lda #T_HIT-2          ; exactly on top
+  bne .add
+.cut
+  sta sw,x
+  lda #T_BLIP-2
+.add
+  pha
+  inc hits,x
+  lda hits,x
+  cmp #STACKTOP+1
+  bcc .room
+  txa                   ; the pile moves down a row
+  tay
+.down
+  lda cell+2,y
+  sta cell,y
+  iny
+  iny
+  cpy #STACKTOP*2
+  bcc .down
+.room
+  jsr Top
+  lda sl,x
+  asl
+  asl
+  asl
+  ora sw,x
+  sta cell,y
+  jsr Fresh
+  pla
+.say
+  stx tmp
+  tax
+  jsr Say
+  ldx tmp
+  rts
+
+Dropper SUBROUTINE                   ; the computer, after each step: carry set to drop it
+  jsr Top
+  jsr Rnd
+  eor wlo
+  sta tmp2
+  ldy level
+  lda sl,x
+  sec
+  sbc tmp
+  beq .over
+  cmp #1
+  beq .near
+  cmp #$FF
+  bne .no
+.near
+  lda tmp2
+  cmp Slip,y
+  bcc .yes
+.no
+  clc
+  rts
+.over
+  lda tmp2
+  cmp Sure,y
+  bcs .no
+.yes
+  sec
+  rts
+Sure                    ; how often it drops when it is right over the pile, out of 256
+  .byte 130,170,215
+Slip                    ; and one step out
+  .byte 50,22,8
 
 Second                  ; when the second and third sacks come, in steps of four and a quarter seconds
   .byte 3,2,1
@@ -2859,7 +3523,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack
+  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -4054,9 +4718,9 @@ MoreRound SUBROUTINE
   lda #S_READYM
   jmp SetState
 Name
-  .byte M_Duck,M_Sack
+  .byte M_Duck,M_Sack,M_Catch,M_Stack
 Hint
-  .byte M_Colour,M_Kick
+  .byte M_Colour,M_Kick,M_Dodge,M_Drop
 
 DoReadyM SUBROUTINE
   lda t

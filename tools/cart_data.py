@@ -34,6 +34,8 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("CStar", "   STARS"), ("CBall", "   BALLS"), ("CSquare", "   SQUARES"),
         ("Shoot", " SHOOT OUT"), ("Wait", "WAIT FOR IT"), ("Now", "   FIRE!"), ("Early", " TOO EARLY"), ("Duck", " DUCK SHOOT"), ("Colour", "YOUR COLOUR"),
         ("Sack", " HACKY SACK"), ("Kick", "FIRE TO KICK"),
+        ("Catch", "   CATCH"), ("Dodge", "DODGE BRICKS"), ("Sweets", "   SWEETS"),
+        ("Stack", "   STACK"), ("Drop", "FIRE TO DROP"), ("Blocks", "   BLOCKS"),
         ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
@@ -126,6 +128,10 @@ def main():
         o += [f"Strip{l}0", db([0] * 2), f"Strip{l}", db(bits(PLAYERS[n][1]) + [0] * 44)]
     # the flight of a sack, in steps of two lines: up from the foot, over the top at 30 and down to the ground at 62
     o += ["SackArc", db([max(0, round(23 - 19 * ((p - 30) / 30) ** 2)) for p in range(64)])]
+    o.append("  ALIGN 128")                             # for Stack: a half of the screen filled as far as each of its 20 blocks
+    edge = [pf("X" * n + "." * (40 - n)) for n in range(21)]
+    for i in range(3):
+        o += [f"Edge{i}", db([e[i] for e in edge])]
     open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
 
 
