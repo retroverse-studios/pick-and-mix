@@ -40,13 +40,17 @@ async function console_() {
   c.push = (p, way, on) => pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]]().toggle(on);
   c.lever = (p, way) => { const j = pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]](); j.toggle(true); c.run(4); j.toggle(false); c.run(4); };
   c.select = () => { const b = board.getControlPanel().getSelectSwitch(); b.toggle(true); c.run(4); b.toggle(false); c.run(4); };
-  c.pick = (n) => { while (c.get('bag') !== n) c.select(); };      // 0 all, or one game
+  c.pick = (n) => { while (c.get('bag') !== n + BAGS - 1) c.select(); };      // one game on its own, 1 to 12
   c.reset = (on) => board.getControlPanel().getResetButton().toggle(on);
   c.run = (n) => { const end = c.frames + n; let guard = 0; while (c.frames < end) { board.tick(228); line++; if (++guard > n * 1000 + 5000) throw new Error('the picture stopped'); } };
   c.until = (s, max = 4000) => { let n = 0; while (c.get('state') !== s) { c.run(1); if (++n > max) throw new Error(`never reached state ${s}, still in ${c.get('state')}`); } };
   c.press = (p) => { c.fire(p, true); c.run(6); c.fire(p, false); c.run(6); };
   c.skip = (s) => { let n = 0; while (c.get('state') !== s) { c.run(24); if (c.get('state') !== s) c.press(0); if (++n > 200) throw new Error(`never skipped to state ${s}`); } };   // fire moves things on
   c.shot = (name) => { if (shots) { c.run(1); fs.writeFileSync(path.join(shots, name + '.png'), png(c.last, w, h)); } };
+  // the lines from one VSYNC to the next, and how far down the picture is turned on
+  let on = 0, was = 0, lit = 0; c.sync = [];
+  const tia = board._tia, write = tia.write.bind(tia);
+  tia.write = (a, v) => { const r = a & 63; if (r === 0) { if (v & 2 && !on) { c.sync.push([line - was, lit, c.get('state')]); was = line; } on = v & 2; } else if (r === 1 && !(v & 2)) lit = line - was; return write(a, v); };
   board.boot();
   c.run(70);
   for (let i = 0; i < 3; i++) c.set('buf', 0xA5, 30 + i);      // the last bytes the stack may reach
@@ -62,12 +66,16 @@ function png(px, w, h) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const GAMES = 12;
+const GAMES = 12, BAGS = 4, ONE = (n) => n + BAGS - 1;
+const IN = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [0, 1, 2, 3, 4, 7, 9, 10], [0, 1, 8, 9, 11], [4, 5, 6, 7]], MANY = [3, 5, 10, 15];      // what is in each bag, and how many games
+// Make game n the next one out of the bag: every other one has been out.
+const next_ = (c, n) => { const m = 0xFFF & ~(1 << n); c.set('played', m & 255); c.set('played', m >> 8, 1); if (c.get('game') === n) c.set('game', 255); };
 const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); };
 const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
   const n = {}; for (const [, l, s] of c.odd) n[`state ${s}: ${l} lines`] = (n[`state ${s}: ${l} lines`] ?? 0) + 1;
   same(n, {}, 'frames that were not 262 lines');
+  same(c.sync.slice(3).filter(([l]) => l !== 262).length, 0, 'every VSYNC 262 lines after the last');
   same([30, 31, 32].map((i) => c.get('buf', i)), [0xA5, 0xA5, 0xA5], 'the stack reached the variables');
 };
 
@@ -378,9 +386,9 @@ async function hot(level, seats) {
 
 // A party, or the part of it from one round to another.
 async function party(from, to) {
-  const c = await console_();
+  const c = await console_(); c.set('many', 3); next_(c, from % GAMES);
     c.shot('title'); c.press(0); c.run(4); c.shot('joined'); c.press(1);
-    // who wins each round: 0 the left, 1 the right. Six each, so that it ends level. The games take turns.
+    // who wins each round: 0 the left, 1 the right. Six each, so that it ends level. The bag is set so that the games come out in order.
     const wins = [1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1], plays = wins.map((w) => [w, w ? [1, 0] : [0, 1]]), one = (w) => (w ? [0, 1] : [1, 0]);
     const GAME = [null, (w) => count(c, w ? [2, -1] : [0, 1]), (w) => potato(c, one(w)), (w) => { for (let d = 0; d < 5; d++) draw(c, one(w).map((o) => (o ? 9 : null)), d); },
       (w) => ducks(c, one(w)), (w) => sacks(c, one(w)), (w) => catches(c, one(w)), (w) => stack(c, one(w)), (w) => copies(c, one(w)), (w) => doors(c, w ? [0, 2] : [2, 0]), (w) => jars(c, one(w)), (w) => outbid(c, w ? [-9, -2] : [-2, -9])]; same(GAME.length, GAMES, 'a way to play each game');
@@ -403,11 +411,12 @@ async function party(from, to) {
       same(pair(c, 'points'), pts, 'points');
       c.until(PODIUM); c.run(90); c.shot(`round${i + 1}-podium`);
       same(pair(c, 'hl')[0], [12, 6, 0][want[0]], 'left step');
+      next_(c, (i + 1) % GAMES); if (i === 11) c.set('round', 15);      // the twelfth counts as the last of fifteen
       c.until(TABLE); c.run(5); c.shot(`round${i + 1}-table`); c.press(0); c.run(30); if (c.get('state') === TABLE) c.press(0);
     }
     if (to < 12) { steady(c); return `rounds ${from + 1} to ${to} of a party, points ${pts.join(' to ')}`; }
-    same(pts, [30, 30], 'level after twelve rounds'); c.run(5); same([c.get('round'), c.get('game')], [13, 12 % GAMES], 'a deciding round');
-    { c.until(READY); c.set('target', 5); round(c, [-30, -5]); }
+    same(pts, [30, 30], 'level after twelve rounds'); c.run(5); same([c.get('round'), c.get('game')], [16, 0], 'a deciding round');
+    { c.until(READY); c.set('kind', 0); c.set('target', 5); round(c, [-30, -5]); }
     c.until(PODIUM); same(pair(c, 'place'), [1, 0], 'the decider'); pts[0] += 2; pts[1] += 3;
     c.until(FINAL); c.run(100); c.shot('final');
     same(pair(c, 'place'), pts[0] > pts[1] ? [0, 1] : [1, 0], 'champion');
@@ -417,7 +426,7 @@ async function party(from, to) {
 
 // Nobody taps on the left and the computer sits on the right.
 async function manyComputer(levels) {
-    const c = await console_(); c.select(); c.select(); c.press(0); const seen = [];
+    const c = await console_(); c.pick(2); c.press(0); const seen = [];
     for (const [i, level] of levels.entries()) {
       c.set('round', level); c.until(SOON, 1200); c.run(20); same(c.get('rows'), [10, 12, 14][level], 'how many rows fall'); const n = c.get('answer'); c.until(ASK); c.until(COUNT);
       same(c.get('guess'), 0, 'nobody tapped'); same(c.get('place', 1), 0, 'the computer beats silence');
@@ -427,18 +436,40 @@ async function manyComputer(levels) {
     steady(c); return `the computer counts too, out by ${seen.join(', ')}`;
 }
 
-// The level set by up and down on the title, and what it changes.
+// Deal out whole parties from one bag, skipping the games themselves: what comes out, and when it ends.
+async function bagful(bag) {
+  const c = await console_(), n = Array(GAMES).fill(0), first = new Set(), kinds = [0, 0, 0]; let last = 255, dealt = 0;
+  const deal = () => { c.set('state', TABLE); c.set('t', 250); c.run(2); };
+  for (let k = 0; k < 24; k++) {
+    const many = k % 4; c.until(TITLE); c.run(2 + k * 7 % 31); while (c.get('bag') !== bag) c.select(); while (c.get('menu') !== 1) c.lever(0, 'down'); while (c.get('many') !== many) c.lever(0, 'right');
+    c.press(0); c.press(1); while (c.get('state') === TITLE) c.run(1);
+    let out = [], round = 0;
+    while (c.get('state') !== FINAL) {
+      const g = c.get('game'); same(c.get('round'), ++round, 'the round'); if (!IN[bag].includes(g)) throw new Error(`game ${g} is not in bag ${bag}`);
+      if (g === last) throw new Error(`game ${g} twice running`); if (out.includes(g)) throw new Error(`game ${g} again before the bag was empty: ${out}`);
+      out.push(g); if (out.length === IN[bag].length) out = []; n[g]++; dealt++; last = g; if (round === 1) { first.add(g); if (g === 0) same(c.get('kind'), 0, 'the first game is a plain one'); } else if (g === 0) kinds[c.get('kind')]++;
+      if (round === MANY[many]) { c.set('points', 9); c.set('points', 0, 1); } else { c.set('points', 0); c.set('points', 0, 1); c.set('golds', 0); c.set('golds', 0, 1); }
+      c.run(3 + (round * 5 + k) % 23); deal(); if (round > 15) throw new Error('it never ends');
+    }
+    same(round, MANY[many], 'how many games'); c.reset(true); c.run(5); c.reset(false); same([c.get('bag'), c.get('many')], [bag, many], 'RESET keeps the bag');
+  }
+  const mean = dealt / IN[bag].length, seen = IN[bag].map((g) => n[g]); if (Math.min(...seen) < mean * 0.6 || Math.max(...seen) > mean * 1.4 || first.size < IN[bag].length / 2) throw new Error(`a poor shuffle: ${seen}, first ${[...first]}`);
+  if (IN[bag].includes(0) && Math.min(...kinds) < 1) throw new Error(`kinds of Hold it: ${kinds}`);
+  steady(c); return `bag ${bag}: 24 parties, each game came out ${seen} times, ${first.size} different first games, Hold it plain, hidden, don't go over: ${kinds}`;
+}
+
+// The level, the third setting on the title, and what it changes.
 async function levels(level) {
   const c = await console_(); same(c.get('level'), 1, 'starts at normal');
-  c.lever(0, 'up'); same(c.get('level'), 2, 'up is harder'); c.lever(1, 'up'); same(c.get('level'), 0, 'and round to easy'); c.shot('title-easy');
-  c.lever(1, 'down'); same([c.get('level'), c.get('bag')], [2, 0], 'down goes back, and the games stay');
-  while (c.get('level') !== level) c.lever(0, 'down');
+  c.lever(0, 'up'); same(c.get('menu'), 2, 'up goes round to the level'); c.lever(0, 'right'); same(c.get('level'), 2, 'right is harder'); c.lever(1, 'right'); same(c.get('level'), 0, 'and round to easy'); c.shot('title-easy');
+  c.lever(1, 'left'); same([c.get('level'), c.get('bag'), c.get('many')], [2, 0, 2], 'left goes back, and the bag stays');
+  while (c.get('level') !== level) c.lever(0, 'left');
+  next_(c, 0);
   c.press(0); c.press(1); const times = [], rows = [], [lo, hi] = [[5, 15], [5, 30], [15, 30]][level];
   for (let i = 0; i < 4; i++) {
     c.until(READY); c.run(5); times.push(c.get('target')); c.set('target', 5);
-    c.fire(0, true); c.fire(1, true); c.until(HOLD); c.run(20 + i); c.fire(0, false); c.fire(1, false); c.skip(SOON); c.set('bag', 1); c.set('state', PODIUM); c.skip(READY); c.set('bag', 0); c.set('round', 1);
-    if (i < 3) { c.set('bag', 2); c.set('round', i); c.set('state', TABLE); c.skip(SOON); rows.push([c.get('rows'), c.get('speed')]); c.set('bag', 1); c.set('state', PODIUM); c.skip(READY); c.set('round', 1); }
-    c.set('bag', 0);
+    c.fire(0, true); c.fire(1, true); c.until(HOLD); c.run(20 + i); c.fire(0, false); c.fire(1, false); c.set('bag', 0); next_(c, 1); c.skip(SOON); c.set('bag', ONE(1)); c.set('state', PODIUM); c.skip(READY); c.set('round', 1);
+    if (i < 3) { c.set('bag', ONE(2)); c.set('round', i); c.set('state', TABLE); c.skip(SOON); rows.push([c.get('rows'), c.get('speed')]); c.set('bag', ONE(1)); c.set('state', PODIUM); c.skip(READY); c.set('round', 1); }
   }
   if (times.some((t) => t < lo || t > hi)) throw new Error(`level ${level}: times ${times}`);
   same(rows, [[[8, 2], [10, 2], [12, 2]], [[10, 2], [12, 2], [14, 3]], [[12, 2], [14, 3], [20, 4]]][level], 'rows and speeds');
@@ -469,8 +500,8 @@ const parts = {
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
-    c.lever(0, 'left'); same(c.get('bag'), GAMES, 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.select(); c.select(); same(c.get('bag'), 2, 'SELECT twice');
-    c.lever(0, 'up'); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
+    c.lever(0, 'left'); same(c.get('bag'), ONE(12), 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.lever(1, 'down'); c.lever(1, 'left'); same([c.get('many'), c.get('bag')], [1, 0], 'down, then left: fewer games'); for (let i = 0; i < 5; i++) c.select(); same([c.get('bag'), c.get('many')], [ONE(2), 1], 'SELECT is always the bag');
+    c.set('level', 2); c.run(4); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {
       count(c, off, (n) => c.shot(`many${i + 1}-${n}`));
@@ -481,11 +512,12 @@ const parts = {
   },
   many_computer_a: () => manyComputer([0, 1, 2]),
   many_computer_b: () => manyComputer([2, 1]),
+  bag_all: () => bagful(0), bag_one: () => bagful(1), bag_heads: () => bagful(2), bag_hands: () => bagful(3),
   party_start: () => party(0, 3),
   party_middle: () => party(3, 5), party_more: () => party(5, 7), party_late: () => party(7, 8),
   party_last: () => party(8, 10), party_end: () => party(10, 12),
   async rules(part_cases) {
-    const c = await console_(); c.lever(0, 'right'); c.press(0); c.press(1);
+    const c = await console_(); c.pick(1); c.press(0); c.press(1);
     const cases = part_cases ?? [[0, [-5, 5], [0, 0]], [0, [0, 3], [0, 1]], [2, [4, 9], [2, 2]], [2, [-200, -10], [1, 0]], [2, [30, -200], [2, 0]], [2, [-1, 1], [0, 2]]];
     for (const [kind, off, want] of cases) {
       c.until(READY); c.set('kind', kind); c.set('target', 5);
@@ -496,7 +528,7 @@ const parts = {
     steady(c); return `${cases.length} close calls, over and under`;
   },
   async computer() {
-    const c = await console_(); c.lever(1, 'right'); c.lever(1, 'up'); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
+    const c = await console_(); c.pick(1); c.set('level', 2); c.press(1); c.until(READY, 1000); same(pair(c, 'cpu'), [1, 0], 'the computer takes the empty seat');
     const seen = [];
     for (let i = 0; i < 6; i++) {
       if (i) c.skip(READY); c.set('target', 5 + i); c.set('round', 1 + (i % 3)); c.run(50); c.fire(1, true); c.until(HOLD); c.run((5 + i) * 60); c.fire(1, false); c.until(REVEAL);
@@ -506,7 +538,7 @@ const parts = {
     steady(c); return 'the computer takes a seat and plays, and RESET goes back to the title';
   },
   async forever() {
-    const c = await console_(); c.press(0); c.press(1); c.until(READY); c.run(5); c.set('target', 30); c.fire(0, true); c.fire(1, true);
+    const c = await console_(); c.pick(1); c.press(0); c.press(1); c.until(READY); c.run(5); c.set('target', 30); c.fire(0, true); c.fire(1, true);
     c.until(HOLD); c.run(200); c.set('clock', 14, 1);          // skip ahead to a minute
     c.until(REVEAL, 700); c.run(400); c.shot('forever'); steady(c); return 'holding for ever ends by itself';
   },

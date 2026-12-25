@@ -63,7 +63,7 @@ YELLOW = $1A
 
 HANG = 16               ; feet of a sweet hanging from the bar
 GAMES = 12
-ROUNDS = GAMES          ; one of each
+BAGS = 4                ; ready-made bags; after them, each game on its own
 
 ; what is happening
 S_TITLE = 0
@@ -144,8 +144,10 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 all games, 1 Hold it, 2 How many?, 3 Hot potato, 4 Shoot-out, 5 Duck shoot, 6 Hacky sack, 7 Catch, 8 Stack, 9 Copy me, 10 Secret doors, 11 All together, 12 Outbid
+bag       ds 1          ; 0 to 3 the ready-made bags, then 4 Hold it, 5 How many?, ... 15 Outbid, each on its own
+many      ds 1          ; how many games: 0 to 3 for 3, 5, 10, 15. bag, many and level stay together
 level     ds 1          ; 0 easy, 1 normal, 2 hard
+played    ds 2          ; a bit for each game that has come out of the bag: games 0-7, 8-11
 game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack, 6 Catch, 7 Stack, 8 Copy me, 9 Secret doors, 10 All together, 11 Outbid
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
@@ -158,6 +160,7 @@ pr        ds 1
 chr       ds 12
 buf       ds 30
   ECHO "RAM left for the stack:", [$100 - .]d
+menu      = kind        ; on the title: which setting left and right change, 0 the bag, 1 how many, 2 the level
 bar       = chr         ; six playfield bytes, once the text is drawn
 
 ; How many? uses the bytes Hold it is not using
@@ -361,13 +364,13 @@ TextPlace SUBROUTINE               ; five lines
   rts
 
 ; A line of words. Set the timer, fill chr, then call this.
-TextDraw SUBROUTINE
+  MAC PACK                         ; chr to buf
   tsx
   stx tmp
   ldx #buf+29           ; the letters are packed into buf by pushing them
   txs
   ldx #10
-.c
+{1}
   stx cnt
   ldy chr,x
   lda chr+1,x
@@ -384,9 +387,13 @@ ROW SET ROW-1
   ldx cnt
   dex
   dex
-  bpl .c
+  bpl {1}
   ldx tmp
   txs
+  ENDM
+TextDraw SUBROUTINE
+  PACK .c
+TextShow                           ; buf, once the timer ends
   lda tcol
   sta COLUP0
   sta COLUP1
@@ -721,10 +728,23 @@ FloorCol
 
 ; ---- title
 ShowTitle SUBROUTINE
-  ldx #16
-  jsr Skip
-  lda #0
+  jsr TextPlace         ; the first line of words is made up here, over the title, and shown under it
+  sta WSYNC
+  sta HMCLR
+  lda #T_LINES
+  sta TIM64T
+  ldx msg1
+  jsr ShowMsg
+  PACK .p1
+.top
+  lda INTIM
+  bne .top
   sta CTRLPF
+  ldx #TOPSKIP
+  jsr Skip
+  sta VBLANK            ; the picture starts here, on the same line as every other screen's
+  ldx #TOPGAP
+  jsr Skip
   ldy #LOGOROWS-1
 .row
   lda LogoCol,y
@@ -754,27 +774,49 @@ ShowTitle SUBROUTINE
   bpl .row
   sta WSYNC
   jsr PfOff
-  jsr TextPlace
-  sta WSYNC
-  sta HMCLR
-  lda #T_LINES
+  lda #T_GAP
   sta TIM64T
-  jsr HeadLine
-  lda #WHITE
-  sta tcol
-  jsr TextDraw
-  lda #1                ; the bar: time left to join
+  ldx #0
+  jsr Tint
+  jsr TextShow
+  lda #T_LINES+1
+  sta TIM64T
+  lda joined            ; the second line: how many games, or the level, or the time left to join
+  eor joined+1
+  beq .words
+  lda clock
+  bmi .words
+  lda #1
   sta CTRLPF
   lda #GOLD
   sta COLUPF
-  lda joined
-  eor joined+1
-  beq .nobar
   lda len
-.nobar
   jsr FillMirror
+.bar
+  lda INTIM
+  bne .bar
+  ldx #5
+  jsr Skip
   ldx #6
   jsr Band
+  ldx #4
+  jsr Skip
+  beq .placed
+.words
+  ldx msg2
+  jsr ShowMsg
+  lda msg2
+  cmp #M_Games
+  bne .nogames
+  ldy many
+  lda HowMany,y
+  ldx #2
+  jsr TwoDigits
+.nogames
+  ldx #1
+  jsr Tint
+  jsr TextDraw
+.placed
   jsr StagePlace
   sta WSYNC
   sta HMCLR
@@ -791,7 +833,7 @@ ShowTitle SUBROUTINE
   sta WSYNC
   lda #SKY
   sta COLUBK
-  ldx #21
+  ldx #20
   jsr Stage
   jsr FloorDraw
   ldx #1
@@ -799,6 +841,28 @@ ShowTitle SUBROUTINE
   jmp FrameEnd
 Colour
   .byte RED,BLUE
+HowMany
+  .byte 3,5,10,15
+Tint SUBROUTINE                    ; the colour of line X: while somebody is choosing, the one they are changing is lit
+  lda clock
+  bpl .plain
+  lda menu
+  beq .bag
+  lda #1
+.bag
+  eor TintIs,x
+  tax
+  lda TintCol,x
+  sta tcol
+  rts
+.plain
+  lda TintCol+2,x
+  sta tcol
+  rts
+TintIs
+  .byte 0,1
+TintCol
+  .byte WHITE,GREY,WHITE,GOLD
 LogoCol
   .byte $42,$44,$44,$46,$46,$48,$48,0,$84,$86,$86,$88,$88,$8A,$8A
 
@@ -1414,6 +1478,10 @@ ShowHi
   .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1]
 
 T_LINES = 19
+T_EARLY = 14
+T_GAP = 12
+TOPSKIP = 3
+TOPGAP = 12
 SKIP_FALL = 8
 SKIP_COUNT = 2
   include "data.inc"
@@ -4769,6 +4837,10 @@ Reset SUBROUTINE
   sta rnd
   lda #1
   sta level             ; normal
+  lda #2
+  sta many              ; ten games
+  lda #$FF
+  sta game              ; none played yet
   jsr GoTitle
 
 ; ------------------------------------------------------------ one TV frame
@@ -4783,6 +4855,10 @@ Frame SUBROUTINE
   sta WSYNC
   sta VSYNC
   lda #43
+  ldx state
+  bne .long
+  lda #T_EARLY          ; the title starts higher up, on lines that are black anyway: it needs the time for its words
+.long
   sta TIM64T
   jsr Sound
   jsr Buttons
@@ -4790,7 +4866,10 @@ Frame SUBROUTINE
   lda INTIM
   bne .vb
   sta WSYNC
+  ldx state
+  beq .title            ; the title turns the picture on for itself
   sta VBLANK
+.title
   jmp ToRPictures        ; draw this state's screen
 
 FrameBack SUBROUTINE               ; every screen comes back here
@@ -4798,6 +4877,10 @@ FrameBack SUBROUTINE               ; every screen comes back here
   sta WSYNC
   sta VBLANK
   lda #35
+  ldx state
+  bne .long
+  lda #30               ; the title has five more lines of picture
+.long
   sta TIM64T
   jsr Random
   inc t
@@ -4990,6 +5073,9 @@ GoTitle SUBROUTINE
   dex
   bpl .c
   sta round
+  sta menu
+  sta played
+  sta played+1
   sta golds
   sta golds+1
   sta silvers
@@ -5023,7 +5109,7 @@ DoTitle SUBROUTINE
   inc joined,x
   lda #1
   sta t
-  lda #5
+  lda #4
   sta ty,x              ; hop
   txa
   pha
@@ -5033,7 +5119,7 @@ DoTitle SUBROUTINE
   tax
 .no
   lda y,x
-  cmp #5
+  cmp #4
   bne .stay
   lda #0
   sta ty,x
@@ -5065,7 +5151,7 @@ DoTitle SUBROUTINE
 .seat
   inc joined,x
   inc cpu,x
-  lda #5
+  lda #4
   sta ty,x
   ldx #T_JOIN
   jmp Play
@@ -5087,48 +5173,76 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   and beat
   beq .words
   sta tmp
-  and #$CC
-  beq .level
-  ldy #GAMES+1
-  ldx bag
+  and #$33
+  bne .updown
+  bcs .side
+  lda #0
+  sta menu              ; SELECT is always the next bag
+.side
+  ldx menu
+  ldy Most,x
+  lda bag,x
+  tax
   lda tmp
   and #$88              ; right goes on, left goes back
   jsr Turn
-  stx bag
-  lda #64
-  bne .show
-.level
+  txa
+  ldx menu
+  sta bag,x
+  jmp .show
+.updown
   ldy #3
-  ldx level
+  ldx menu
   lda tmp
-  and #$11              ; up is harder, down is easier
+  and #$22              ; down is the next setting, up the one before
   jsr Turn
-  stx level
-  lda #192
+  stx menu
 .show
+  lda #128              ; show it for two seconds
   sta clock
   ldx #T_BLIP
   jsr Play
-.words
-  inc clock             ; the words take turns: PRESS FIRE, the games, PRESS FIRE, the level
+.words                  ; the first line is PRESS FIRE or the bag, the second how many or the level
+  inc clock
+  bmi .fresh
   lda clock
-  asl
-  rol
-  rol
-  and #3
-  ldx #M_Press
-  lsr
-  bcc .set
-  bne .lev
+  and #64
+  beq .press
+.bag
   ldy bag
   ldx BagMsg,y
-  bcs .set
-.lev
+  bne .first
+.fresh                  ; somebody is choosing: show what they are changing
+  lda menu
+  beq .bag
+.press
+  ldx #M_Press
+.first
+  stx msg1
+  lda clock
+  bpl .turns
+  ldx menu
+  dex
+  bpl .second
+.turns
+  asl
+  asl
+  rol
+  and #1                ; they take turns
+  tax
+.second                 ; X = 0 how many, 1 the level
+  txa
+  beq .many
   ldy level
   ldx LevelMsg,y
+  bne .set
+.many
+  ldx #M_Games
 .set
-  stx msg1
+  stx msg2
   rts
+Most
+  .byte BAGS+GAMES,4,3
 Turn SUBROUTINE                    ; X = one of Y choices, round and round: on when A is not zero, back when it is
   sty tmp2
   cmp #0
@@ -5148,32 +5262,82 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid
+  .byte M_All,M_OneB,M_Heads,M_Hands,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
-  ldx round
+  lda round
   inc round
+  ldx bag
+  cpx #BAGS
+  bcc .mixed
+  tay                   ; one game on its own: how many times it has been played
   txa
-  ldy bag
-  beq .both
-  dey
-  sty game
-  jmp .nth
-.both                   ; the games take turns
-  ldy #0
-  sec
-.turn
-  sbc #GAMES
-  bcc .left
-  iny
-  bne .turn
-.left
-  adc #GAMES
+  sbc #BAGS
   sta game
   tya
-.nth
-  sta tmp2              ; how many times this game has been played
+  jmp .nth
+.mixed                  ; take a game out of the bag: not one that has been out, and not the one just played
+  jsr Random
+  sta tmp2              ; start anywhere
+  lsr
+  lsr
+  lsr
+  ora #1
+  sta tmp               ; an odd step goes past all sixteen numbers
+.again
+  lda #16
+  sta cnt
+.try
+  lda tmp2
+  clc
+  adc tmp
+  and #15
+  sta tmp2
+  cmp game
+  beq .not
+  tay
+  cpy #GAMES
+  bcs .not
+  lda BagsOf,y
+  and Bit,x
+  beq .not
+  lda Bit,y
+  cpy #8
+  bcs .high
+  bit played
+  bne .not
+  ora played
+  sta played
+  bcc .out
+.high
+  bit played+1
+  bne .not
+  ora played+1
+  sta played+1
+  bcs .out
+.not
+  dec cnt
+  bne .try
+  lda #0                ; the bag is empty: put them all back
+  sta played
+  sta played+1
+  beq .again
+.out
+  sty game
+  ldx round             ; the first game is a plain one; after that there are surprises
+  dex
+  beq .plain
+  jsr Random
+  eor t
+  eor tmp2
+  and #3
+  cmp #3
+  bcc .nth
+.plain
+  lda #0
+.nth                    ; Hold it and How many? change with this: how often it has been played, or a surprise
+  sta tmp2
   lda #0
   ldx #[clock+1-down]   ; down, let, held, clock
 .z
@@ -5198,6 +5362,25 @@ NewRound SUBROUTINE
   jmp ShootRound
 .others
   jmp MoreRound
+
+Bit
+  .byte 1,2,4,8,16,32,64,128,1,2,4,8
+; which bags each game is in: 1 ASSORTED, 2 ONE BUTTON, 4 HEADS, 8 HANDS
+BagsOf
+  .byte 1+2+4           ; Hold it
+  .byte 1+2+4           ; How many?
+  .byte 1+2             ; Hot potato
+  .byte 1+2             ; Shoot-out
+  .byte 1+2+8           ; Duck shoot
+  .byte 1+8             ; Hacky sack
+  .byte 1+8             ; Catch
+  .byte 1+2+8           ; Stack
+  .byte 1+4             ; Copy me
+  .byte 1+2+4           ; Secret doors
+  .byte 1+2             ; All together
+  .byte 1+4             ; Outbid
+Rounds
+  .byte 3,5,10,15
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -6486,8 +6669,9 @@ DoTable SUBROUTINE
   bne .go
   rts
 .go
+  ldx many
   lda round
-  cmp #ROUNDS
+  cmp Rounds,x
   bcc .more
   ldx #0                ; who is ahead: points, then golds
   lda points

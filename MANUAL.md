@@ -1,6 +1,6 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Choosing your own bag of them, three and four players, and the board are still to come, and any number here may change.
+A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Ticking games one by one for a bag of your own, three and four players, and the board are still to come, and any number here may change.
 
 ## Plug in
 
@@ -16,16 +16,28 @@ On a keyboard:
 
 ## Start a party
 
-![The title: PICK & MIX in blue and red, ALL GAMES, and the two sweets. The red one is lit and the blue one is grey](site/assets/shot-joined.png)
+![The title: PICK & MIX in blue and red, ASSORTED, a yellow bar, and the two sweets. The red one is lit and the blue one is grey](site/assets/shot-joined.png)
 
-1. **Choose the games.** Push left or right. ALL GAMES plays each of the twelve once. Or stay on one game and play only that.
-2. **Choose the level.** Push up or down for EASY, NORMAL or HARD. It is the same level for everybody.
-3. **Join in.** Press your button and your sweet lights up. When both are lit, the party starts. If nobody else joins in about five seconds, the computer takes the empty seat.
+1. **Choose a bag.** Push left or right. After the four bags come the twelve games, one at a time, if you want to play only one.
+2. **Choose how many games.** Push down once, then left or right for 3, 5, 10 or 15. Ten games take about six minutes.
+3. **Choose the level.** Push down again, then left or right for EASY, NORMAL or HARD. It is the same level for everybody.
+4. **Join in.** Press your button and your sweet lights up. When both are lit, the party starts. If nobody else joins in about five seconds, the computer takes the empty seat.
+
+Up and down move between the three settings. The one you are changing is lit. To start at once, leave them alone and press your button.
+
+| Bag | What is in it |
+| --- | --- |
+| ASSORTED | All twelve games |
+| ONE BUTTON | *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Stack*, *Secret doors* and *All together* |
+| HEADS | *Hold it*, *How many?*, *Copy me*, *Secret doors* and *Outbid* |
+| HANDS | *Duck shoot*, *Hacky sack*, *Catch* and *Stack* |
+
+The bag is shuffled for each party. No game comes out again until the bag is empty, and none comes twice in a row.
 
 | Switch | What it does |
 | --- | --- |
-| SELECT | On the title, the next choice of games |
-| RESET | Back to the title. The level stays as you left it |
+| SELECT | On the title, the next bag or game |
+| RESET | Back to the title. The bag, the number of games and the level stay as you left them |
 
 ## Medals
 
@@ -38,7 +50,7 @@ After each game the sweets climb the podium.
 
 If you share a place, you both get the medal. The table after the podium keeps count.
 
-After twelve games the sweet with more points is the CHAMPION. If the points are level, you play one more round, and another if that is level too.
+After the last game the sweet with more points is the CHAMPION. If the points are level, you play one more round, and another if that is level too.
 
 ![The medal table: gold and silver discs under LOLLY and TOFFEE, with 8 points and 7](site/assets/shot-medals.png)
 
@@ -52,7 +64,7 @@ You are given a time and no clock.
 
 A beat ticks while you hold. Do not trust it: it drifts.
 
-Three kinds of round take turns:
+There are three kinds of round. The first game of a party is always plain. After that it can be any of them:
 
 - **Plain.** When you let go your sweet drops, so the other player sees it.
 - **Hidden.** Nobody can see who has let go.

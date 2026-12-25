@@ -151,7 +151,7 @@ def play(browser, errors):
     page = switch_on(browser, errors, viewport={"width": 1200, "height": 900})
     shot(page, "play-title")
     top = page.evaluate("scrollY")
-    page.keyboard.press("ArrowRight", delay=120)       # Hold it alone
+    for _ in range(4): page.keyboard.press("ArrowRight", delay=120); time.sleep(0.15)      # past the four bags to Hold it alone
     time.sleep(0.5); shot(page, "play-chosen")
     page.keyboard.press("Space", delay=120)
     wait_for(page, "the lolly joins", RED)

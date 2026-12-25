@@ -144,3 +144,13 @@ The checks play 57 parts now, in two halves of about a minute each.
 ## 2026-12-24: a song
 
 *What's in the Bag?*, party ska, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
+
+## 2026-12-25, session 1 continued
+
+**The bag, first half.** Michael agreed to start with the ready-made bags and a number of games, before ticking games one by one. The title now has two lines of words. Left and right change what is lit; up and down move between the bag, the number of games (3, 5, 10 or 15) and the level. The four bags are the ones on the page: ASSORTED, ONE BUTTON, HEADS and HANDS. The twelve single games come after them.
+
+The bag is shuffled. Nothing comes out twice until the bag is empty, and nothing comes twice in a row. *Hold it* had stopped having hidden and "don't go over" rounds once a party had one of each game. Now any round after the first can be one.
+
+**What went wrong on the way.** The hidden round and "don't go over" were drawn with a random number too close to the one that picked the game, so one of them never turned up. The second line of words made the title a line too tall, then switched the picture on five lines late, which only shows at the moment the title gives way to a game. The first line of words is now made up before the picture starts.
+
+**A thought for later.** Michael asked whether a QR code could sum up the game and add to a community page, or whether that makes no sense when each game stands alone. Proposed: a party card to keep or share, not a leaderboard. It is in the plan, and it needs the bigger cartridge.
