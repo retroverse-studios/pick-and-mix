@@ -169,14 +169,19 @@ YELLOW      0      2       1        5
 <li><strong>In Stella</strong> the emulator decides what is plugged in, by looking for the text <code>QUADTARI</code> or for paddle code in the ROM. One ROM can only be guessed one way, so the manual must say how to choose the others.</li>
 </ul>
 <h3 id="how-many-are-playing">How many are playing</h3>
-<p>Proposed: <strong>press your button to join.</strong> Each player's colour lights up, and that is the count. The computer can take empty seats.</p>
-<h3 id="four-people-on-two-joysticks">Four people on two joysticks</h3>
-<p>Proposed, in this order:</p>
+<p>Built on 2026-12-29: <strong>press your button to join.</strong> Your sweet lights up, and that is the count. The computer takes empty seats. With three people it plays the fourth.</p>
+<ul>
+<li><strong>On a Quadtari</strong> all four sticks join with their own buttons. The cartridge finds a Quadtari in either port, or both, while the title is up.</li>
+<li><strong>Two to a stick:</strong> once you are in, push your stick up and a friend joins on it. Push down to take that back. A second press of the button does nothing, so that somebody who mashes it does not bring in a player who is not there.</li>
+<li>Paddles are not read yet.</li>
+</ul>
+<h3 id="four-at-once-or-in-pairs">Four at once, or in pairs</h3>
+<p>Built on 2026-12-29.</p>
 <ol type="1">
-<li><strong>One has the lever, the other the button.</strong> In a game that needs one press, pushing the lever any way counts as a press. Four people can then play <em>Hold it</em> or <em>Shoot-out</em> at once on the two sticks that came with the console. It will be awkward, which may be the fun of it.</li>
-<li><strong>Answer in turn,</strong> for a game that needs left and right only for the answer. <em>How many?</em> no longer needs it: the answer is tapped in with one button.</li>
-<li><strong>Two heats</strong> for the games that need left and right. Results are shown only after both.</li>
+<li><strong>All four at once</strong> where a button is enough: <em>Hold it</em>, <em>How many?</em>, <em>Hot potato</em> and <em>Shoot-out</em>. On a shared stick, one has the button, and any push of the lever is the friend's press.</li>
+<li><strong>In pairs</strong> for the other eight, which are drawn for two. Lolly and Toffee play, then Jelly and Allsort, and the four results are put together. Nothing is given away in between. The sticks change hands once a game, because the pair who have them start the next one.</li>
 </ol>
+<p>Proposed next: <em>Secret doors</em>, <em>All together</em> and <em>Outbid</em> for all four at once. They are better the more of you there are, and need only a button, or a turn each.</p>
 <h2 id="rules-for-every-mini-game">Rules for every mini-game</h2>
 <ul>
 <li>Proposed: left, right and one button, or less. One line of words explains it.</li>
@@ -290,9 +295,8 @@ YELLOW      0      2       1        5
 </tbody>
 </table>
 <h2 id="first-test">First test</h2>
-<p>Built so far (2026-12-29): joining, <em>Hold it</em>, <em>How many?</em>, <em>Hot potato</em>, <em>Shoot-out</em>, <em>Duck shoot</em>, <em>Hacky sack</em>, <em>Catch</em>, <em>Stack</em>, <em>Copy me</em>, <em>Secret doors</em>, <em>All together</em> and <em>Outbid</em>, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.</p>
-<p>It is a 32K cartridge (type F4, no extra chip) in eight parts of 4K: two for pictures, two for rules and sounds, one for words, swapped during every frame, and three empty ones for the board. About 3,000 bytes are free for words and 1,000 in the second picture part. The first part of the rules has about 200 left, so new screens need a part of their own. Working memory is the tight one: 12 bytes are left, and the program uses 9 of them while it runs.</p>
-<p>Two joysticks, two players, no board: join, <em>Hold it</em>, <em>How many?</em>, <em>Hot potato</em>, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.</p>
+<p>Built so far (2026-12-29): one to four players, joining, <em>Hold it</em>, <em>How many?</em>, <em>Hot potato</em>, <em>Shoot-out</em>, <em>Duck shoot</em>, <em>Hacky sack</em>, <em>Catch</em>, <em>Stack</em>, <em>Copy me</em>, <em>Secret doors</em>, <em>All together</em> and <em>Outbid</em>, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.</p>
+<p>It is a 32K cartridge with 128 bytes of extra memory (type F4SC, no processor of its own) in eight parts of 4K: three for pictures, four for rules and sounds and one for words, swapped during every frame. No part is empty now. What is left is about 2,600 bytes for words, 1,800 with the games for four, 1,400 with the title and the medals, 750 in the second picture part and little anywhere else. The board will probably need a 64K cartridge. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.</p>
 <h2 id="open">Open</h2>
 <ol type="1">
 <li>The look. Proposed: the four players are sweets (a red lolly, a blue toffee, a green jelly baby and a yellow allsort), the mini-games come out of a paper bag, and the board is a shelf of sweet jars.</li>

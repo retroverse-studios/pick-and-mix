@@ -29,7 +29,7 @@ The screen says a time: **12 SECONDS**. Everyone holds the button down, and the 
 - **Later round, DON'T GO OVER:** closest under wins, and anyone over is out (M).
 - **Times:** a different one each round, from 5 to 30 seconds. Easy stops at 15 and Hard starts there.
 - **To put you off:** a beat that slowly drifts away from a second.
-- **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time.
+- **The reveal:** four bars grow from the left together. Each stops where that player let go, and a line shows the true time. With four players the bars are columns, and the sweets ride up on them.
 - **Seeing others let go:** yes (M, 2026-12-22). When you let go, your sweet drops down, so everyone still holding sees it and may start to doubt their own count. It adds to the excitement.
 - **HIDDEN round:** now and then (about one round in three), nobody can see who has let go (M, 2026-12-22).
 
@@ -57,7 +57,7 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
 - **Fuse:** a new length each time, never shown. The level sets how short it can be and how uneven the ticking is: see Level in [`SPEC.md`](SPEC.md).
 - **With one real joystick:** the joystick itself could be the potato, handed round the room.
 - **Who gets it (agreed 2026-12-22):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
-  - **Four joysticks (Quadtari):** the sweets sit at the top, bottom, left and right of the screen. Push towards the one you want.
+  - **Four joysticks (Quadtari):** built on 2026-12-29 with the sweets in a row. Push left or right for the one beside you, going round the end, and up or down for the one opposite. The button is the next one along.
   - **Two pairs of paddles:** turn the knob to swing an arrow round to a player, press the button to throw.
   - **Four people on two joysticks:** next player only, because each person has only a lever or a button.
   - **One joystick as the potato:** push towards a player, then hand them the stick. The fuse keeps running while you do. The game knows who has the stick because you told it.
@@ -71,6 +71,7 @@ The sweets stand in a row, facing the bell. A wait of two to six seconds, never 
 - **False bell:** now and then a different sound with no flash, a clunk instead of a ring. Press on it and that counts as pressing early.
 - **Press early:** you come last in that draw (M, 2026-12-22), and play on in the next. Your sweet falls over and gets up for the next draw.
 - **Same sixtieth:** a tie, and both share the place.
+- **With four players (built 2026-12-29):** three points for the first in each draw, two for the second and one for the third. Most points after five draws wins.
 - **With two players:** the first to press wins the draw, and most draws wins. The loser, and anyone early, drops through the floor to the shoulders and turns grey until the next draw.
 - **Alone on the board:** against the computer, which presses after a time that gets a little quicker each draw.
 

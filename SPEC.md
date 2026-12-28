@@ -105,15 +105,20 @@ The right port is the same with INPT2 and INPT3. A paddle turned right to its en
 
 ### How many are playing
 
-Proposed: **press your button to join.** Each player's colour lights up, and that is the count. The computer can take empty seats.
+Built on 2026-12-29: **press your button to join.** Your sweet lights up, and that is the count. The computer takes empty seats. With three people it plays the fourth.
 
-### Four people on two joysticks
+- **On a Quadtari** all four sticks join with their own buttons. The cartridge finds a Quadtari in either port, or both, while the title is up.
+- **Two to a stick:** once you are in, push your stick up and a friend joins on it. Push down to take that back. A second press of the button does nothing, so that somebody who mashes it does not bring in a player who is not there.
+- Paddles are not read yet.
 
-Proposed, in this order:
+### Four at once, or in pairs
 
-1. **One has the lever, the other the button.** In a game that needs one press, pushing the lever any way counts as a press. Four people can then play *Hold it* or *Shoot-out* at once on the two sticks that came with the console. It will be awkward, which may be the fun of it.
-2. **Answer in turn,** for a game that needs left and right only for the answer. *How many?* no longer needs it: the answer is tapped in with one button.
-3. **Two heats** for the games that need left and right. Results are shown only after both.
+Built on 2026-12-29.
+
+1. **All four at once** where a button is enough: *Hold it*, *How many?*, *Hot potato* and *Shoot-out*. On a shared stick, one has the button, and any push of the lever is the friend's press.
+2. **In pairs** for the other eight, which are drawn for two. Lolly and Toffee play, then Jelly and Allsort, and the four results are put together. Nothing is given away in between. The sticks change hands once a game, because the pair who have them start the next one.
+
+Proposed next: *Secret doors*, *All together* and *Outbid* for all four at once. They are better the more of you there are, and need only a button, or a turn each.
 
 ## Rules for every mini-game
 
@@ -153,11 +158,9 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 
 ## First test
 
-Built so far (2026-12-29): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-29): one to four players, joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
 
-It is a 32K cartridge (type F4, no extra chip) in eight parts of 4K: two for pictures, two for rules and sounds, one for words, swapped during every frame, and three empty ones for the board. About 3,000 bytes are free for words and 1,000 in the second picture part. The first part of the rules has about 200 left, so new screens need a part of their own. Working memory is the tight one: 12 bytes are left, and the program uses 9 of them while it runs.
-
-Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
+It is a 32K cartridge with 128 bytes of extra memory (type F4SC, no processor of its own) in eight parts of 4K: three for pictures, four for rules and sounds and one for words, swapped during every frame. No part is empty now. What is left is about 2,600 bytes for words, 1,800 with the games for four, 1,400 with the title and the medals, 750 in the second picture part and little anywhere else. The board will probably need a 64K cartridge. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
 
 ## Open
 

@@ -1,6 +1,7 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Twelve mini-games for two players on two joysticks
-; 32K, eight banks: two for the pictures, two for the rules, one for the words and three empty. They swap during every frame.
+; Twelve mini-games for two to four players, on two joysticks or a Quadtari
+; 32K and 128 bytes of extra memory (F4SC): three banks for the pictures, four for the rules and one for the words.
+; They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
 
@@ -41,7 +42,12 @@ VDELP1 = $26
 VDELBL = $27
 HMOVE = $2A
 HMCLR = $2B
+INPT0 = $38
+INPT1 = $39
+INPT2 = $3A
+INPT3 = $3B
 INPT4 = $3C
+INPT5 = $3D
 SWCHA = $280
 SWCHB = $282
 INTIM = $284
@@ -56,6 +62,7 @@ INK = $1E
 WHITE = $0E
 GOLD = $1C
 SILVER = $0A
+BRONZE = $24
 FLOOR = $42
 POTATO = $F2
 GREEN = $C6
@@ -90,6 +97,8 @@ DRAWS = 5
 S_READYM = 18           ; Duck shoot and every game after it: get ready
 S_MORE = 19             ; and play
 S_MIX = 20              ; filling YOUR MIX
+S_NEXT = 21             ; the other pair's go
+S_FOUR = 22             ; a game that all four play at once
 G_DUCK = 4              ; the first of them
 G_SACK = 5
 G_CATCH = 6
@@ -115,9 +124,9 @@ K_OVER = 2
 state     ds 1
 t         ds 1          ; frames in this state, stops at 255
 rnd       ds 1
-now       ds 2          ; is each button down?
-hit       ds 2          ; was it pressed this frame?
-joined    ds 2
+now       ds 4          ; is each button down? The first two are the pair who are playing; on the title, all four seats
+hit       ds 4          ; was it pressed this frame?
+sticks    ds 1          ; the levers of the pair who are playing, as SWCHA has them
 cpu       ds 2          ; 1 when the computer has this seat
 down      ds 2          ; holding on
 let       ds 2          ; has let go
@@ -128,9 +137,6 @@ target    ds 1          ; seconds
 kind      ds 1
 round     ds 1
 place     ds 2          ; 0 gold, 1 silver, 2 nothing
-golds     ds 2
-silvers   ds 2
-points    ds 2
 y         ds 2          ; feet of each sweet, in steps of three lines
 ty        ds 2          ; where they are going
 hl        ds 1          ; height of the left and right podium steps
@@ -165,6 +171,22 @@ buf       ds 30
   ECHO "RAM left for the stack:", [$100 - .]d
 menu      = kind        ; on the title: which setting left and right change, 0 the bag, 1 how many, 2 the level
 ; filling YOUR MIX
+; the games that all four play at once
+part4     = down        ; what is happening
+barl      = down+1      ; the bar: 20 right across, 0 none
+goal      = let         ; two: the time in frames. Hot potato: the fuse, in fours of frames, and the frames of four
+clk       = clock       ; two: the time so far. Hot potato: frames to the next tick, and who threw it
+bx4       = cpugo       ; the potato, and how high: 100 or more for none
+by4       = cpugo+1
+aim       = y           ; four: where each sweet is going
+num       = hl          ; four: the number over each: 100 for none
+flag      = esec        ; four: has let go, has pressed, or how many each has tapped
+holder4   = esec
+fly4      = esec+1
+wait4     = esec+2
+think4    = esec+3
+feet      = err         ; four: how high each small sweet stands, in lines, on the title and the podium
+anyin     = over        ; on the title: has anybody joined?
 cur       = place       ; the game the lolly stands under, 12 for DONE
 inbag     = place+1     ; how many are in it
 ticked    = esec        ; not zero when this one is
@@ -302,8 +324,48 @@ zf        = chr+6
 zshow     = chr+7
 zstop     = chr+8
 
+; The cartridge's own 128 bytes: read here, written 128 lower (- WR). No inc, dec or asl on these.
+WR        = $80
+  SEG.U extra
+  ORG $1080
+LollyG    ds 16         ; what goes with the pair who are playing, all put here by LoadPair: their sweets,
+ToffeeG   ds 16
+Own       ds 2          ; colours,
+StripG    ds 2          ; sweets in a strip,
+RedS      ds 2          ; two shades each,
+BlueS     ds 2
+NameMsg   ds 2          ; names,
+DimCol    ds 2          ; and the colours of a guess
+LitCol    ds 2
+golds     ds 4          ; the medals of all four; gold, silver and bronze stay together
+silvers   ds 4
+bronzes   ds 4
+points    ds 4
+joined    ds 4          ; is anybody in this seat? 0 lolly, 1 toffee, 2 jelly baby, 3 allsort
+cpus      ds 4          ; and is it the computer?
+errl      ds 4          ; how each did in this game: less is better
+errh      ds 4
+rank      ds 4          ; 0 for the best
+four      ds 1          ; four are playing
+pairn     ds 1          ; which pair is playing: 0 lolly and toffee, 1 jelly baby and allsort
+heat      ds 1          ; 1 when the other pair has had its go
+ownm      ds 1          ; who has a stick of their own: $F0 the jelly baby, $0F the allsort
+quad      ds 1          ; a Quadtari in the left port $F0, in the right $0F
+quadt     ds 1          ; as it looks at the end of the picture
+nthgo     ds 1          ; how many times this game has been played, or a surprise
+hop       ds 4          ; frames left of a hop on the title
+dim       ds 4          ; grey: out of it
+timel     ds 4          ; when each let go or pressed
+timeh     ds 4
+planl     ds 4          ; when the computer means to
+planh     ds 4
+look      ds 1          ; $80 the numbers show, $40 columns under the sweets and a line across, $20 columns
+sky4      ds 1
+sticksb   ds 1          ; the levers of the third and fourth sticks
+  ECHO "Extra memory: bytes free", [$1100 - .]d
+
 ; Every bank has the same bytes here, so a swap can happen in the middle of them.
-; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules, 4 words, 5 to 7 empty.
+; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules, 4 words, 5 the party's pictures, 6 the party's rules, 7 the games all four play at once.
   MAC SWAPS
 To{1}Pictures
   sta $1FF4
@@ -332,12 +394,24 @@ To{1}Said
 {1}Boot
   sta $1FF7
   jmp Reset
+{1}Far                             ; bank X, at the address on the stack
+  sta $1FF4,x
+  rts
+  ENDM
+  MAC FARJ                         ; go to a place, its bank, this bank's letter. It returns to whoever called, if X gives their bank
+  lda #>[{1}-1]
+  pha
+  lda #<[{1}-1]
+  pha
+  ldx #{2}
+  jmp {3}Far
   ENDM
 
 ; ============================================================ the pictures
   SEG code
   ORG $1000
   RORG $D000
+  ds 256                ; the extra memory is here
 PlaceX SUBROUTINE                  ; A = where across, X = 0 or 1 for the sweets, 2 for the marker; two lines
   sta WSYNC
   sec
@@ -788,8 +862,7 @@ ShowTitle SUBROUTINE
   jsr TextShow
   lda #T_LINES+1
   sta TIM64T
-  lda joined            ; the second line: how many games, or the level, or the time left to join
-  eor joined+1
+  lda anyin             ; the second line: how many games, or the level, or the time left to join
   beq .words
   lda clock
   bmi .words
@@ -824,30 +897,16 @@ ShowTitle SUBROUTINE
   jsr Tint
   jsr TextDraw
 .placed
-  jsr StagePlace
-  sta WSYNC
-  sta HMCLR
-  ldx #1
-.col
-  lda Colour,x
-  ldy joined,x
-  bne .in
-  lda #GREY
-.in
-  sta COLUP0,x
-  dex
-  bpl .col
-  sta WSYNC
-  lda #SKY
-  sta COLUBK
-  ldx #20
-  jsr Stage
+  FARJ FootTitle,5,P
+TitleEnd
   jsr FloorDraw
   ldx #1
   jsr Skip
   jmp FrameEnd
 Colour
-  .byte RED,BLUE
+  .byte RED,BLUE,GREEN,YELLOW
+Names
+  .byte M_Lolly,M_Toffee,M_Jelly,M_Allsort
 HowMany
   .byte 3,5,10,15
 Tint SUBROUTINE                    ; the colour of line X: while somebody is choosing, the one they are changing is lit
@@ -1009,14 +1068,28 @@ ShowStage SUBROUTINE
   lda #GOLD
   sta tcol
   jsr TextDraw
+  lda four
+  beq .pair
+  lda state
+  cmp #S_FOUR
+  bne .podium
+  FARJ FootFour,5,P
+.podium
+  cmp #S_PODIUM
+  beq .yes
+  cmp #S_FINAL
+  bne .pair
+.yes
+  FARJ FootStage,5,P
+.pair
   jsr StagePlace
   sta WSYNC
   sta HMCLR
   lda #5                ; always the same time, whatever the colours and the bar
   sta TIM64T
-  lda #RED
+  lda Own
   sta COLUP0
-  lda #BLUE
+  lda Own+1
   sta COLUP1
   lda #WHITE
   sta COLUPF
@@ -1130,7 +1203,7 @@ ShowReveal SUBROUTINE
   lda #T_LINES+4         ; more to work out here
   sta TIM64T
   ldx g1
-  lda Colour,x
+  lda Own,x
   sta tcol
   lda down,x            ; has the bar stopped?
   bne .off
@@ -1179,7 +1252,7 @@ ShowReveal SUBROUTINE
   lda #$10
   sta NUSIZ0
   ldx g1
-  lda Colour,x
+  lda Own,x
   sta COLUPF
   lda #WHITE
   sta COLUP0
@@ -1214,27 +1287,30 @@ ShowReveal SUBROUTINE
   ldx #16
   jsr Skip
   jmp FrameEnd
-NameMsg
-  .byte M_Lolly,M_Toffee
 OffMsg
   .byte M_Under,M_OverBy,M_Outside
 
 ; ---- the medal table
 ShowTable SUBROUTINE
+  lda four              ; four need every line there is
+  bne .top
   ldx #4
   jsr Skip
+.top
   jsr TextPlace
   sta WSYNC
   sta HMCLR
   lda #0
   sta g1
-.who
+ShowWho
   lda #T_LINES
+  sec
+  sbc four
   sta TIM64T
   ldx g1
   lda Colour,x
   sta tcol
-  lda NameMsg,x
+  lda Names,x
   tax
   jsr ShowMsg
   ldx g1
@@ -1242,6 +1318,8 @@ ShowTable SUBROUTINE
   ldx #10
   jsr TwoDigits
   jsr TextDraw
+  lda four
+  bne .small
   lda #GOLD
   sta tcol
   ldx g1
@@ -1255,9 +1333,21 @@ ShowTable SUBROUTINE
   inc g1
   lda g1
   cmp #2
-  bne .who
+  bne ShowWho
   jmp FrameEnd
-
+.small                  ; four players: the medals are drawn in the other bank
+  FARJ FootTable,5,P
+TableBack
+  inc g1
+  lda g1
+  cmp #4
+  beq TableEnd
+  jmp ShowWho
+TableEnd
+  ldx #SKIP_TABLE
+  jsr Skip
+  jmp FrameEnd
+SKIP_TABLE = 3
 Medals SUBROUTINE                  ; a line of A medals
   ldy #T_LINES-2
   sty TIM64T
@@ -1484,6 +1574,10 @@ ShowCount SUBROUTINE
   jsr ShapeZone
   ldx #3
   jsr Skip
+  lda four
+  beq .two
+  FARJ FootCount,5,P
+.two
   jsr TextPlace
   sta WSYNC
   sta HMCLR
@@ -1514,10 +1608,6 @@ ShowCount SUBROUTINE
   cmp #2
   bne .who
   jmp FrameEnd
-DimCol
-  .byte $42,$82
-LitCol
-  .byte $4A,$8C
 CountMsg
   .byte 0,M_CStar,M_CBall,M_CSquare
 Bits
@@ -1578,11 +1668,11 @@ FrameEnd
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
   .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
-  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowMore-1],<[ShowMix-1]
+  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowMore-1],<[ShowMix-1],<[ShowStage-1],<[ShowStage-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
   .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
-  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1],>[ShowMix-1]
+  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1],>[ShowMix-1],>[ShowStage-1],>[ShowStage-1]
 
 T_LINES = 19
 T_EARLY = 14
@@ -1607,6 +1697,7 @@ SKIP_COUNT = 2
 ; ============================================================ more pictures
   ORG $2000
   RORG $B000
+  ds 256                ; the extra memory is here
 PlaceB SUBROUTINE                  ; the same as PlaceX, for this bank
   sta WSYNC
   sec
@@ -1674,9 +1765,9 @@ DuckSky SUBROUTINE
   jsr PlaceB
   sta WSYNC
   sta HMOVE
-  lda #RED
+  lda Own
   sta COLUP0
-  lda #BLUE
+  lda Own+1
   sta COLUP1
   lda #5                ; a black frame at the sides, in front, for the ducks to come out of
   sta CTRLPF
@@ -1777,9 +1868,9 @@ DuckSky SUBROUTINE
   ldy #15
 .sweet
   sta WSYNC
-  lda LollyB,y
+  lda LollyG,y
   sta GRP0
-  lda ToffeeB,y
+  lda ToffeeG,y
   sta GRP1
   sta WSYNC
   dey
@@ -1817,7 +1908,7 @@ SackSky SUBROUTINE
   sta COLUBK
   sta HMCLR
   ldx strip
-  lda StripCol,x
+  lda Own,x
   sta COLUP0
   ldy game
   cpy #G_CATCH
@@ -1957,10 +2048,6 @@ Foot SUBROUTINE                    ; Y = how far through its flight, to how high
   lda SackArc,y
 .rts
   rts
-StripCol
-  .byte RED,BLUE
-StripG
-  .byte <StripL,<StripT
 ; ---- Stack: ten rows of the background, with a different colour for each half. Three lines to work out a row, ten to draw it.
 z0        = chr         ; six bytes of background
 c0        = chr+8       ; the two pieces in this row
@@ -2021,9 +2108,9 @@ StackSky SUBROUTINE
   bpl .p
   lda #2                ; a colour for each half
   sta CTRLPF
-  lda #RED
+  lda Own
   sta COLUP0
-  lda #BLUE
+  lda Own+1
   sta COLUP1
   lda #18
   sta zb
@@ -2105,10 +2192,6 @@ StackSky SUBROUTINE
   sta CTRLPF
   jmp ToSGround
 SKIP_STACK = 10
-RedS
-  .byte RED,RED+4
-BlueS
-  .byte BLUE,BLUE+4
 ; ---- Copy me: four sweets, up, down, left and right, and below them the two who are playing
 rk        = chr+8       ; the row
 short     = chr+9       ; how much of the bar has gone
@@ -2234,7 +2317,7 @@ CopySky SUBROUTINE
   lda #>StripL
   sta q0+1
   sta q1+1
-  ldx #RED
+  ldx Own
   lda part              ; grey for a wrong tune
   cmp #P_TELL
   bne .red
@@ -2243,7 +2326,7 @@ CopySky SUBROUTINE
   ldx #GREY
 .red
   stx COLUP0
-  ldx #BLUE
+  ldx Own+1
   cmp #P_TELL
   bne .blue
   ldy fine+1
@@ -2632,6 +2715,7 @@ Bobs
 ; ============================================================ more rules
   ORG $3000
   RORG $9000
+  ds 256                ; the extra memory is here
 Rnd SUBROUTINE
   lda rnd
   lsr
@@ -2658,9 +2742,12 @@ More SUBROUTINE                    ; one frame of a game: it ends with a jump to
   pha
   rts
 MoreLo
-  .byte <[Ducks-1],<[Sacks-1],<[Catch-1],<[Stack-1],<[CopyMe-1],<[Doors-1],<[Jars-1],<[Outbid-1]
+  .byte <[Ducks-1],<[Sacks-1],<[Catch-1],<[Stack-1],<[CopyMe-1],<[Doors-1],<[Jars-1],<[OutbidF-1]
 MoreHi
-  .byte >[Ducks-1],>[Sacks-1],>[Catch-1],>[Stack-1],>[CopyMe-1],>[Doors-1],>[Jars-1],>[Outbid-1]
+  .byte >[Ducks-1],>[Sacks-1],>[Catch-1],>[Stack-1],>[CopyMe-1],>[Doors-1],>[Jars-1],>[OutbidF-1]
+
+OutbidF
+  FARJ Outbid,6,D
 
 Which SUBROUTINE                   ; Y = its place in the sets
   txa
@@ -3131,7 +3218,7 @@ Rest SUBROUTINE                    ; with no sack left, player X gets a new one 
   rts
 
 Lever SUBROUTINE                   ; A = 4 when player X pushes left, 8 for right
-  lda SWCHA
+  lda sticks
   eor #$FF
   cpx #0
   bne .r
@@ -3829,7 +3916,7 @@ CopyMe SUBROUTINE
   jsr Rnd
   jsr Rnd
   jsr Rnd
-  eor SWCHA
+  eor sticks
   and #3
   sta song,x
   dex
@@ -4031,7 +4118,7 @@ Start SUBROUTINE                   ; play the tune
   rts
 
 Push SUBROUTINE                    ; A = the way player X has newly pushed, 0 to 3, or minus for none
-  lda SWCHA
+  lda sticks
   eor #$FF
   cpx #0
   bne .r
@@ -4107,8 +4194,6 @@ Tick SUBROUTINE
   lda #6
   sta AUDF1
   rts
-Own
-  .byte RED,BLUE
 Home
   .byte 10,134
 
@@ -4505,355 +4590,6 @@ Warn                    ; how long before the end the wobble starts
 Brave                   ; how far past that the computer dares to go
   .byte 63,31,15
 
-; ---- Outbid. A jar is shown; each guesses in turn, and can see the guess before. Closest without going over. Two jars.
-Outbid SUBROUTINE
-  lda t
-  bne .on
-  jsr Clean
-  sta lots
-  sta lots+1
-  sta miss
-  sta miss+1
-  jsr NewLot
-.on
-  jsr Nods
-  lda part
-  cmp #P_ASK
-  beq .ask
-  cmp #P_TELL
-  beq .tell
-  dec ptime
-  bne .rts
-  lda #0
-  sta jshown
-  sta second
-  lda #P_ASK
-  sta part
-  jsr Turns
-.rts
-  clc
-  jmp ToDBack
-.tell
-  lda jshown            ; the recount, a row at a time
-  cmp jrows
-  beq .counted
-  dec ptime
-  bne .rts
-  clc
-  adc jseed
-  tax
-  lda seen
-  clc
-  adc Pops,x
-  adc Pops+32,x
-  sta seen
-  inc jshown
-  jsr Tick
-  lda #10
-  sta ptime
-  lda jshown
-  cmp jrows
-  bne .rts
-  jsr Closest
-  jmp .rts
-.counted
-  dec ptime
-  bne .rts
-  inc tnum
-  lda tnum
-  cmp #2
-  beq .end
-  jsr NewLot
-  jmp .rts
-.end                    ; most jars; if level, the least far out
-  ldx #1
-.e
-  lda miss,x
-  sta err,x
-  lda #99
-  sec
-  sbc lots,x
-  sta err+2,x
-  dex
-  bpl .e
-  sec
-  jmp ToDBack
-.ask
-  ldy level
-  lda GuessT,y
-  jsr BarStep
-  bcs .fix
-  ldx who
-  lda cpu,x
-  beq .human
-  lda usub              ; the computer turns it to its number
-  and #3
-  bne .rts
-  lda hits,x
-  cmp plan
-  beq .fix
-  lda #1
-  bcc .step
-  lda #$FF
-.step
-  jsr Count
-  jmp .rts
-.human
-  lda hit,x
-  bne .fix
-  lda SWCHA
-  eor #$FF
-  cpx #0
-  bne .r
-  lsr
-  lsr
-  lsr
-  lsr
-.r
-  and #3
-  cmp lastp             ; held: a pause, then quicker
-  beq .same
-  sta lastp
-  ldy #20
-  bne .go
-.same
-  dec rep
-  bne .rts2
-  ldy #4
-.go
-  sty rep
-  tay
-  lda UpDown,y
-  bne .step
-.rts2
-  jmp .rts
-.fix
-  ldx who
-  lda #12
-  sta nod,x
-  stx tmp
-  ldx #T_BLIP-2
-  jsr Say
-  lda second
-  bne .both
-  inc second
-  lda who
-  eor #1
-  sta who
-  jsr Turns
-  jmp .rts
-.both
-  lda #P_TELL
-  sta part
-  lda #0
-  sta seen
-  sta jshown
-  lda #40
-  sta ptime
-  jmp .rts
-
-NewLot SUBROUTINE
-  lda #P_PLAY
-  sta part
-  sta hits
-  sta hits+1
-  lda tnum              ; the other one goes first
-  and #1
-  sta who
-  jsr Rnd
-  and #31
-  sta jseed
-  jsr Rnd
-  jsr Rnd
-  jsr Rnd
-  ldy level
-  and Rows3,y
-  clc
-  adc Rows1,y
-  sta jrows
-  sta jshown
-  clc
-  adc jseed
-  tax
-  lda #0
-.sum
-  dex
-  clc
-  adc Pops,x
-  adc Pops+32,x
-  cpx jseed
-  bne .sum
-  sta jcount
-  lda Look,y
-  sta ptime
-  ldx #1
-.p
-  lda Own,x
-  sta pcol,x
-  lda Home,x
-  sta ppx,x
-  dex
-  bpl .p
-  rts
-
-Turns SUBROUTINE                   ; the next one to guess
-  lda #20
-  sta units
-  sta usub
-  sta rep
-  lda #$FF
-  sta lastp
-  ldx who
-  lda Own,x
-  sta pcol,x
-  txa
-  eor #1
-  tay
-  lda #GREY
-  sta pcol,y
-  lda second
-  beq .first
-  lda hits,y            ; start one above the other
-  cmp #99
-  bcc .above
-  lda #97
-.above
-  adc #1
-  bne .set
-.first
-  lda #20
-.set
-  sta hits,x
-  sty tmp2              ; what the computer thinks: a little under, more or less
-  jsr Rnd
-  ldy level
-  and Vague,y
-  clc
-  adc jcount
-  sec
-  sbc Under,y
-  bcc .one
-  bne .some
-.one
-  lda #1
-.some
-  ldy second
-  beq .plan
-  ldy tmp2
-  cmp hits,y
-  beq .less
-  bcc .plan
-  lda hits,y            ; more than the other guess: go one above it
-  adc #0                ; carry is set
-  bne .plan
-.less
-  sec
-  sbc #1
-  bne .plan
-  lda #2
-.plan
-  sta plan
-  rts
-
-Count SUBROUTINE                   ; move player X's guess by A, 1 to 99, and never the same as the other's
-  sta tmp
-  jsr .one
-  lda second
-  beq .ok
-  txa
-  eor #1
-  tay
-  lda hits,x
-  cmp hits,y
-  bne .ok
-  jsr .one
-  lda hits,x
-  cmp hits,y
-  bne .ok
-  lda tmp               ; at the end: back again
-  eor #$FF
-  clc
-  adc #1
-  sta tmp
-  jsr .one
-.ok
-  jmp Tick
-.one
-  lda hits,x
-  clc
-  adc tmp
-  beq .stop
-  cmp #100
-  bcs .stop
-  sta hits,x
-.stop
-  rts
-
-Closest SUBROUTINE
-  ldx #1
-.d
-  lda jcount
-  sec
-  sbc hits,x
-  bcs .under
-  lda miss,x            ; over
-  adc #40
-  sta miss,x
-  lda #$FF
-  bne .far
-.under
-  pha
-  clc
-  adc miss,x
-  sta miss,x
-  pla
-.far
-  sta cwait,x
-  lda #GREY
-  sta pcol,x
-  dex
-  bpl .d
-  lda #160
-  sta ptime
-  ldx #0
-  lda cwait
-  cmp cwait+1
-  bcc .won
-  inx
-  lda cwait+1
-  cmp #$FF
-  beq .nobody
-.won
-  inc lots,x
-  lda Own,x
-  sta pcol,x
-  lda #90
-  sta nod,x
-  lda jcount            ; cwait and seen share a byte
-  sta seen
-  ldx #T_HIT-2
-  jmp Say
-.nobody
-  lda jcount
-  sta seen
-  ldx #T_CLUNK-2
-  jmp Say
-UpDown
-  .byte 0,1,$FF,0
-GuessT                  ; frames to each step of the bar
-  .byte 20,15,10
-Look                    ; how long the jar shows
-  .byte 200,160,120
-Rows1                   ; how many rows of sweets: at least, and a random part
-  .byte 3,5,7
-Rows3
-  .byte 3,3,7
-Vague                   ; how far out the computer is
-  .byte 31,15,7
-Under
-  .byte 17,10,5
-  include "lots.inc"
-
 Second                  ; when the second and third sacks come, in steps of four and a quarter seconds
   .byte 3,2,1
 Third
@@ -4916,6 +4652,7 @@ SP SET SP+1
 ; ============================================================ the rules
   ORG $4000
   RORG $F000
+  ds 256                ; the extra memory is here
 
 Reset SUBROUTINE
   sei
@@ -4932,6 +4669,12 @@ Reset SUBROUTINE
   sta rnd
   lda #1
   sta level             ; normal
+  lda #0
+  ldx #127
+.extra
+  sta $1000,x
+  dex
+  bpl .extra
   lda #2
   sta many              ; ten games
   lda #$FF
@@ -4940,7 +4683,19 @@ Reset SUBROUTINE
 
 ; ------------------------------------------------------------ one TV frame
 Frame SUBROUTINE
-  lda #2
+  lda SWCHA             ; the second pair of sticks on a Quadtari: they have been switched on since the picture ended
+  sta tmp
+  lda #0
+  bit INPT5             ; Stella tells a joystick from paddles by a button read like this
+  bpl .down
+  lda #1
+.down
+  sta tmp2              ; bit 0 the right button, bit 7 the left, 1 when it is up
+  lda INPT4
+  and #$80
+  ora tmp2
+  sta tmp2
+  lda #2                ; and back to the first pair, three lines and more before they are read
   sta VBLANK
   sta WSYNC
   sta VSYNC
@@ -4955,8 +4710,8 @@ Frame SUBROUTINE
   lda #T_EARLY          ; the title starts higher up, on lines that are black anyway: it needs the time for its words
 .long
   sta TIM64T
-  jsr Sound
   jsr Buttons
+  jsr Sound
 .vb
   lda INTIM
   bne .vb
@@ -4968,15 +4723,17 @@ Frame SUBROUTINE
   jmp ToRPictures        ; draw this state's screen
 
 FrameBack SUBROUTINE               ; every screen comes back here
-  lda #2
   sta WSYNC
-  sta VBLANK
-  lda #35
+  ldy #35
   ldx state
   bne .long
-  lda #30               ; the title has five more lines of picture
+  ldy #30               ; the title has five more lines of picture
 .long
-  sta TIM64T
+  sty TIM64T
+  jsr Ports
+  sta quadt-WR
+  lda #$82              ; black, and the second pair of sticks
+  sta VBLANK
   jsr Random
   inc t
   bne .t
@@ -5009,11 +4766,11 @@ FrameBack SUBROUTINE               ; every screen comes back here
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
   .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
-  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyM-1],<[DoMore-1],<[DoMix-1]
+  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyM-1],<[DoMore-1],<[DoMix-1],<[DoNext-1],<[DoFour-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
   .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
-  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyM-1],>[DoMore-1],>[DoMix-1]
+  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyM-1],>[DoMore-1],>[DoMix-1],>[DoNext-1],>[DoFour-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -5025,11 +4782,97 @@ Random SUBROUTINE
   sta rnd
   rts
 
-Buttons SUBROUTINE                 ; now = down, hit = newly down
-  ldx #1
+Ports SUBROUTINE                   ; A = $F0 for a Quadtari on the left, $0F on the right: the first line of a port low, the second high
+  lda #0
+  bit INPT0
+  bmi .noleft
+  bit INPT1
+  bpl .noleft
+  lda #$F0
+.noleft
+  bit INPT2
+  bmi .noright
+  bit INPT3
+  bpl .noright
+  ora #$0F
+.noright
+  rts
+
+Buttons SUBROUTINE                 ; now = down, hit = newly down. tmp and tmp2 have the second pair of sticks
+  jsr Ports
+  and quadt
+  sta quad-WR
+  lda #0
+  bit INPT5
+  bpl .down
+  lda #1
+.down
+  sta cnt
+  lda INPT4
+  and #$80
+  ora cnt
+  sta g1                ; the first pair, the same way
+  sta cnt
+  lda SWCHA
+  sta sticks
+  lda tmp
+  sta sticksb-WR
+  lda state
+  cmp #S_FOUR           ; everybody at once
+  beq .first
+  lda pairn
+  beq .first
+  lda tmp2              ; the second pair are playing: their own sticks, or the first pair's handed over
+  eor cnt
+  and ownm
+  eor cnt
+  sta g1
+  lda tmp
+  eor sticks
+  and ownm
+  eor sticks
+  sta sticks
+.first
+  lda ownm
+  ldx state
+  beq .any
+  cpx #S_MIX
+  bne .own
+.any
+  lda quad              ; on the title and in YOUR MIX, any stick there is
+.own
+  eor #$FF
+  ora tmp2
+  sta pl
+  cpx #S_FOUR
+  bne .levers
+  lda ownm              ; two to a stick: one has the button, and any push of the lever is the other's
+  bmi .right
+  lda sticks
+  ora #$0F
+  cmp #$FF
+  beq .right
+  asl pl
+  lsr pl
+.right
+  lda ownm
+  lsr
+  bcs .levers
+  lda sticks
+  ora #$F0
+  cmp #$FF
+  beq .levers
+  lsr pl
+  asl pl
+.levers
+  ldx #3
 .b
-  lda INPT4,x
-  asl
+  txa
+  lsr
+  tay
+  lda g1,y
+  and SeatBit,x
+  cmp #1
   lda #0
   rol
   eor #1                ; 1 when pressed
@@ -5042,6 +4885,8 @@ Buttons SUBROUTINE                 ; now = down, hit = newly down
   dex
   bpl .b
   rts
+SeatBit
+  .byte $80,1,$80,1
 
 AnyHit SUBROUTINE                  ; not zero when somebody pressed, but not in the first third of a second
   lda t
@@ -5049,6 +4894,8 @@ AnyHit SUBROUTINE                  ; not zero when somebody pressed, but not in 
   bcc .none
   lda hit
   ora hit+1
+  ora hit+2
+  ora hit+3
   rts
 .none
   lda #0
@@ -5057,6 +4904,8 @@ AnyHit SUBROUTINE                  ; not zero when somebody pressed, but not in 
 Move SUBROUTINE                    ; sweets move one step a frame towards where they are going
   lda state
   cmp #S_MORE           ; these games use the bytes for something else
+  beq .rts
+  cmp #S_FOUR
   beq .rts
   ldx #1
 .m
@@ -5158,341 +5007,22 @@ T_N3 = . - Tunes
 T_BLIP = . - Tunes
   .byte 19,2, 0,0
 
-; ------------------------------------------------------------ the title and joining in
-GoTitle SUBROUTINE
-  lda #S_TITLE
-  jsr SetState
-  ldx #[cpu+1-joined]   ; joined and cpu
-.c
-  sta joined,x
-  dex
-  bpl .c
-  sta round
-  sta menu
-  sta played
-  sta played+1
-  sta golds
-  sta golds+1
-  sta silvers
-  sta silvers+1
-  sta points
-  sta points+1
-  sta y
-  sta y+1
-  sta ty
-  sta ty+1
-  sta hl
-  sta hr
-  sta tune
-  sta AUDV0
-  sta AUDV1
-  sta beatt
-  lda #0
-  sta clock
-  lda #20
-  sta len
-  rts
-
-DoTitle SUBROUTINE
-  jsr Choose
-  ldx #1
-.j
-  lda hit,x
-  beq .no
-  lda joined,x
-  bne .no
-  lda bag
-  cmp #YOURS
-  bne .join
-  lda joined            ; the first press on YOUR MIX opens it
-  ora joined+1
-  bne .join
-  jmp GoMix
-.join
-  inc joined,x
-  lda #1
-  sta t
-  lda #4
-  sta ty,x              ; hop
-  txa
-  pha
-  ldx #T_JOIN
-  jsr Play
-  pla
-  tax
-.no
-  lda y,x
-  cmp #4
-  bne .stay
-  lda #0
-  sta ty,x
-.stay
-  dex
-  bpl .j
-  lda joined
-  and joined+1
-  beq .wait
-  lda t                 ; both are in
-  cmp #45
-  bcc .done
-  jmp NewRound
-.wait
-  lda joined
-  ora joined+1
-  beq .done
-  lda t                 ; one is in: the bar shrinks, then the computer takes the other seat
-  cmp #14
-  bcc .done
-  lda #0
-  sta t
-  dec len
-  bne .done
-  ldx #0
-  lda joined
-  beq .seat
-  inx
-.seat
-  inc joined,x
-  inc cpu,x
-  lda #4
-  sta ty,x
-  ldx #T_JOIN
-  jmp Play
-.done
-  rts
-
-Pushed SUBROUTINE                  ; A = the levers newly pushed. SELECT is a push to the right, and leaves carry clear
-  lda SWCHB
-  lsr
-  lsr
-  lda SWCHA
-  eor #$FF
-  bcs .nosel
-  ora #$80
-.nosel
-  tay
-  eor beat
-  sty beat
-  and beat
-  rts
-
-Choose SUBROUTINE                  ; the lever, or SELECT, changes which games are played
-  jsr Pushed
-  beq .words
-  sta tmp
-  and #$33
-  bne .updown
-  bcs .side
-  lda #0
-  sta menu              ; SELECT is always the next bag
-.side
-  ldx menu
-  ldy Most,x
-  lda bag,x
-  tax
-  lda tmp
-  and #$88              ; right goes on, left goes back
-  jsr Turn
-  txa
-  ldx menu
-  sta bag,x
-  jmp .show
-.updown
-  ldy #3
-  ldx menu
-  lda tmp
-  and #$22              ; down is the next setting, up the one before
-  jsr Turn
-  stx menu
-.show
-  lda #128              ; show it for two seconds
-  sta clock
-  ldx #T_BLIP
-  jsr Play
-.words                  ; the first line is PRESS FIRE or the bag, the second how many or the level
-  inc clock
-  bmi .fresh
-  lda clock
-  and #64
-  beq .press
-.bag
-  ldy bag
-  ldx BagMsg,y
-  bne .first
-.fresh                  ; somebody is choosing: show what they are changing
-  lda menu
-  beq .bag
-.press
-  ldx #M_Press
-.first
-  stx msg1
-  lda clock
-  bpl .turns
-  ldx menu
-  dex
-  bpl .second
-.turns
-  asl
-  asl
-  rol
-  and #1                ; they take turns
-  tax
-.second                 ; X = 0 how many, 1 the level
-  txa
-  beq .many
-  ldy level
-  ldx LevelMsg,y
-  bne .set
-.many
-  ldx #M_Games
-.set
-  stx msg2
-  rts
-Most
-  .byte BAGS+GAMES,4,3
-; ------------------------------------------------------------ filling YOUR MIX
-GoMix SUBROUTINE
-  lda #0
-  sta y
-  sta ty
-  lda #200              ; the toffee is not in this picture
-  sta y+1
-  sta ty+1
-  ldx #GAMES            ; start at DONE when there is something in it from before
-  lda mix
-  ora mix+1
-  bne .cur
-  tax
-.cur
-  stx cur
-  lda #S_MIX
-  jsr SetState
-  jmp MixWords
-
-DoMix SUBROUTINE
-  jsr Pushed
-  and #$CC
-  beq .fire
-  ldy #GAMES+1
-  ldx cur
-  and #$88
-  jsr Turn
-  stx cur
-  ldx #T_BLIP
-  jsr Play
-.fire
-  lda y
-  cmp #4
-  bne .stay
-  lda #0
-  sta ty
-.stay
-  ldx #1
-  lda hit+1
-  bne .pressed
-  dex
-  lda hit
-  beq MixWords
-.pressed
-  ldy cur
-  cpy #GAMES
-  beq .done
-  lda #4                ; hop
-  sta ty
-  ldx #0
-  cpy #8
-  bcc .low
-  inx
-.low
-  lda mix,x             ; in or out
-  eor Bit,y
-  sta mix,x
-  and Bit,y
-  ldx #T_HIT
-  cmp #1
-  bcs .play
-  ldx #T_THROW
-.play
-  jsr Play
-  jmp MixWords
-.done
-  lda inbag
-  bne .go
-  sta cur               ; nothing in it: back to the first game
-  ldx #T_CLUNK
-  jsr Play
-  jmp MixWords
-.go
-  txa                   ; whoever said DONE has joined in
-  pha
-  jsr GoTitle
-  pla
-  tax
-  inc joined,x
-  inc t
-  lda #4
-  sta ty,x
-  ldx #T_JOIN
-  jsr Play
-  jmp Choose
-MixWords SUBROUTINE
-  lda #M_Fill
-  sta msg1
-  lda #0
-  sta inbag
-  ldx #1
-.byte
-  lda mix,x
-.bit
-  lsr
-  bcc .zero
-  inc inbag
-.zero
-  bne .bit
-  dex
-  bpl .byte
-  ldx cur
-  lda BagMsg+BAGS,x
-  sta msg2
-  lda Bit,x
-  cpx #GAMES
-  bcc .game
-  lda inbag             ; DONE is lit when there is something in the bag
-  bcs .lit
-.game
-  cpx #8
-  bcs .high
-  and mix
-  bcc .lit
-.high
-  and mix+1
-.lit
-  sta ticked
-  rts
-
-Turn SUBROUTINE                    ; X = one of Y choices, round and round: on when A is not zero, back when it is
-  sty tmp2
-  cmp #0
-  bne .on
-  dex
-  bpl .ok
-  ldx tmp2
-  dex
-  rts
-.on
-  inx
-  cpx tmp2
-  bcc .ok
-  ldx #0
-.ok
-  rts
-LevelMsg
-  .byte M_Easy,M_Normal,M_Hard
-BagMsg
-  .byte M_All,M_OneB,M_Heads,M_Hands,M_Mix,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid,M_Done
+; ------------------------------------------------------------ in the bank of the party's rules
+GoTitle
+  FARJ PGoTitle,6,R
+DoTitle
+  FARJ PTitle,6,R
+DoMix
+  FARJ PMix,6,R
+DoNext
+  FARJ PNext,6,R
+DoFour
+  FARJ Four,7,R
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
+  lda #0
+  sta heat-WR
   lda round
   inc round
   ldx bag
@@ -5599,6 +5129,9 @@ NewRound SUBROUTINE
 .plain
   lda #0
 .nth                    ; Hold it and How many? change with this: how often it has been played, or a surprise
+  sta nthgo-WR
+StartGame SUBROUTINE               ; and here again for the second pair
+  lda nthgo
   sta tmp2
   lda #0
   ldx #[clock+1-down]   ; down, let, held, clock
@@ -5610,6 +5143,19 @@ NewRound SUBROUTINE
   sta ty+1
   sta hl
   sta hr
+  lda four
+  beq .pair
+  lda game
+  cmp #4
+  bcs .pair
+  cmp #1                ; How many? is the same until it asks
+  beq .pair
+  tax
+  bne .go4
+  jsr HoldRound         ; the time and the kind of round are chosen as ever
+.go4
+  FARJ Go4,7,R
+.pair
   lda game
   beq HoldRound
   cmp #2
@@ -5641,8 +5187,6 @@ BagsOf
   .byte 1+2+4           ; Secret doors
   .byte 1+2             ; All together
   .byte 1+4             ; Outbid
-Rounds
-  .byte 3,5,10,15
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -5658,6 +5202,8 @@ HoldRound SUBROUTINE
   tax
   lda KindMsg,x
   sta msg2
+  lda heat              ; the second pair have the same time
+  bne .same
 .pick                   ; not the same twice
   jsr Random
   and #31
@@ -5668,6 +5214,7 @@ HoldRound SUBROUTINE
   cmp target
   beq .pick
   sta target
+.same
   lda #M_Seconds
   sta msg1
   lda #S_READY
@@ -5930,75 +5477,8 @@ Judge SUBROUTINE
   lda #S_REVEAL
   jmp SetState
 
-Places SUBROUTINE                  ; the smaller err wins; hands out the points, ends with A = 0
-  lda #1
-  sta place
-  sta place+1
-  lda err
-  cmp err+1
-  lda err+2
-  sbc err+3
-  bcs .notleft
-  dec place             ; the left is closer
-  bcc .placed
-.notleft
-  dec place+1
-  lda err
-  cmp err+1
-  bne .placed
-  lda err+2
-  cmp err+3
-  bne .placed
-  dec place             ; the same
-.placed
-  lda kind
-  cmp #K_OVER
-  bne .fine
-  ldx #1                ; going over is out
-.o
-  lda over,x
-  beq .in
-  lda #2
-  sta place,x
-.in
-  dex
-  bpl .o
-  lda place             ; the only one left in wins
-  eor place+1
-  cmp #3                ; one is second and the other is out
-  bne .fine
-  lda place
-  lsr
-  eor #1                ; 1 when the left is second, 0 when it is out
-  tax
-  lda #0
-  cpx #1
-  bne .right
-  sta place
-  beq .fine
-.right
-  sta place+1
-.fine
-  ldx #1
-.award
-  ldy place,x
-  lda points,x
-  clc
-  adc Worth,y
-  sta points,x
-  cpy #1
-  bcs .notgold
-  inc golds,x
-.notgold
-  bne .notsilver
-  inc silvers,x
-.notsilver
-  dex
-  bpl .award
-  lda #0
-  rts
-Worth
-  .byte 3,2,0
+Places
+  FARJ PPlaces,6,R
 
 ; ------------------------------------------------------------ the bars grow
 DoReveal SUBROUTINE
@@ -6182,6 +5662,10 @@ DoFall SUBROUTINE
   lsr
   cmp rows
   bcc .rts
+  lda four
+  beq .ask
+  FARJ Ask4,7,R
+.ask
   lda #20               ; time to answer: 20 steps of 24 frames
   sta len
   lda #24
@@ -6724,6 +6208,12 @@ DoBell SUBROUTINE
 .stay
   dex
   bpl .lose
+  sty tmp
+  lda pairn
+  asl
+  asl
+  adc tmp
+  tay
   ldx ShotMsg,y
   jmp Drawn
 .rts
@@ -6731,7 +6221,7 @@ DoBell SUBROUTINE
 Side
   .byte 1,2
 ShotMsg
-  .byte M_Nobody,M_LWins,M_TWins,M_Tie
+  .byte M_Nobody,M_LWins,M_TWins,M_Tie,M_Nobody,M_JWins,M_AWins,M_Tie
 
 Drawn SUBROUTINE                   ; X = what to say
   stx msg1
@@ -6813,7 +6303,14 @@ MoreBack
   jmp Podium
 
 ; ------------------------------------------------------------ the podium
+PodFinal
+  lda #S_FINAL
+  bne Podium2
 Podium SUBROUTINE                  ; place[] says who stands where
+  ldx four
+  beq Podium2
+  FARJ PPodium,6,R
+Podium2 SUBROUTINE
   jsr SetState
   sta y
   sta y+1
@@ -6869,6 +6366,10 @@ DoPodium SUBROUTINE
   rts
 
 Podiums SUBROUTINE
+  lda four
+  beq .two
+  FARJ PRise,6,R
+.two
   lda t
   and #3
   bne .risen
@@ -6931,27 +6432,7 @@ DoTable SUBROUTINE
   bne .go
   rts
 .go
-  ldx many
-  lda round
-  cmp Rounds,x
-  bcc .more
-  ldx #0                ; who is ahead: points, then golds
-  lda points
-  cmp points+1
-  bne .ahead
-  lda golds
-  cmp golds+1
-  beq .more             ; level: play another
-.ahead
-  lda #0
-  rol
-  sta place+1           ; carry set: the left is ahead
-  eor #1
-  sta place
-  lda #S_FINAL
-  jmp Podium
-.more
-  jmp NewRound
+  FARJ PTable,6,R
 
 RULESEND = .
   include "rules.inc"
@@ -6968,6 +6449,7 @@ RULESEND = .
 ; ============================================================ the words
   ORG $5000
   RORG $7000
+  ds 256                ; the extra memory is here
 Words SUBROUTINE
   lda MsgLo,x
   sta tmp
@@ -6991,19 +6473,2800 @@ Words SUBROUTINE
   .word WBoot
   .word WBoot
 
-; ============================================================ three empty banks, for the board
-  MAC EMPTY                        ; name, where it is in the file, where the console sees it
-  ORG {2}
-  RORG {3}
-  .byte 0
-  ORG {2}+$FA0
-  RORG {3}+$FA0
-  SWAPS {1}
-  ORG {2}+$FFC
-  RORG {3}+$FFC
-  .word {1}Boot
-  .word {1}Boot
+; ============================================================ the party's pictures: all four side by side
+  ORG $6000
+  RORG $5000
+  ds 256                ; the extra memory is here
+PlaceC SUBROUTINE                  ; the same as PlaceX, for this bank
+  sta WSYNC
+  sec
+.d
+  sbc #15
+  bcs .d
+  eor #7
+  asl
+  asl
+  asl
+  asl
+  sta HMP0,x
+  sta RESP0,x
+  sta WSYNC
+  rts
+
+; Each sprite is drawn twice on a line, 64 dots apart, and changes its picture and colour in between.
+fp        = chr         ; four pointers
+fc        = chr+8       ; four colours
+Place4 SUBROUTINE                  ; nine lines
+  lda #0
+  sta VDELP0
+  sta VDELP1
+  sta VDELBL
+  sta CTRLPF
+  lda #4
+  sta NUSIZ0
+  sta NUSIZ1
+  lda #25
+  ldx #0
+  jsr PlaceC
+  lda #58
+  inx
+  jsr PlaceC
+  sta WSYNC
+  sta HMOVE
+  ldx #3
+  ldy #6
+.p
+  lda #72
+  sec
+  sbc feet,x
+  sta fp,y
+  txa
+  clc
+  adc tmp2              ; which set of pictures
+  sta fp+1,y
+  dey
+  dey
+  dex
+  bpl .p
+  sta WSYNC
+  sta HMCLR
+  rts
+
+  ALIGN 128
+Draw4 SUBROUTINE                   ; Y+1 lines
+.l
+  sta WSYNC
+  lda (fp),y
+  sta GRP0
+  lda fc
+  sta COLUP0
+  lda (fp+2),y
+  sta GRP1
+  lda fc+1
+  sta COLUP1
+  lda (fp+4),y
+  ldx fc+2
+  sta GRP0
+  stx COLUP0
+  lda (fp+6),y
+  ldx fc+3
+  sta GRP1
+  stx COLUP1
+  dey
+  bpl .l
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta GRP0
+  rts
+
+FootTitle SUBROUTINE               ; the four seats, grey until somebody has them
+  lda #>Small0
+  sta tmp2
+  jsr Place4
+  ldx #3
+.c
+  lda Colour4,x
+  ldy joined,x
+  bne .in
+  lda #GREY
+.in
+  sta fc,x
+  dex
+  bpl .c
+  sta WSYNC
+  lda #SKY
+  sta COLUBK
+  ldy #TITLETALL
+  jsr Draw4
+  FARJ TitleEnd,0,X
+Colour4
+  .byte RED,BLUE,GREEN,YELLOW
+
+FootStage SUBROUTINE               ; the podium: each on a step of their own colour
+  lda #>Step0
+  sta tmp2
+  jsr Place4
+  lda #8                ; the winner's shine takes longer to work out: always wait the same
+  sta TIM64T
+  ldx #3
+.c
+  lda Colour4,x
+  sta fc,x
+  ldy rank,x            ; the winner shines
+  bne .dull
+  lda t
+  cmp #56
+  bcc .dull
+  lsr
+  lsr
+  and #6
+  tay
+  lda fc,x
+  and #$F0
+  ora Shine,y
+  sta fc,x
+.dull
+  dex
+  bpl .c
+.w
+  lda INTIM
+  bne .w
+  ldx #SKIP_PODIUM
+.g
+  sta WSYNC
+  dex
+  bne .g
+  lda #SKY
+  ldy state
+  cpy #S_FINAL
+  bne .sky
+  lda t                 ; the sky changes colour for the champion
+  asl
+  and #$F0
+  ora #$0C
+.sky
+  sta WSYNC
+  sta COLUBK
+  ldy #95
+  jsr Draw4
+  jmp ToXGround
+Shine
+  .byte $06,0,$08,0,$0A,0,$08
+SKIP_PODIUM = 1
+TITLETALL = 59
+; ---- a game that all four play at once: a number over each, a bar, and the sweets below it
+np        = buf         ; four pointers to the numbers
+fb        = buf+8       ; and one to the potato, or to the sky
+  MAC LINE4                        ; one line of four pictures, from these pointers
+  lda ({1}),y
+  sta GRP0
+  lda fc
+  sta COLUP0
+  lda ({1}+2),y
+  sta GRP1
+  lda fc+1
+  sta COLUP1
+  lda ({1}+4),y
+  ldx fc+2
+  sta GRP0
+  stx COLUP0
+  lda ({1}+6),y
+  ldx fc+3
+  sta GRP1
+  stx COLUP1
   ENDM
-  EMPTY X,$6000,$5000
-  EMPTY Y,$7000,$3000
-  EMPTY Z,$8000,$1000
+FootFour SUBROUTINE
+  lda bx4
+  ldx #4
+  jsr PlaceC
+  ldx #>Small0
+  lda look
+  and #$60
+  beq .small
+  ldx #>Step0
+.small
+  stx tmp2
+  jsr Place4
+  lda #11
+  sta TIM64T
+  ldx #3
+.c
+  lda Colour4,x
+  ldy dim,x
+  beq .lit
+  lda #GREY
+.lit
+  sta fc,x
+  dex
+  bpl .c
+  jsr NumSet
+  lda #<Line4
+  ldy #>Line4
+  bit look
+  bvs .fb
+  lda #90               ; no potato
+  ldy by4
+  cpy #100
+  bcs .none
+  lda #72
+  sbc by4               ; carry is clear: one lower
+.none
+  ldy #>Ball4
+.fb
+  sta fb
+  sty fb+1
+.w
+  lda INTIM
+  bne .w
+  sta WSYNC
+  sta WSYNC
+  lda sky4
+  sta WSYNC
+  sta COLUBK
+  sta WSYNC
+  jsr Num4
+  ldx barl
+  lda #$31
+  sta CTRLPF
+  lda #WHITE
+  sta COLUPF
+  sta WSYNC
+  lda Mid0,x
+  sta PF0
+  lda Mid1,x
+  sta PF1
+  lda Mid2,x
+  sta PF2
+  sta WSYNC
+  sta WSYNC
+  ldx #POTATO
+  lda beatt             ; it glows with each tick
+  beq .dull
+  ldx #GOLD
+.dull
+  sta WSYNC
+  lda #0
+  sta PF0
+  sta PF1
+  sta PF2
+  stx COLUPF
+  ldy #69
+  bit look
+  bvs .line
+  jsr DrawBall
+  jmp ToXGround
+.line
+  jsr DrawLine
+  jmp ToXGround
+
+NumSet SUBROUTINE                  ; where each number is
+  ldx #3
+  ldy #6
+.n
+  lda #100
+  bit look
+  bpl .blank
+  lda num,x
+.blank
+  pha
+  and #15
+  sta tmp
+  asl
+  asl
+  adc tmp
+  adc #168
+  sta np,y
+  pla
+  lsr
+  lsr
+  lsr
+  lsr
+  clc
+  adc #>Small0
+  sta np+1,y
+  dey
+  dey
+  dex
+  bpl .n
+  rts
+
+FootCount SUBROUTINE               ; How many?: what each has guessed, under the recount
+  lda #>Small0
+  sta tmp2
+  jsr Place4
+  lda #7
+  sta TIM64T
+  jsr NumSet
+  ldx #3
+.c
+  lda count             ; a guess lights up when the count gets there
+  cmp num,x
+  lda Dim4,x
+  bcc .dim
+  lda Lit4,x
+.dim
+  sta fc,x
+  dex
+  bpl .c
+.w
+  lda INTIM
+  bne .w
+  jsr Num4
+  ldx #COUNTGAP
+.g
+  sta WSYNC
+  dex
+  bne .g
+  ldy #24
+  jsr Draw4
+  ldx #4
+.e
+  sta WSYNC
+  dex
+  bne .e
+  jmp ToXRules
+Dim4
+  .byte $42,$82,$C2,$14
+Lit4
+  .byte $4A,$8C,$CA,$1E
+COUNTGAP = 8
+
+  ALIGN 256
+Num4 SUBROUTINE                    ; seventeen lines
+  ldy #4
+.l
+  REPEAT 3
+  sta WSYNC
+  LINE4 np
+  REPEND
+  dey
+  bpl .l
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta GRP0
+  sta WSYNC
+  rts
+DrawBall SUBROUTINE                ; Y+1 lines
+.l
+  sta WSYNC
+  lda (fb),y
+  sta ENABL
+  LINE4 fp
+  dey
+  bpl .l
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta GRP0
+  sta ENABL
+  rts
+DrawLine SUBROUTINE
+.l
+  sta WSYNC
+  lda (fb),y
+  sta COLUBK
+  LINE4 fp
+  dey
+  bpl .l
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  sta GRP0
+  rts
+
+FootTable SUBROUTINE               ; one player's medals: a thin row of squares for each kind
+  lda #0
+  sta CTRLPF
+  sta bar
+  sta bar+1
+  sta bar+5
+  ldy #0
+.kind
+  sty row
+  lda MedalCol,y
+  sta COLUPF
+  tya
+  asl
+  asl
+  ora g1
+  tax
+  ldy golds,x
+  cpy #10
+  bcc .fit
+  ldy #9
+.fit
+  lda Row2,y
+  sta bar+2
+  lda Row3,y
+  sta bar+3
+  lda Row4,y
+  sta bar+4
+  ldx #3
+  jsr BandC
+  ldy row
+  iny
+  cpy #3
+  bne .kind
+  FARJ TableBack,0,X
+MedalCol
+  .byte GOLD,SILVER,BRONZE
+Row2                    ; up to nine squares, from under the first letter
+  .byte $00,$04,$14,$54,$54,$54,$54,$54,$54,$54
+Row3
+  .byte $00,$00,$00,$00,$10,$50,$50,$50,$50,$50
+Row4
+  .byte $00,$00,$00,$00,$00,$00,$80,$A0,$A8,$AA
+
+BandC SUBROUTINE                    ; X lines of bar[], six playfield bytes, on their own
+.b
+  sta WSYNC
+  lda bar
+  sta PF0
+  lda bar+1
+  sta PF1
+  lda bar+2
+  sta PF2
+  nop
+  nop
+  nop
+  nop
+  lda bar+3
+  sta PF0
+  nop
+  nop
+  lda bar+4
+  sta PF1
+  nop
+  nop
+  lda bar+5
+  sta PF2
+  dex
+  bne .b
+  sta WSYNC
+  lda #0
+  sta PF0
+  sta PF1
+  sta PF2
+  rts
+
+  include "small.inc"
+  ECHO "Party pictures: bytes free", [$5FA0 - .]d
+  ORG $6FA0
+  RORG $5FA0
+  SWAPS X
+  ORG $6FFC
+  RORG $5FFC
+  .word XBoot
+  .word XBoot
+
+; ============================================================ the party's rules: the title, joining in, YOUR MIX, the medals, and Outbid
+  ORG $7000
+  RORG $3000
+  ds 256                ; the extra memory is here
+YSay SUBROUTINE                    ; Y = tune - 2: it starts with the next frame. X stays
+  sty tune
+  lda #1
+  sta tunet
+  rts
+YBack SUBROUTINE                   ; everything here that the first rules call ends with this
+  ldx #3
+  jmp YFar
+
+LoadPair SUBROUTINE                ; the pair who are playing: their sweets, colours and names
+  ldx #45
+  lda pairn
+  bne .b
+.a
+  lda PairA,x
+  sta LollyG-WR,x
+  dex
+  bpl .a
+  bmi .cpu
+.b
+  lda PairB,x
+  sta LollyG-WR,x
+  dex
+  bpl .b
+.cpu
+  lda pairn
+  asl
+  tax
+  lda cpus,x
+  sta cpu
+  lda cpus+1,x
+  sta cpu+1
+  rts
+
+; ---- the title
+PGoTitle
+  jsr GoTitleY
+  jmp YBack
+GoTitleY SUBROUTINE
+  lda #0
+  sta state
+  sta t
+  ldx #[heat-golds]     ; the medals, who has joined, and the pairs
+.c
+  sta golds-WR,x
+  dex
+  bpl .c
+  ldx #3
+.f
+  sta hop-WR,x
+  sta feet,x
+  dex
+  bpl .f
+  sta round
+  sta menu
+  sta played
+  sta played+1
+  sta y
+  sta y+1
+  sta ty
+  sta ty+1
+  sta hl
+  sta hr
+  sta tune
+  sta AUDV0
+  sta AUDV1
+  sta beatt
+  sta anyin
+  sta clock
+  lda #20
+  sta len
+  jmp LoadPair
+
+PTitle SUBROUTINE
+  jsr Choose
+  lda len
+  beq .count            ; the seats are taken
+  ldx #3
+.j
+  lda hit,x
+  beq .no
+  lda joined,x
+  bne .no
+  lda bag
+  cmp #YOURS
+  bne .join
+  lda anyin             ; the first press on YOUR MIX opens it
+  bne .join
+  jmp GoMix
+.join
+  cpx #2
+  bcc .in
+  lda ownm              ; the third or fourth stick of a Quadtari
+  ora Nib-2,x
+  sta ownm-WR
+.in
+  jsr Join
+.no
+  dex
+  bpl .j
+.count
+  ldx #3                ; everyone who has just joined hops
+.h
+  lda hop,x
+  beq .z
+  sec
+  sbc #1
+  sta hop-WR,x
+.z
+  tay
+  lda HopL,y
+  sta feet,x
+  dex
+  bpl .h
+  lda anyin
+  beq .done
+  lda len
+  beq .start
+  lda t                 ; the bar shrinks, then the computer takes the empty seats
+  cmp #14
+  bcc .done
+  lda #0
+  sta t
+  dec len
+  bne .done
+  jsr Seats
+.done
+  jmp YBack
+.start
+  lda t
+  cmp #45
+  bcc .done
+  FARJ NewRound,3,Y
+HopL
+  .byte 0,3,6,9,11,12,12,11,9,6,3
+Nib
+  .byte $F0,$0F
+UpBit
+  .byte $10,$01
+DownBit
+  .byte $20,$02
+
+Join SUBROUTINE                    ; seat X is taken
+  lda #1
+  sta joined-WR,x
+  sta anyin
+  lda #10
+  sta hop-WR,x
+  ldy #T_JOIN-2
+  jsr YSay
+  lda #0
+  sta t
+  ldy #20               ; how long to wait for the others
+  lda joined
+  and joined+1
+  beq .set
+  ldy #8                ; both sticks are in: a moment for a friend
+  lda joined+2
+  and joined+3
+  beq .set
+  ldy #2                ; full
+.set
+  sty len
+  rts
+
+Seats SUBROUTINE                   ; two play, or four
+  lda #45
+  sta t
+  ldx #1
+  lda joined+2
+  ora joined+3
+  beq .s
+  sta four-WR
+  ldx #3
+.s
+  lda joined,x
+  bne .n
+  lda #1
+  sta joined-WR,x
+  sta cpus-WR,x
+  lda #10
+  sta hop-WR,x
+  lda #0
+  sta t
+  ldy #T_JOIN-2
+  jsr YSay
+.n
+  dex
+  bpl .s
+  jmp LoadPair
+
+Pushed SUBROUTINE                  ; A = the levers newly pushed. SELECT is a push to the right, and leaves carry clear
+  lda SWCHB
+  lsr
+  lsr
+  lda sticks
+  eor #$FF
+  bcs .nosel
+  ora #$80
+.nosel
+  tay
+  eor beat
+  sty beat
+  and beat
+  rts
+
+Choose SUBROUTINE                  ; the lever, or SELECT, changes which games are played
+  jsr Pushed
+  bne .new
+  jmp .words
+.new
+  sta tmp
+  and #$33
+  bne .updown
+  bcs .side
+  lda #0
+  sta menu              ; SELECT is always the next bag
+.side
+  ldx menu
+  ldy Most,x
+  lda bag,x
+  tax
+  lda tmp
+  and #$88              ; right goes on, left goes back
+  jsr Turn
+  txa
+  ldx menu
+  sta bag,x
+  jmp .show
+.updown
+  lda anyin
+  beq .menu
+  lda len
+  beq .words
+  ldx #1                ; once you are in, up is a friend on the same stick, and down is without
+.fr
+  lda joined,x
+  beq .nf
+  lda tmp
+  and UpBit,x
+  beq .down
+  lda joined+2,x
+  bne .nf
+  lda Nib,x
+  eor #$FF
+  and ownm
+  sta ownm-WR
+  inx
+  inx
+  jsr Join
+  dex
+  dex
+  bpl .nf
+.down
+  lda tmp
+  and DownBit,x
+  beq .nf
+  lda ownm              ; not somebody with a stick of their own
+  and Nib,x
+  bne .nf
+  sta joined+2-WR,x
+.nf
+  dex
+  bpl .fr
+  bmi .words
+.menu
+  ldy #3
+  ldx menu
+  lda tmp
+  and #$22              ; down is the next setting, up the one before
+  jsr Turn
+  stx menu
+.show
+  lda #128              ; show it for two seconds
+  sta clock
+  ldy #T_BLIP-2
+  jsr YSay
+.words                  ; the first line is PRESS FIRE or the bag, the second how many or the level
+  inc clock
+  bmi .fresh
+  lda clock
+  and #64
+  beq .press
+.bag
+  ldy bag
+  ldx BagMsg,y
+  bne .first
+.fresh                  ; somebody is choosing: show what they are changing
+  lda menu
+  beq .bag
+.press
+  ldx #M_Press
+  lda anyin
+  beq .first
+  lda joined+2
+  and joined+3
+  bne .first
+  ldx #M_Share
+.first
+  stx msg1
+  lda clock
+  bpl .turns
+  ldx menu
+  dex
+  bpl .second
+.turns
+  asl
+  asl
+  rol
+  and #1                ; they take turns
+  tax
+.second                 ; X = 0 how many, 1 the level
+  txa
+  beq .many
+  ldy level
+  ldx LevelMsg,y
+  bne .set
+.many
+  ldx #M_Games
+.set
+  stx msg2
+  rts
+Most
+  .byte BAGS+GAMES,4,3
+; ------------------------------------------------------------ filling YOUR MIX
+GoMix SUBROUTINE
+  lda #0
+  sta y
+  sta ty
+  sta t
+  lda #200              ; the toffee is not in this picture
+  sta y+1
+  sta ty+1
+  ldx #GAMES            ; start at DONE when there is something in it from before
+  lda mix
+  ora mix+1
+  bne .cur
+  tax
+.cur
+  stx cur
+  lda #S_MIX
+  sta state
+  jsr MixWords
+  jmp YBack
+
+PMix SUBROUTINE
+  jsr Pushed
+  and #$CC
+  beq .fire
+  ldy #GAMES+1
+  ldx cur
+  and #$88
+  jsr Turn
+  stx cur
+  ldy #T_BLIP-2
+  jsr YSay
+.fire
+  lda y
+  cmp #4
+  bne .stay
+  lda #0
+  sta ty
+.stay
+  ldx #3
+.who
+  lda hit,x
+  bne .pressed
+  dex
+  bpl .who
+  bmi .words
+.pressed
+  ldy cur
+  cpy #GAMES
+  beq .done
+  lda #4                ; hop
+  sta ty
+  ldx #0
+  cpy #8
+  bcc .low
+  inx
+.low
+  lda mix,x             ; in or out
+  eor YBit,y
+  sta mix,x
+  and YBit,y
+  ldy #T_HIT-2
+  cmp #1
+  bcs .play
+  ldy #T_THROW-2
+.play
+  jsr YSay
+.words
+  jsr MixWords
+  jmp YBack
+.done
+  lda inbag
+  bne .go
+  sta cur               ; nothing in it: back to the first game
+  ldy #T_CLUNK-2
+  jsr YSay
+  jmp .words
+.go
+  stx tmp               ; whoever said DONE has joined in
+  jsr GoTitleY
+  ldx tmp
+  cpx #2
+  bcc .main
+  lda ownm
+  ora Nib-2,x
+  sta ownm-WR
+.main
+  jsr Join
+  jsr Choose
+  jmp YBack
+MixWords SUBROUTINE
+  lda #M_Fill
+  sta msg1
+  lda #0
+  sta inbag
+  ldx #1
+.byte
+  lda mix,x
+.bit
+  lsr
+  bcc .zero
+  inc inbag
+.zero
+  bne .bit
+  dex
+  bpl .byte
+  ldx cur
+  lda BagMsg+BAGS,x
+  sta msg2
+  lda YBit,x
+  cpx #GAMES
+  bcc .game
+  lda inbag             ; DONE is lit when there is something in the bag
+  bcs .lit
+.game
+  cpx #8
+  bcs .high
+  and mix
+  bcc .lit
+.high
+  and mix+1
+.lit
+  sta ticked
+  rts
+
+Turn SUBROUTINE                    ; X = one of Y choices, round and round: on when A is not zero, back when it is
+  sty tmp2
+  cmp #0
+  bne .on
+  dex
+  bpl .ok
+  ldx tmp2
+  dex
+  rts
+.on
+  inx
+  cpx tmp2
+  bcc .ok
+  ldx #0
+.ok
+  rts
+LevelMsg
+  .byte M_Easy,M_Normal,M_Hard
+BagMsg
+  .byte M_All,M_OneB,M_Heads,M_Hands,M_Mix,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid,M_Done
+YBit
+  .byte 1,2,4,8,16,32,64,128,1,2,4,8
+
+; ------------------------------------------------------------ who won: the smaller err is better
+PPlaces SUBROUTINE                 ; ends with A = 0. With four playing the first pair's results wait for the second's
+  lda pairn
+  asl
+  tax
+  ldy #0
+.s
+  lda err,y
+  sta errl-WR,x
+  lda err+2,y
+  sta errh-WR,x
+  lda kind
+  cmp #K_OVER
+  bne .in
+  lda over,y            ; going over is out
+  beq .in
+  lda #$FF
+  sta errh-WR,x
+.in
+  inx
+  iny
+  cpy #2
+  bne .s
+  lda four
+  bne .back             ; there is no time left for four in this frame: the podium does it
+  jsr Rank
+  jsr Award
+  lda rank
+  sta place
+  lda rank+1
+  sta place+1
+.back
+  lda #0
+  jmp YBack
+Award SUBROUTINE                   ; medals and points for the cnt who play
+  ldx cnt
+  dex
+.award
+  ldy rank,x
+  lda cnt
+  cmp #2
+  bne .all
+  cpy #2                ; of two, one who is out has nothing
+  bne .all
+  iny
+.all
+  cpy #3
+  beq .none
+  lda points,x
+  clc
+  adc Worth,y
+  sta points-WR,x
+  stx tmp
+  tya
+  asl
+  asl
+  adc tmp
+  tay
+  lda golds,y           ; gold, silver and bronze, four of each
+  adc #1
+  sta golds-WR,y
+.none
+  dex
+  bpl .award
+  rts
+Worth
+  .byte 3,2,1
+
+Rank SUBROUTINE                    ; rank[] = how many did better; $FF is out. cnt = how many play
+  ldx #2
+  lda four
+  beq .two
+  ldx #4
+.two
+  stx cnt
+  dex
+.i
+  lda #0
+  sta tmp2
+  ldy cnt
+  dey
+.j
+  lda errl,y
+  cmp errl,x
+  lda errh,y
+  sbc errh,x
+  bcs .no
+  inc tmp2
+.no
+  dey
+  bpl .j
+  lda errh,x
+  cmp #$FF
+  bne .ok
+  lda cnt
+  lsr
+  adc #1                ; the last place: 2 of two, 3 of four
+  sta tmp2
+.ok
+  lda tmp2
+  sta rank-WR,x
+  dex
+  bpl .i
+  rts
+
+; ------------------------------------------------------------ four players: after a game, the other pair's go, or the podium
+PPodium SUBROUTINE
+  lda heat
+  bne Medalled
+  lda #1
+  sta heat-WR
+  lda pairn
+  eor #1
+  sta pairn-WR
+  lda #0
+  sta t
+  sta y
+  sta y+1
+  sta ty
+  sta ty+1
+  sta hl
+  sta hr
+  lda #80
+  sta bx
+  lda #1                ; grey until they have the stick
+  sta down
+  sta down+1
+  lda #M_Next
+  sta msg1
+  lda #M_Press
+  sta msg2
+  lda #S_NEXT
+  sta state
+  jmp YBack
+Medalled SUBROUTINE
+  lda #S_PODIUM
+  sta state
+  lda #0
+  sta t
+  ldx #3
+.f
+  sta feet,x
+  dex
+  bpl .f
+  lda #M_Blank
+  sta msg1
+  sta msg2
+  jmp YBack
+ToPodium SUBROUTINE                ; A = the state. rank[] says who stands where
+  sta state
+  lda #0
+  sta t
+  ldx #3
+  ldy #M_Nobody
+.f
+  sta feet,x
+  lda rank,x
+  bne .n
+  cpy #M_Nobody
+  beq .first
+  ldy #M_Tie
+  bne .n
+.first
+  ldy WinMsg,x
+.n
+  lda #0
+  dex
+  bpl .f
+  sty msg1
+  lda #M_Blank
+  sta msg2
+  rts
+WinMsg
+  .byte M_LWins,M_TWins,M_JWins,M_AWins
+
+PNext SUBROUTINE                   ; the next pair press when they are ready
+  lda t
+  cmp #1
+  bne .on
+  jsr LoadPair
+  ldx #1
+.c
+  lda cpu,x
+  eor #1
+  sta down,x
+  dex
+  bpl .c
+  jmp YBack
+.on
+  ldx #1
+.p
+  lda y,x
+  cmp #4
+  bne .stay
+  lda #0
+  sta ty,x
+.stay
+  lda down,x
+  beq .n
+  lda t                 ; not the last press of the game before
+  cmp #20
+  bcc .n
+  lda hit,x
+  beq .n
+  lda #0
+  sta down,x
+  lda #4
+  sta ty,x
+  ldy #T_JOIN-2
+  jsr YSay
+.n
+  dex
+  bpl .p
+  lda down
+  ora down+1
+  bne .wait
+  inc wait              ; both are ready
+  lda wait
+  cmp #45
+  bcc .rts
+  FARJ StartGame,3,Y
+.wait
+  lda #0
+  sta wait
+.rts
+  jmp YBack
+
+PRise SUBROUTINE                   ; the four steps rise
+  lda state
+  cmp #S_PODIUM
+  bne .up
+  lda t                 ; but first, who did best?
+  cmp #2
+  beq .medals
+  bcs .up
+  jsr Rank
+  jmp YBack
+.medals
+  lda #4
+  sta cnt
+  jsr Award
+  lda #S_PODIUM
+  ldy t
+  sty tmp2
+  jsr ToPodium
+  lda tmp2
+  sta t
+  jmp YBack
+.up
+  ldx #3
+.p
+  ldy rank,x
+  lda feet,x
+  cmp Rise,y
+  bcs .top
+  inc feet,x
+.top
+  dex
+  bpl .p
+  lda t
+  cmp #56
+  bne .notyet
+  ldy #T_SAD-2
+  ldx #3
+.w
+  lda rank,x
+  bne .nw
+  ldy #T_WIN-2
+.nw
+  dex
+  bpl .w
+  jsr YSay
+.notyet
+  jmp YBack
+Rise
+  .byte 44,29,14,0
+
+PTable SUBROUTINE                  ; after the medals: another game, or the champion
+  ldx many
+  lda round
+  cmp Rounds,x
+  bcc .more
+  ldx #3                ; who is ahead: points, then golds
+.e
+  lda #99
+  sec
+  sbc points,x
+  sta errh-WR,x
+  lda #99
+  sec
+  sbc golds,x
+  sta errl-WR,x
+  dex
+  bpl .e
+  jsr Rank
+  ldx cnt
+  dex
+  ldy #0
+.c
+  lda rank,x
+  bne .n
+  iny
+.n
+  dex
+  bpl .c
+  dey
+  bne .more             ; level: play another
+  lda four
+  bne .four
+  lda rank
+  sta place
+  lda rank+1
+  sta place+1
+  FARJ PodFinal,3,Y
+.four
+  lda #S_FINAL
+  jsr ToPodium
+  jmp YBack
+.more
+  FARJ NewRound,3,Y
+Rounds
+  .byte 3,5,10,15
+
+  MAC PAIRA
+  .byte RED,BLUE,<StripL,<StripT,RED,RED+4,BLUE,BLUE+4,M_Lolly,M_Toffee,$42,$82,$4A,$8C
+  ENDM
+  MAC PAIRB
+  .byte GREEN,YELLOW,<StripJ,<StripA,GREEN,GREEN+4,YELLOW,YELLOW+4,M_Jelly,M_Allsort,$C2,$14,$CA,$1E
+  ENDM
+  include "pairs.inc"
+
+; ------------------------------------------------------------ what Outbid needs from the other games
+YRnd SUBROUTINE
+  lda rnd
+  lsr
+  bcc .r
+  eor #$B4
+.r
+  sta rnd
+  rts
+YNods SUBROUTINE
+  ldx #1
+.n
+  lda nod,x
+  beq .nn
+  dec nod,x
+.nn
+  dex
+  bpl .n
+  rts
+YBarStep SUBROUTINE                ; A = frames to each step of the bar. Carry set when time is up
+  dec usub
+  bne .no
+  sta usub
+  dec units
+  bne .no
+  sec
+  rts
+.no
+  clc
+  rts
+YClean SUBROUTINE                  ; the first frame
+  lda #0
+  sta hits
+  sta hits+1
+  sta tnum
+  sta nod
+  sta nod+1
+  rts
+YTick SUBROUTINE
+  lda #2
+  sta beatt
+  lda #4
+  sta AUDC1
+  lda #6
+  sta AUDF1
+  rts
+YHome
+  .byte 10,134
+
+; ---- Outbid. A jar is shown; each guesses in turn, and can see the guess before. Closest without going over. Two jars.
+Outbid SUBROUTINE
+  lda t
+  bne .on
+  jsr YClean
+  sta lots
+  sta lots+1
+  sta miss
+  sta miss+1
+  jsr NewLot
+.on
+  jsr YNods
+  lda part
+  cmp #P_ASK
+  beq .ask
+  cmp #P_TELL
+  beq .tell
+  dec ptime
+  bne .rts
+  lda #0
+  sta jshown
+  sta second
+  lda #P_ASK
+  sta part
+  jsr Turns
+.rts
+  clc
+  jmp ToYBack
+.tell
+  lda jshown            ; the recount, a row at a time
+  cmp jrows
+  beq .counted
+  dec ptime
+  bne .rts
+  clc
+  adc jseed
+  tax
+  lda seen
+  clc
+  adc Pops,x
+  adc Pops+32,x
+  sta seen
+  inc jshown
+  jsr YTick
+  lda #10
+  sta ptime
+  lda jshown
+  cmp jrows
+  bne .rts
+  jsr Closest
+  jmp .rts
+.counted
+  dec ptime
+  bne .rts
+  inc tnum
+  lda tnum
+  cmp #2
+  beq .end
+  jsr NewLot
+  jmp .rts
+.end                    ; most jars; if level, the least far out
+  ldx #1
+.e
+  lda miss,x
+  sta err,x
+  lda #99
+  sec
+  sbc lots,x
+  sta err+2,x
+  dex
+  bpl .e
+  sec
+  jmp ToYBack
+.ask
+  ldy level
+  lda GuessT,y
+  jsr YBarStep
+  bcs .fix
+  ldx who
+  lda cpu,x
+  beq .human
+  lda usub              ; the computer turns it to its number
+  and #3
+  bne .rts
+  lda hits,x
+  cmp plan
+  beq .fix
+  lda #1
+  bcc .step
+  lda #$FF
+.step
+  jsr Count
+  jmp .rts
+.human
+  lda hit,x
+  bne .fix
+  lda sticks
+  eor #$FF
+  cpx #0
+  bne .r
+  lsr
+  lsr
+  lsr
+  lsr
+.r
+  and #3
+  cmp lastp             ; held: a pause, then quicker
+  beq .same
+  sta lastp
+  ldy #20
+  bne .go
+.same
+  dec rep
+  bne .rts2
+  ldy #4
+.go
+  sty rep
+  tay
+  lda UpDown,y
+  bne .step
+.rts2
+  jmp .rts
+.fix
+  ldx who
+  lda #12
+  sta nod,x
+  stx tmp
+  ldy #T_BLIP-2
+  jsr YSay
+  lda second
+  bne .both
+  inc second
+  lda who
+  eor #1
+  sta who
+  jsr Turns
+  jmp .rts
+.both
+  lda #P_TELL
+  sta part
+  lda #0
+  sta seen
+  sta jshown
+  lda #40
+  sta ptime
+  jmp .rts
+
+NewLot SUBROUTINE
+  lda #P_PLAY
+  sta part
+  sta hits
+  sta hits+1
+  lda tnum              ; the other one goes first
+  and #1
+  sta who
+  jsr YRnd
+  and #31
+  sta jseed
+  jsr YRnd
+  jsr YRnd
+  jsr YRnd
+  ldy level
+  and Rows3,y
+  clc
+  adc Rows1,y
+  sta jrows
+  sta jshown
+  clc
+  adc jseed
+  tax
+  lda #0
+.sum
+  dex
+  clc
+  adc Pops,x
+  adc Pops+32,x
+  cpx jseed
+  bne .sum
+  sta jcount
+  lda Look,y
+  sta ptime
+  ldx #1
+.p
+  lda Own,x
+  sta pcol,x
+  lda YHome,x
+  sta ppx,x
+  dex
+  bpl .p
+  rts
+
+Turns SUBROUTINE                   ; the next one to guess
+  lda #20
+  sta units
+  sta usub
+  sta rep
+  lda #$FF
+  sta lastp
+  ldx who
+  lda Own,x
+  sta pcol,x
+  txa
+  eor #1
+  tay
+  lda #GREY
+  sta pcol,y
+  lda second
+  beq .first
+  lda hits,y            ; start one above the other
+  cmp #99
+  bcc .above
+  lda #97
+.above
+  adc #1
+  bne .set
+.first
+  lda #20
+.set
+  sta hits,x
+  sty tmp2              ; what the computer thinks: a little under, more or less
+  jsr YRnd
+  ldy level
+  and Vague,y
+  clc
+  adc jcount
+  sec
+  sbc Under,y
+  bcc .one
+  bne .some
+.one
+  lda #1
+.some
+  ldy second
+  beq .plan
+  ldy tmp2
+  cmp hits,y
+  beq .less
+  bcc .plan
+  lda hits,y            ; more than the other guess: go one above it
+  adc #0                ; carry is set
+  bne .plan
+.less
+  sec
+  sbc #1
+  bne .plan
+  lda #2
+.plan
+  sta plan
+  rts
+
+Count SUBROUTINE                   ; move player X's guess by A, 1 to 99, and never the same as the other's
+  sta tmp
+  jsr .one
+  lda second
+  beq .ok
+  txa
+  eor #1
+  tay
+  lda hits,x
+  cmp hits,y
+  bne .ok
+  jsr .one
+  lda hits,x
+  cmp hits,y
+  bne .ok
+  lda tmp               ; at the end: back again
+  eor #$FF
+  clc
+  adc #1
+  sta tmp
+  jsr .one
+.ok
+  jmp YTick
+.one
+  lda hits,x
+  clc
+  adc tmp
+  beq .stop
+  cmp #100
+  bcs .stop
+  sta hits,x
+.stop
+  rts
+
+Closest SUBROUTINE
+  ldx #1
+.d
+  lda jcount
+  sec
+  sbc hits,x
+  bcs .under
+  lda miss,x            ; over
+  adc #40
+  sta miss,x
+  lda #$FF
+  bne .far
+.under
+  pha
+  clc
+  adc miss,x
+  sta miss,x
+  pla
+.far
+  sta cwait,x
+  lda #GREY
+  sta pcol,x
+  dex
+  bpl .d
+  lda #160
+  sta ptime
+  ldx #0
+  lda cwait
+  cmp cwait+1
+  bcc .won
+  inx
+  lda cwait+1
+  cmp #$FF
+  beq .nobody
+.won
+  inc lots,x
+  lda Own,x
+  sta pcol,x
+  lda #90
+  sta nod,x
+  lda jcount            ; cwait and seen share a byte
+  sta seen
+  ldy #T_HIT-2
+  jmp YSay
+.nobody
+  lda jcount
+  sta seen
+  ldy #T_CLUNK-2
+  jmp YSay
+UpDown
+  .byte 0,1,$FF,0
+GuessT                  ; frames to each step of the bar
+  .byte 20,15,10
+Look                    ; how long the jar shows
+  .byte 200,160,120
+Rows1                   ; how many rows of sweets: at least, and a random part
+  .byte 3,5,7
+Rows3
+  .byte 3,3,7
+Vague                   ; how far out the computer is
+  .byte 31,15,7
+Under
+  .byte 17,10,5
+  include "lots.inc"
+
+  ECHO "Party rules: bytes free", [$3FA0 - .]d
+  ORG $7FA0
+  RORG $3FA0
+  SWAPS Y
+  .byte "QUADTARI"      ; Stella looks for this, and plugs one in
+  ORG $7FFC
+  RORG $3FFC
+  .word YBoot
+  .word YBoot
+
+; ============================================================ the games all four play at once: Hold it, the answers of How many?, Hot potato and Shoot-out
+  ORG $8000
+  RORG $1000
+  ds 256                ; the extra memory is here
+ZRnd SUBROUTINE
+  lda rnd
+  lsr
+  bcc .r
+  eor #$B4
+.r
+  sta rnd
+  rts
+ZSay SUBROUTINE                    ; Y = tune - 2: it starts with the next frame. X stays
+  sty tune
+  lda #1
+  sta tunet
+  rts
+ZTick SUBROUTINE
+  lda #2
+  sta beatt
+  lda #8
+  sta AUDC1
+  lda #4
+  sta AUDF1
+  rts
+ZBack SUBROUTINE
+  ldx #3
+  jmp ZFar
+Finish4                            ; errl and errh are done: the podium
+  lda #1                ; there is no second pair to wait for
+  sta heat-WR
+  FARJ PPodium,6,Z
+
+Four SUBROUTINE
+  ldx part4
+  lda FourHi,x
+  pha
+  lda FourLo,x
+  pha
+  rts
+FourLo
+  .byte <[HReady-1],<[HHold-1],<[HShow-1],<[SReady-1],<[SWait-1],<[SBell-1],<[SShot-1],<[PReady-1],<[PPass-1],<[PBang-1],<[Asking-1]
+FourHi
+  .byte >[HReady-1],>[HHold-1],>[HShow-1],>[SReady-1],>[SWait-1],>[SBell-1],>[SShot-1],>[PReady-1],>[PPass-1],>[PBang-1],>[Asking-1]
+H_READY = 0
+H_HOLD = 1
+H_SHOW = 2
+F_READY = 3
+F_WAIT = 4
+F_BELL = 5
+F_SHOT = 6
+F_HOT = 7
+F_PASS = 8
+F_BANG = 9
+F_ASK = 10
+HANG4 = 46
+SUNK = <-12
+ARRIVE = 26             ; the potato, on somebody's head
+
+Phase SUBROUTINE                   ; A = what happens next
+  sta part4
+  lda #0
+  sta t
+  rts
+
+Ease SUBROUTINE                    ; every sweet goes towards where it is going, two lines a frame
+  ldx #3
+.p
+  lda aim,x
+  sec
+  sbc feet,x
+  beq .n
+  bmi .down
+  inc feet,x
+  lsr
+  beq .n
+  inc feet,x
+  bne .n
+.down
+  dec feet,x
+  cmp #$FF
+  beq .n
+  dec feet,x
+.n
+  dex
+  bpl .p
+  rts
+
+Clear4 SUBROUTINE                  ; a clean screen for all four
+  lda #0
+  ldx #3
+.c
+  sta aim,x
+  sta feet,x
+  sta flag,x
+  sta num,x
+  sta dim-WR,x
+  dex
+  bpl .c
+  sta barl
+  sta t
+  lda #SKY
+  sta sky4-WR
+  lda #100
+  sta by4
+  lda #80
+  sta bx4
+  lda #S_FOUR
+  sta state
+  rts
+
+Go4 SUBROUTINE                     ; the game begins
+  jsr Clear4
+  ldx game
+  beq .hold
+  lda #$80
+  sta look-WR
+  dex
+  dex
+  beq .hot
+  lda #0
+  sta draws4
+  lda #M_Shoot
+  sta msg1
+  lda #M_Wait
+  sta msg2
+  lda #F_READY
+  bne .set
+.hold
+  lda #20               ; the bar they hang from
+  sta barl
+  lda #0
+  sta look-WR
+  lda #H_READY
+  beq .set
+.hot
+  jsr ZRnd
+  and #3                ; anybody may start
+  sta holder4
+  lda #M_Hot
+  sta msg1
+  lda #M_Pass
+  sta msg2
+  lda #F_HOT
+.set
+  sta part4
+  jmp ZBack
+
+; ---- Hold it
+HReady SUBROUTINE
+  jsr Ease
+  lda t                 ; HOLD FIRE takes turns with the name of the round
+  and #32
+  bne .name
+  lda #M_Fire
+  bne .set
+.name
+  ldx kind
+  lda KindMsg4,x
+.set
+  sta msg2
+  ldx #3
+.p
+  lda cpus,x
+  beq .human
+  lda t
+  cmp #40
+  lda #0
+  rol                   ; the computer takes hold after a moment
+  bpl .on
+.human
+  lda now,x
+  beq .on
+  lda flag,x            ; a button still down from before does not count
+  ora hit,x
+.on
+  sta flag,x
+  tay
+  beq .floor
+  ldy #HANG4
+.floor
+  sty aim,x
+  dex
+  bpl .p
+  lda flag
+  and flag+1
+  and flag+2
+  and flag+3
+  bne .start
+  lda t                 ; keep the words taking turns
+  cmp #255
+  bne .rts
+  lda #64
+  sta t
+.rts
+  jmp ZBack
+.start                  ; everyone is holding: the clock starts
+  lda #0
+  sta clk
+  sta clk+1
+  sta goal
+  sta goal+1
+  ldx #3
+.f
+  sta flag,x
+  dex
+  bpl .f
+  ldx target            ; the time in frames
+.g
+  lda goal
+  clc
+  adc #60
+  sta goal
+  bcc .h
+  inc goal+1
+.h
+  dex
+  bne .g
+  ldx #3
+.plan                   ; the computer aims at the time, give or take
+  jsr ZRnd
+  jsr ZRnd
+  jsr ZRnd
+  and #127
+  sec
+  sbc #64               ; about a second either way
+  ldy kind
+  cpy #K_OVER
+  bne .any
+  sbc #30               ; and careful when it must not go over
+.any
+  ldy #0
+  cmp #0
+  bpl .plus
+  dey
+.plus
+  clc
+  adc goal
+  sta planl-WR,x
+  tya
+  adc goal+1
+  sta planh-WR,x
+  dex
+  bpl .plan
+  lda #M_Holding
+  sta msg2
+  lda #60
+  sta beat
+  ldy #T_GO-2
+  jsr ZSay
+  lda #H_HOLD
+  jsr Phase
+  jmp ZBack
+KindMsg4
+  .byte M_Fire,M_Hidden,M_Over
+
+HHold SUBROUTINE
+  jsr Ease
+  inc clk
+  bne .c
+  inc clk+1
+.c
+  dec beat              ; a beat that is never quite a second
+  bne .nobeat
+  jsr ZRnd
+  and #31
+  clc
+  adc #44
+  sta beat
+  jsr ZTick
+.nobeat
+  ldx #3
+.p
+  lda flag,x
+  bne .next
+  lda clk+1             ; nobody can hold for ever: 68 seconds
+  cmp #16
+  bcs .drop
+  lda cpus,x
+  beq .human
+  lda clk
+  cmp planl,x
+  lda clk+1
+  sbc planh,x
+  bcc .next
+  bcs .drop
+.human
+  lda now,x
+  bne .next
+.drop
+  lda clk
+  sta timel-WR,x
+  lda clk+1
+  sta timeh-WR,x
+  inc flag,x
+  lda kind
+  cmp #K_HIDDEN
+  beq .next             ; in a hidden round nothing shows and nothing sounds
+  lda #0
+  sta aim,x
+  ldy #T_DROP-2
+  jsr ZSay
+.next
+  dex
+  bpl .p
+  lda flag
+  and flag+1
+  and flag+2
+  and flag+3
+  bne .all
+  sta t
+.wait
+  jmp ZBack
+.all
+  ldx #3
+  lda #0
+.down
+  sta aim,x
+  dex
+  bpl .down
+  lda t
+  cmp #50
+  bcc .wait
+  ldx #3                ; how far off is each?
+.j
+  lda timel,x
+  sec
+  sbc goal
+  sta errl-WR,x
+  lda timeh,x
+  sbc goal+1
+  sta errh-WR,x
+  bcs .over
+  lda #0
+  sec
+  sbc errl,x
+  sta errl-WR,x
+  lda #0
+  sbc errh,x
+  sta errh-WR,x
+  jmp .nj
+.over
+  ora errl,x
+  beq .nj               ; exactly right
+  lda kind
+  cmp #K_OVER
+  bne .nj
+  lda #$FF              ; out
+  sta errh-WR,x
+.nj
+  lda #0
+  sta flag,x
+  sta feet,x
+  dex
+  bpl .j
+  lda #$40              ; columns, and a line at the true time
+  sta look-WR
+  lda #0
+  sta barl
+  lda #M_Blank
+  sta msg2
+  lda #2
+  sta beat
+  lda #H_SHOW
+  jsr Phase
+  jmp ZBack
+
+HShow SUBROUTINE                   ; the columns climb, and each stops where that player let go. The line is 30 up
+  lda t
+  cmp #30
+  bcc .rts
+  dec beat
+  bne .rts
+  lda #3
+  sta beat
+  lda target            ; one line is 2 frames for each second asked for
+  asl
+  sta tmp
+  ldy #0
+  ldx #3
+.p
+  lda flag,x
+  bne .n
+  lda timel,x
+  sec
+  sbc tmp
+  sta tmp2
+  lda timeh,x
+  sbc #0
+  bcc .stop
+  sta timeh-WR,x
+  lda tmp2
+  sta timel-WR,x
+  iny
+  lda feet,x
+  cmp #45
+  bcs .n
+  inc feet,x
+  bne .n
+.stop
+  inc flag,x
+  lda errh,x            ; out: grey
+  cmp #$FF
+  bne .n
+  lda #1
+  sta dim-WR,x
+.n
+  dex
+  bpl .p
+  tya
+  beq .stopped
+  lda #40
+  sta t
+  lda tune
+  bne .rts
+  ldy #T_BLIP-2
+  jsr ZSay
+.rts
+  jmp ZBack
+.stopped
+  lda t
+  cmp #200
+  bcs .go
+  cmp #70
+  bcc .rts
+  lda hit
+  ora hit+1
+  ora hit+2
+  ora hit+3
+  beq .rts2
+.go
+  jmp Finish4
+.rts2
+  lda #1                ; look for a press every frame
+  sta beat
+  jmp ZBack
+
+; ---- Shoot-out: three points for the first, two and one for the next
+draws4    = bx4
+bell4     = goal
+half4     = goal+1
+clunk4    = clk
+SReady SUBROUTINE
+  lda t
+  cmp #120
+  bcs NewDraw4
+  jmp ZBack
+NewDraw4 SUBROUTINE
+  lda #0
+  sta clunk4
+  ldx #3
+.c
+  sta aim,x
+  sta flag,x
+  sta dim-WR,x
+  dex
+  bpl .c
+  jsr ZRnd
+  jsr ZRnd
+  and #127              ; two to six seconds
+  clc
+  adc #60
+  sta bell4
+  lda #2
+  sta half4
+  jsr ZRnd
+  ldx level
+  cmp Odds4,x
+  bcs .true
+  jsr ZRnd              ; a false bell, a half to a second and a half before the real one
+  and #31
+  clc
+  adc #15
+  sta clunk4
+.true
+  ldx #3
+.r
+  jsr ZRnd              ; how soon the computer will press
+  jsr ZRnd
+  jsr ZRnd
+  and #15
+  clc
+  ldy level
+  adc React4,y
+  sec
+  sbc draws4            ; a little quicker each draw
+  sbc draws4
+  sta planl-WR,x
+  dex
+  bpl .r
+  lda #M_Shoot
+  sta msg1
+  lda #M_Draw4
+  sta msg2
+  lda #F_WAIT
+  jsr Phase
+  jmp ZBack
+Odds4                   ; how often there is a false bell, out of 256
+  .byte 30,80,140
+React4                  ; how fast the computer is, in sixtieths
+  .byte 32,24,18
+
+SWait SUBROUTINE
+  jsr Ease
+  lda t                 ; a finger still coming down from the last draw
+  cmp #10
+  bcc .count
+  ldx #3
+.p
+  lda flag,x
+  ora cpus,x
+  bne .n
+  lda hit,x
+  beq .n
+  lda #2                ; too early: down through the floor
+  sta flag,x
+  sta dim-WR,x
+  lda #SUNK
+  sta aim,x
+  ldy #T_DROP-2
+  jsr ZSay
+.n
+  dex
+  bpl .p
+  lda flag
+  and flag+1
+  and flag+2
+  and flag+3
+  beq .count
+  lda #M_Early          ; all of them: nobody has it
+  sta msg1
+  jmp Shot4
+.count
+  dec half4
+  bne .rts
+  lda #2
+  sta half4
+  dec bell4
+  beq .ring
+  lda bell4
+  cmp clunk4
+  bne .rts
+  ldy #T_CLUNK-2
+  jsr ZSay
+.rts
+  jmp ZBack
+.ring
+  ldy #T_BELL-2
+  jsr ZSay
+  lda #M_Now
+  sta msg1
+  lda #WHITE            ; the bell is a flash too
+  sta sky4-WR
+  lda #F_BELL
+  jsr Phase
+  jmp ZBack
+
+SBell SUBROUTINE
+  jsr Ease
+  lda t
+  cmp #10
+  bne .flash
+  lda #SKY
+  sta sky4-WR
+.flash
+  ldx #3
+.p
+  lda flag,x
+  bne .n
+  lda cpus,x
+  beq .human
+  lda planl,x
+  cmp t
+  beq .yes
+  bne .n
+.human
+  lda hit,x
+  beq .n
+.yes
+  lda t
+  sta timel-WR,x
+  lda #1
+  sta flag,x
+  lda #10               ; hooray
+  sta aim,x
+.n
+  dex
+  bpl .p
+  lda flag
+  beq .wait
+  lda flag+1
+  beq .wait
+  lda flag+2
+  beq .wait
+  lda flag+3
+  bne .over
+.wait
+  lda t
+  cmp #90               ; long enough
+  bcs .over
+  jmp ZBack
+.over
+  lda #SKY
+  sta sky4-WR
+  lda #M_Nobody
+  sta msg1
+  ldx #3
+.s
+  lda flag,x
+  cmp #2                ; the early ones stay down
+  beq .ns
+  lda #0
+  sta aim,x
+  lda flag,x
+  beq .ns
+  lda #3                ; less one for everybody who was quicker
+  sta tmp
+  ldy #3
+.o
+  lda flag,y
+  cmp #1
+  bne .no
+  lda timel,y
+  cmp timel,x
+  bcs .no
+  dec tmp
+.no
+  dey
+  bpl .o
+  lda num,x
+  clc
+  adc tmp
+  sta num,x
+  lda tmp
+  cmp #3
+  bne .ns
+  lda #12               ; the first of them hops
+  sta aim,x
+  ldy #M_Tie
+  lda msg1
+  cmp #M_Nobody
+  bne .msg
+  ldy Win4,x
+.msg
+  sty msg1
+.ns
+  dex
+  bpl .s
+Shot4
+  inc draws4
+  lda #F_SHOT
+  jsr Phase
+  jmp ZBack
+Win4
+  .byte M_LWins,M_TWins,M_JWins,M_AWins
+
+SShot SUBROUTINE
+  jsr Ease
+  lda t
+  cmp #14
+  bne .on
+  ldx #3                ; down again, but not the ones who were early
+.p
+  lda aim,x
+  bmi .n
+  lda #0
+  sta aim,x
+.n
+  dex
+  bpl .p
+.on
+  lda t
+  cmp #100
+  bcs .go
+  jmp ZBack
+.go
+  lda draws4
+  cmp #DRAWS
+  bcs .done
+  jmp NewDraw4
+.done                   ; most points wins
+  ldx #3
+.e
+  lda #99
+  sec
+  sbc num,x
+  sta errh-WR,x
+  lda #0
+  sta errl-WR,x
+  dex
+  bpl .e
+  jmp Finish4
+
+; ---- Hot potato
+fuse4     = goal
+fsub4     = goal+1
+tick4     = clk
+step4     = clk+1       ; dots a frame across, and which way
+last4     = target      ; how the holder's lever was
+PReady SUBROUTINE
+  jsr OnHead
+  lda t
+  cmp #120
+  bcs NewPot4
+  jmp ZBack
+NewPot4 SUBROUTINE
+  jsr ZRnd
+  jsr ZRnd
+  and #63
+  ldx level
+  clc
+  adc Fuse4,x
+  sta fuse4
+  lda #4
+  sta fsub4
+  lda #30
+  sta tick4
+  lda #0
+  sta fly4
+  ldx #3
+.c
+  sta aim,x
+  sta dim-WR,x
+  dex
+  bpl .c
+  jsr Caught
+  ldy #T_GO-2
+  jsr ZSay
+  lda #M_Hot
+  sta msg1
+  lda #M_Bangs4
+  sta msg2
+  lda #F_PASS
+  jsr Phase
+  jmp ZBack
+Caught SUBROUTINE                  ; the holder has it: a moment before it can go again
+  ldx level
+  lda Keep4,x
+  sta wait4
+  jsr ZRnd
+  and Think4,x
+  clc
+  adc #3
+  sta think4
+  lda #$FF              ; a lever held from before does not count
+  sta last4
+OnHead SUBROUTINE
+  ldx holder4
+  lda feet,x
+  clc
+  adc #ARRIVE
+  sta by4
+  lda SeatX,x
+  sta bx4
+  rts
+SeatX
+  .byte 27,59,91,123
+Fuse4                   ; the shortest fuse, 4, 3 and 2 seconds; up to 4 more
+  .byte 60,45,30
+Keep4                   ; how long before it can be passed on
+  .byte 15,30,45
+Uneven4                 ; how uneven the ticking is
+  .byte 3,15,31
+Think4                  ; how long the computer dithers
+  .byte 63,31,15
+Arc4
+  .byte 3,8,12,15,18,20,22,23,23,22,20,18,15,12,8,3
+
+PPass SUBROUTINE
+  jsr Ease
+  dec fsub4
+  bne .burning
+  lda #4
+  sta fsub4
+  dec fuse4
+  bne .burning
+  jmp Bang4
+.burning
+  dec tick4             ; faster and faster, but never evenly
+  bne .notick
+  lda fuse4
+  lsr
+  lsr
+  adc #7
+  sta tmp
+  jsr ZRnd
+  ldx level
+  and Uneven4,x
+  clc
+  adc tmp
+  sta tick4
+  jsr ZTick
+.notick
+  ldx holder4
+  ldy fly4
+  beq .held
+  lda bx4               ; in the air
+  clc
+  adc step4
+  sta bx4
+  lda Arc4-1,y
+  adc #ARRIVE
+  sta by4
+  dec fly4
+  bne .rts
+  lda #4                ; caught: a little hop
+  sta aim,x
+  jsr Caught
+  jmp ZBack
+.held
+  lda feet,x
+  cmp #4
+  bne .down
+  lda #0
+  sta aim,x
+.down
+  jsr OnHead
+  jsr Want4
+  lda wait4
+  beq .can
+  dec wait4
+  jmp ZBack
+.can
+  lda cpus,x
+  beq .human
+  dec think4
+  bne .rts
+  jsr ZRnd              ; the computer picks anybody
+  and #3
+  cmp #3
+  bcc .third
+  lda #1
+.third
+  sec                   ; one, two or three along
+  bcs .along
+.human
+  tya
+  bmi .rts
+  clc
+.along
+  stx tmp
+  adc tmp
+  and #3
+  tay
+  lda #0
+  sta aim,x
+  sty holder4
+  tya                   ; 32 dots for each place, in 16 frames
+  sec
+  sbc tmp
+  asl
+  sta step4
+  lda #16
+  sta fly4
+  ldy #T_THROW-2
+  jsr ZSay
+.rts
+  jmp ZBack
+
+Want4 SUBROUTINE                   ; Y = how many places along player X throws it, minus for not yet. X stays
+  ldy #1                ; the button: the next one along
+  lda hit,x
+  bne .rts
+  lda ownm              ; with a stick of your own, push: left, right, or up or down for the one opposite
+  cpx #2
+  bcs .far
+  and Mine4,x
+  bne .own              ; the friend has a stick
+  lda joined+2,x
+  bne .no               ; two to a stick
+.own
+  lda sticks
+  jmp .lever
+.far
+  and Mine4,x
+  beq .no
+  lda sticksb
+.lever
+  eor #$FF
+  cpx #1
+  beq .low
+  cpx #3
+  beq .low
+  lsr
+  lsr
+  lsr
+  lsr
+.low
+  and #15
+  pha
+  eor last4
+  sta tmp
+  pla
+  sta last4
+  and tmp               ; newly pushed
+  tay
+  lda Places4,y
+  tay
+.rts
+  rts
+.no
+  ldy #$FF
+  rts
+Mine4
+  .byte $F0,$0F,$F0,$0F
+Places4                 ; up and down are the one opposite, left the one before, right the next
+  .byte $FF,2,2,2,3,3,3,3,1,1,1,1,1,1,1,1
+
+Bang4 SUBROUTINE
+  ldx holder4
+  inc num,x
+  lda #1                ; covered in soot
+  sta dim-WR,x
+  lda #GOLD             ; one flash
+  sta sky4-WR
+  lda #100
+  sta by4
+  lda #0
+  sta tune
+  sta AUDV0
+  ldx #3
+.a
+  sta aim,x
+  dex
+  bpl .a
+  ldx holder4
+  lda #24               ; up in the air
+  sta aim,x
+  lda #8
+  sta AUDC1
+  lda #40
+  sta beatt
+  lda #M_Bang
+  sta msg1
+  lda #F_BANG
+  jsr Phase
+  jmp ZBack
+
+PBang SUBROUTINE
+  jsr Ease
+  lda t                 ; the noise gets lower
+  lsr
+  adc #6
+  cmp #32
+  bcs .quiet
+  sta AUDF1
+.quiet
+  lda t
+  cmp #8
+  bne .dark
+  lda #SKY
+  sta sky4-WR
+.dark
+  cmp #14
+  bne .up
+  ldx holder4
+  lda #0
+  sta aim,x
+.up
+  lda t
+  cmp #100
+  bcs .on
+  jmp ZBack
+.on
+  lda num
+  clc
+  adc num+1
+  adc num+2
+  adc num+3
+  cmp #BANGS
+  bcs .done
+  jmp NewPot4
+.done                   ; fewest bangs wins
+  ldx #3
+.e
+  lda num,x
+  sta errl-WR,x
+  lda #0
+  sta errh-WR,x
+  dex
+  bpl .e
+  jmp Finish4
+
+; ---- How many?: the answers
+Ask4 SUBROUTINE
+  jsr Clear4
+  lda #$20
+  sta look-WR
+  lda #20               ; time to answer: 20 steps of 24 frames
+  sta barl
+  lda #24
+  sta beat
+  ldx shape
+  lda AskMsg4,x
+  sta msg2
+  lda #M_How
+  sta msg1
+  ldx #3
+.p
+  jsr ZRnd
+  jsr ZRnd
+  jsr ZRnd
+  and #63
+  ora #64
+  sta planl-WR,x
+  dex
+  bpl .p
+  ldy #T_JOIN-2
+  jsr ZSay
+  lda #F_ASK
+  sta part4
+  jmp ZBack
+AskMsg4
+  .byte 0,M_AskStar,M_AskBall,M_AskSquare
+
+Asking SUBROUTINE
+  jsr Ease
+  ldx #3
+.p
+  lda cpus,x
+  beq .human
+  lda t
+  cmp planl,x
+  bne .next
+  jsr ZRnd
+  jsr ZRnd
+  and #7
+  tay
+  lda CpuOff4,y
+  clc
+  adc answer
+  bne .guess
+.human
+  lda hit,x
+  beq .next
+  lda flag,x
+  cmp #99
+  bcs .next
+  adc #1
+.guess
+  sta flag,x
+  lda #6                ; the one steady mark: a step up
+  sta aim,x
+.next
+  dex
+  bpl .p
+  dec beat
+  bne .rts
+  lda #24
+  sta beat
+  dec barl
+  beq .over
+  ldy #M_How            ; HOW MANY and TAP FIRE take turns
+  ldx barl
+  dex
+  txa
+  and #4
+  beq .set
+  ldy #M_Tap
+.set
+  sty msg1
+.rts
+  jmp ZBack
+.over
+  ldx #3
+.e
+  lda flag,x
+  sta num,x
+  sec
+  sbc answer
+  bcs .plus
+  eor #$FF
+  adc #1
+.plus
+  sta errl-WR,x
+  lda #0
+  sta errh-WR,x
+  sta feet,x
+  dex
+  bpl .e
+  sta pos
+  sta pos+1
+  sta frac
+  sta count
+  sta t
+  lda #1                ; there is no second pair to wait for
+  sta heat-WR
+  lda #$80
+  sta look-WR
+  lda #4
+  sta speed
+  ldx shape
+  lda ShapeBit4,x
+  sta shown
+  lda #S_COUNT
+  sta state
+  jmp ZBack
+CpuOff4
+  .byte 0,1,-1,0,2,-2,1,-1
+ShapeBit4
+  .byte 1,2,4,8
+
+  ECHO "Four at once: bytes free", [$1FA0 - .]d
+  ORG $8FA0
+  RORG $1FA0
+  SWAPS Z
+  ORG $8FFC
+  RORG $1FFC
+  .word ZBoot
+  .word ZBoot

@@ -62,10 +62,6 @@ ShelfB
   .byte $00,$00,$00,$01,$00,$00,$00,$80,$00,$00,$00,$00
 Shelf
   .byte $C0,$6D,$6D,$B0,$B6,$1B
-LollyG ; feet first
-  .byte $66,$24,$24,$18,$7E,$DB,$18,$3C,$7E,$C3,$BD,$FF,$DB,$DB,$7E,$3C
-ToffeeG ; feet first
-  .byte $66,$24,$24,$24,$81,$C3,$FF,$66,$5A,$7E,$5A,$5A,$FF,$C3,$81,$00
 Logo0 ; last row first
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 Logo1 ; last row first

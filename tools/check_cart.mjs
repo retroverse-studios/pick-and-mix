@@ -22,7 +22,7 @@ if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL = 6, SOON = 7, FALL = 8, ASK = 9, COUNT = 10, HOT = 11, PASS = 12, BANG = 13, SHOOT = 14, WAIT = 15, BELL = 16, SHOT = 17, READYM = 18, MORE = 19;
 
-async function console_() {
+async function console_(quad) {
   const board = new Board(Config.create({ tvMode: 0 }), await new Factory().createCartridge(rom));
   const video = board.getVideoOutput(), bus = board.getBus(), w = video.getWidth(), h = video.getHeight();
   const c = { frames: 0, odd: [], last: null };
@@ -34,7 +34,7 @@ async function console_() {
     if (c.frames > 60 && n !== 262) c.odd.push([c.frames, n, c.get('state')]);
   });
   c.get = (n, i = 0) => bus.peek(sym.get(n) + i);
-  c.set = (n, v, i = 0) => bus.write(sym.get(n) + i, v);
+  c.set = (n, v, i = 0) => { const a = sym.get(n) + i; bus.write(a >= 0x1080 ? a - 128 : a, v); };      // the cartridge's own memory is written 128 lower
   const pads = [board.getJoystick0(), board.getJoystick1()];
   c.fire = (p, on) => pads[p].getFire().toggle(on);
   c.push = (p, way, on) => pads[p][{ left: 'getLeft', right: 'getRight', up: 'getUp', down: 'getDown' }[way]]().toggle(on);
@@ -51,6 +51,18 @@ async function console_() {
   let on = 0, was = 0, lit = 0; c.sync = [];
   const tia = board._tia, write = tia.write.bind(tia);
   tia.write = (a, v) => { const r = a & 63; if (r === 0) { if (v & 2 && !on) { c.sync.push([line - was, lit, c.get('state')]); was = line; } on = v & 2; } else if (r === 1 && !(v & 2)) lit = line - was; return write(a, v); };
+  // a Quadtari in both ports: sticks 2 and 3 are read while bit 7 of VBLANK is on, and the first line of each port is low, the second high
+  let second = 0, since = 0; const far = [{}, {}], pia = board._pia, readTia = tia.read.bind(tia), readPia = pia.read.bind(pia), low = tia.write;
+  tia.write = (a, v) => { if ((a & 63) === 1 && (v >> 7) !== second) { second = v >> 7; since = line; } return low(a, v); };
+  if (quad) {
+    tia.read = (a) => { const r = a & 15, v = readTia(a);
+      if (r >= 8 && r < 12) return (v & 127) | (!second && r & 1 && (r < 10 || quad !== 'left') ? 128 : 0);
+      if (r === 12 || r === 13) { if (line - since < 1) throw new Error('a button read too soon after changing sticks'); return second && (r === 12 || quad !== 'left') ? (v & 127) | (far[r - 12].fire ? 0 : 128) : v; }
+      return v; };
+    pia.read = (a) => { if ((a & 0x287) !== 0x280 || !second) return readPia(a); if (line - since < 1) throw new Error('the levers read too soon after changing sticks');
+      const right = quad === 'left' ? readPia(a) & 15 : -1, both = 255 ^ [0, 1].reduce((n, p) => n | ['up', 'down', 'left', 'right'].reduce((m, w, i) => m | (far[p][w] ? 1 << i : 0), 0) << (p ? 0 : 4), 0); return right < 0 ? both : (both & 0xF0) | right; };
+    const f = c.fire, u = c.push; c.fire = (p, on) => (p < 2 ? f(p, on) : (far[p - 2].fire = on)); c.push = (p, way, on) => (p < 2 ? u(p, way, on) : (far[p - 2][way] = on));
+  }
   board.boot();
   c.run(70);
   for (let i = 0; i < 3; i++) c.set('buf', 0xA5, 30 + i);      // the last bytes the stack may reach
@@ -180,6 +192,7 @@ function ducks(c, aim, look) {
   c.until(READYM); c.run(30); look?.('ready'); c.until(MORE); const from = c.frames;
   const seen = [0, 0], fired = [0, 0], held = [0, 0], old = Array(8).fill(255), crossed = [[], []], start = Array(8).fill(0); let snapped = 0, spoiled = 0, before = [0, 0]; const past = [];      // the last eight frames
   while (c.get('state') === MORE) {
+    if (c.get('wave') === 8) break;      // over: the scoring uses the ducks' bytes
     const x = old.map((_, i) => c.get('duck', i)), hits = pair(c, 'hits');
     x.forEach((v, i) => {
       if (old[i] === 255 && v !== 255) { seen[i >> 2]++; start[i] = c.frames; }
@@ -199,6 +212,7 @@ function ducks(c, aim, look) {
     fired[0] = c.get('fired'); fired[1] = c.get('fired', 1);
   }
   old.forEach((v, i) => { if (v !== 255) crossed[i >> 2].push(c.frames - start[i]); });      // the last one across
+  if (c.get('state') === MORE) c.run(1);
   same(seen, [32, 32], 'as many ducks each');
   return { secs: (c.frames - from) / 60, hits: before, fired, spoiled, crossed };
 }
@@ -447,9 +461,9 @@ async function mixing() {
   while (c.get('cur') !== 0) c.select(); for (let n = 0; n < GAMES; n++) if (!(want >> n & 1)) flip(n & 1, n); same(want, 0xFFF, 'all twelve'); c.run(30); c.shot('mix-all'); for (const n of [1, 9, 10]) flip(1, n);
   c.reset(true); c.run(5); c.reset(false); same([c.get('state'), c.get('bag'), mix()], [TITLE, 4, want], 'RESET keeps it');
   c.press(1); same([c.get('state'), c.get('cur')], [MIX, DONE], 'opened again it starts at DONE'); c.run(20); c.shot('mix-done'); c.press(1); same([c.get('state'), ...pair(c, 'joined')], [TITLE, 0, 1], 'who says DONE has joined in');
-  c.press(0); c.run(60); if (!(want >> c.get('game') & 1)) throw new Error(`game ${c.get('game')} is not in it`); same(c.get('round'), 1, 'and off it goes');
+  c.press(0); c.run(200); if (!(want >> c.get('game') & 1)) throw new Error(`game ${c.get('game')} is not in it`); same(c.get('round'), 1, 'and off it goes');
   // YOUR MIX chosen with nothing in it after somebody has joined: it plays them all
-  c.reset(true); c.run(5); c.reset(false); c.set('mix', 0); c.set('mix', 0, 1); c.set('bag', 3); c.press(0); c.select(); same(c.get('bag'), 4, 'YOUR MIX, too late to fill it'); c.press(1); c.run(60); same(c.get('round'), 1, 'it starts all the same');
+  c.reset(true); c.run(5); c.reset(false); c.set('mix', 0); c.set('mix', 0, 1); c.set('bag', 3); c.press(0); c.select(); same(c.get('bag'), 4, 'YOUR MIX, too late to fill it'); c.press(1); c.run(200); same(c.get('round'), 1, 'it starts all the same');
   steady(c); return 'YOUR MIX filled with both sticks, DONE, RESET, and an empty one';
 }
 
@@ -564,6 +578,117 @@ const parts = {
 };
 // Each part runs in a process of its own.
 const one = process.argv.indexOf('--part');
+// ---- three and four players
+const NEXT = 21, FOUR = 22, S4 = [0, 1, 2, 3], all4 = (c, n) => S4.map((i) => c.get(n, i));
+// how: 'quad' four sticks, 'share' two to a stick, 'left' a Quadtari on the left only and the allsort sharing, 'three' without the allsort
+async function party4(how, game) {
+  const c = await console_(how === 'share' ? false : how === 'left' ? 'left' : true), own = [true, true, how !== 'share', how === 'quad'];
+  c.pick(game); c.how = how;
+  // each player's own button: the friend on a shared stick has the lever, any way
+  c.btn = (p, on) => (own[p] || !(p > 1) ? c.fire(p, on) : c.push(p - 2, S4.map((k) => ['up', 'down', 'left', 'right'][k])[(game + p) % 4], on));
+  c.own = own; c.press(0); c.press(1);
+  if (own[2]) c.press(2); else c.lever(0, 'up');
+  if (how !== 'three') { if (own[3]) c.press(3); else c.lever(1, 'up'); }
+  same(all4(c, 'joined'), [1, 1, 1, how === 'three' ? 0 : 1], 'who is in');
+  c.until(game === 2 ? SOON : game > 4 ? READYM : FOUR, 900); same([c.get('four'), all4(c, 'cpus')], [1, [0, 0, 0, how === 'three' ? 1 : 0]], 'four play');
+  return c;
+}
+// work out the places from what each did (less is better, null is out), and check places, medals and points against the cartridge's
+function places4(c, did, before = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]) {
+  c.until(PODIUM, 9000); c.run(6); const want = did.map((v) => (v === null ? 3 : did.filter((w) => w !== null && w < v).length));
+  same(all4(c, 'rank'), want, `the places of ${did}`);
+  const N = ['golds', 'silvers', 'bronzes']; N.forEach((n, k) => same(all4(c, n), want.map((r, p) => before[k][p] + (r === k ? 1 : 0)), n)); same(all4(c, 'points'), want.map((r, p) => before[3][p] + [3, 2, 1, 0][r]), 'points'); return want;
+}
+const err4 = (c) => S4.map((p) => { const h = c.get('errh', p); return h === 255 ? null : h * 256 + c.get('errl', p); });
+async function hold4(how, kind) {
+  const c = await party4(how, 1); c.set('kind', kind); c.set('target', 5); c.run(5); S4.forEach((p) => c.btn(p, false)); c.run(3);
+  if (how === 'three') { c.btn(0, true); c.run(20); c.btn(0, false); c.run(10); same(c.get('part4'), 0, 'letting go before everyone holds'); }
+  S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, true); }); while (c.get('part4') !== 1) c.run(1); const from = c.frames, off = [-40, 25, -90, 60], order = [2, 0, 1, 3];
+  for (const p of order) { while (c.frames - from < 300 + off[p]) c.run(1); c.btn(p, false); if (p === 2) { c.run(20); same(c.get('aim', 2), kind === 1 ? 46 : 0, 'does the first to let go drop?'); } }
+  while (c.get('part4') !== 2) c.run(1); c.run(2); const did = err4(c); if (kind !== 2) same(did.map((v, p) => (c.get('cpus', p) ? 0 : Math.abs(v - Math.abs(off[p])) <= 2 ? 0 : v)), [0, 0, 0, 0], 'how far off'); else same(did.map((v) => v === null), off.map((v, p) => (c.get('cpus', p) ? did[p] === null : v > 0)), 'who is out');
+  while (c.get('beat') !== 1 || c.get('t') < 60) c.run(1); c.run(5); const up = all4(c, 'feet'); off.forEach((v, p) => { if (!c.get('cpus', p) && Math.abs(up[p] - (300 + v) / 10) > 1.5) throw new Error(`a column ${up[p]} high for ${300 + v} frames`); });
+  c.shot(kind === 2 ? 'four-out' : kind === 1 ? 'four-hidden' : 'four-hold'); const w = places4(c, did); c.run(100); c.shot('four-podium'); c.until(TABLE); same(c.get('heat'), 1, 'no second pair'); steady(c); return `Hold it, four at once, ${how}, kind ${kind}: ${did} sixtieths off, places ${w}`;
+}
+async function many4(how) {
+  const c = await party4(how, 2); c.until(FOUR, 2000); const n = c.get('answer'), g = [n + 2, n, n - 1, n + 2]; c.run(12); let shown = 0;
+  for (let i = 0; i < n + 2; i++) { S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, i < g[p]); }); c.run(3); S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, false); }); c.run(3); if (!shown++) { c.shot('four-ask'); same(c.get('look') & 128, 0, 'no numbers yet'); } }
+  c.until(COUNT, 900); const num = all4(c, 'num'); same(num.filter((_, p) => !c.get('cpus', p)), g.filter((_, p) => !c.get('cpus', p)), 'the taps'); while (c.get('count') < n) c.run(1); c.run(30); c.shot('four-count');
+  const w = places4(c, num.map((v) => Math.abs(v - n))); steady(c); return `How many?, four at once, ${how}: ${num} for ${n}, places ${w}`;
+}
+async function shoot4(how) {
+  const c = await party4(how, 4), num = [0, 0, 0, 0], plays = [[9, 14, 20, 30], ['early', 12, 12, 25], [40, 'early', 11, null], ['early', 'early', 'early', 'early'], [15, 10, null, 10]]; let shown = 0;
+  for (const [d, press] of plays.entries()) {
+    while (c.get('part4') !== 4) c.run(1); c.run(14); const at0 = c.frames;
+    press.forEach((v, p) => { if (v === 'early' && !c.get('cpus', p)) c.btn(p, true); }); c.run(3); S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, false); }); same(all4(c, 'flag'), press.map((v, p) => (v === 'early' && !c.get('cpus', p) ? 2 : 0)), 'pressed early');
+    while (c.get('part4') === 4) c.run(1); if (c.get('part4') === 5) { const at = c.frames, secs = (at - at0) / 60; if (secs > 6.5) throw new Error(`the bell after ${secs}`);
+      while (c.get('part4') === 5) { press.forEach((v, p) => { if (typeof v === 'number' && !c.get('cpus', p)) c.btn(p, c.frames - at >= v && c.frames - at < v + 3); }); c.run(1); } }
+    c.run(8); if (!shown++) c.shot('four-shot'); const t = S4.map((p) => (c.get('flag', p) === 1 ? c.get('timel', p) : null)); t.forEach((v, p) => { if (v !== null) num[p] += 3 - t.filter((w) => w !== null && w < v).length; }); same(all4(c, 'num'), num, `points after draw ${d + 1}`); S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, false); });
+    while (c.get('state') === FOUR && c.get('part4') === 6) c.run(1);
+  }
+  const w = places4(c, num.map((v) => 99 - v)); steady(c); return `Shoot-out, four at once, ${how}: points ${num}, places ${w}`;
+}
+async function hot4(how) {
+  const c = await party4(how, 3), WAY = { left: 3, right: 1, up: 2, down: 2 }; let throws = 0, n = 0; const bangs = [0, 0, 0, 0], caught = new Set();
+  while (c.get('state') === FOUR) {
+    const part = c.get('part4'), h = c.get('holder4');
+    if (part === 8 && !c.get('fly4') && !c.get('wait4') && !c.get('cpus', h) && (h !== 1 || bangs[1] > 1)) {      // the toffee keeps it until it has been caught twice
+      const alone = c.own[h] && !(h < 2 && !c.own[h + 2]), ways = ['fire', ...(alone ? ['left', 'right', 'up', 'down'] : [])], w = ways[n++ % ways.length]; c.run(1); if (c.get('part4') !== 8) continue;
+      if (h < 2 && !alone) { c.push(h, 'up', true); c.run(2); same(c.get('holder4'), h, 'the lever is the friend\'s'); c.push(h, 'up', false); c.run(1); if (c.get('part4') !== 8) continue; }
+      if (w === 'fire') c.btn(h, true); else c.push(h, w, true); c.run(2); if (c.get('part4') === 8) { same(c.get('holder4'), (h + (WAY[w] ?? 1)) & 3, `${w} from ${h}`); throws++; } if (throws === 2) { c.run(6); c.shot('four-fly'); } if (w === 'fire') c.btn(h, false); else c.push(h, w, false);
+      while (c.get('part4') === 8 && c.get('fly4')) c.run(1); if (c.get('part4') === 8) { const x = c.get('bx4'); c.run(1); if (c.get('part4') === 8) same([x, c.get('bx4')], Array(2).fill([27, 59, 91, 123][c.get('holder4')]), 'it lands on the head it was thrown to'); }
+    }
+    if (part === 9 && c.get('t') === 3 && !caught.has(c.frames)) { bangs[h]++; caught.add(c.frames); while (c.get('part4') === 9 && c.get('state') === FOUR) c.run(1); }
+    c.run(1);
+  }
+  same(bangs.reduce((a, b) => a + b), 5, 'five bangs'); const w = places4(c, bangs); if (throws < 3) throw new Error(`only ${throws} throws`); steady(c); return `Hot potato, four at once, ${how}: ${throws} throws, bangs ${bangs}, places ${w}`;
+}
+// a game for two strips: one pair, then the other. Checks who has the controls in each, and who gets what
+async function pairs4(how, game) {
+  const c = await party4(how, game), did = [], WAYS = ['up', 'down', 'left', 'right'], seen = [];
+  for (const h of [0, 1]) {
+    if (h) {
+      c.until(NEXT, 6000); c.run(30); same([c.get('pairn'), c.get('down'), c.get('down', 1), all4(c, 'golds')], [1, 1, how === 'three' ? 0 : 1, [0, 0, 0, 0]], 'waiting for the other pair, with nothing given away'); c.shot('four-next'); c.run(200); same(c.get('state'), NEXT, 'it waits');
+      for (const p of [2, 3]) if (!c.get('cpus', p)) c.press(c.own[p] ? p : p - 2);
+    }
+    c.until(READYM, 300); c.run(10); same([c.get('pairn'), c.get('Own'), c.get('Own', 1)], [h, [0x44, 0xC6][h], [0x86, 0x1A][h]], 'their colours');
+    c.until(MORE); c.run(3); const main = [0, 1].map((x) => { const p = h * 2 + x; return c.own[p] ? p : p - 2; });
+    for (const x of [0, 1]) { if (c.get('cpu', x)) continue; c.fire(main[x], true); c.run(1); same([c.get('now'), c.get('now', 1)], [1 - x, x], 'whose button'); c.fire(main[x], false); c.run(2); WAYS.forEach((w, i) => { c.push(main[x], w, true); c.run(1); same(255 ^ c.get('sticks'), 1 << (i + (x ? 0 : 4)), 'whose lever'); c.push(main[x], w, false); c.run(1); }); }
+    // and somebody else's stick does nothing
+    if (how === 'quad') { c.fire(main[0] ^ 2, true); c.push(main[1] ^ 2, 'left', true); c.run(2); same([c.get('now'), c.get('now', 1), c.get('sticks')], [0, 0, 255], 'the other pair\'s sticks do nothing'); c.fire(main[0] ^ 2, false); c.push(main[1] ^ 2, 'left', false); }
+    let k = 0; if (h) c.shot(`four-game${game}`); while (c.get('state') === MORE) { for (const x of [0, 1]) if (!c.get('cpu', x)) { const m = (k + x * 7) % (h ? 40 : 60); c.fire(main[x], m < 3); c.push(main[x], WAYS[(k >> 5) + x & 3], k % 32 < 16); } k++; if (h && k === 400) c.shot(`four-game${game}`); c.run(1); }
+    main.forEach((m) => { c.fire(m, false); WAYS.forEach((w) => c.push(m, w, false)); }); c.run(1); for (const x of [0, 1]) did.push(c.get('errh', h * 2 + x) * 256 + c.get('errl', h * 2 + x));
+  }
+  const w = places4(c, did); c.until(TABLE); c.run(10); c.shot('four-table'); steady(c); return `game ${game}, four in pairs, ${how}: ${did}, places ${w}`;
+}
+Object.assign(parts, {
+  four_hold: () => hold4('quad', 0), four_hidden: () => hold4('share', 1), four_over: () => hold4('quad', 2), three_hold: () => hold4('three', 0), four_many: () => many4('share'), three_many: () => many4('three'), four_shoot: () => shoot4('quad'), four_shoot2: () => shoot4('share'), three_shoot: () => shoot4('three'),
+  four_hot: () => hot4('quad'), four_hot2: () => hot4('share'), three_hot: () => hot4('three'),
+  ...Object.fromEntries([5, 6, 7, 8, 9, 10, 11, 12].map((g) => [`four_game${g}`, () => pairs4(['quad', 'share', 'three'][g % 3], g)])),
+  left_hold: () => hold4('left', 0), left_hot: () => hot4('left'), left_game9: () => pairs4('left', 9),
+  // one person on the fourth stick and three computers, four games at a time: whatever comes out, the frames and the medals are right
+  ...Object.fromEntries([0, 4, 8].map((from) => [`four_party${from / 4 + 1}`, async () => {
+    const c = await console_(true); c.set('level', from / 4); c.set('many', 3); next_(c, from); c.press(3); const sum = [0, 0, 0, 0], names = [];
+    for (let g = from; g < from + 4; g++) {
+      let k = 0; while (c.get('state') !== PODIUM) { const f = k++ % 50; c.fire(3, f < (g === 0 ? 40 : 4)); c.push(3, ['left', 'right'][k >> 6 & 1], f < 25); c.run(1); if (k > 12000) throw new Error(`game ${g} never ends`); }
+      c.fire(3, false); c.push(3, 'left', false); c.push(3, 'right', false); same(c.get('game'), g, 'the game'); c.run(6); const did = err4(c), want = did.map((v) => (v === null ? 3 : did.filter((w) => w !== null && w < v).length)); same(all4(c, 'rank'), want, 'places'); want.forEach((w, p) => { sum[p] += [3, 2, 1, 0][w]; }); same(all4(c, 'points'), sum, 'points'); names.push(want.join('')); if (g < from + 3) next_(c, g + 1); c.until(TABLE);
+    }
+    steady(c); return `four, with three computers, games ${from + 1} to ${from + 4}: places ${names}`;
+  }])),
+  four_join: async () => {
+    let c = await console_(false); c.pick(5); for (let i = 0; i < 9; i++) { c.fire(0, true); c.run(3); c.fire(0, false); c.run(3); } same([all4(c, 'joined'), c.get('quad')], [[1, 0, 0, 0], 0], 'mashing the button brings nobody else in');
+    c.lever(1, 'up'); same(all4(c, 'joined'), [1, 0, 0, 0], 'no friend before you are in'); c.lever(0, 'up'); same(all4(c, 'joined'), [1, 0, 1, 0], 'a friend'); c.run(20); c.shot('four-friend'); c.lever(0, 'down'); same(all4(c, 'joined'), [1, 0, 0, 0], 'and without'); c.lever(0, 'right'); same(c.get('bag'), ONE(6), 'left and right still change the game');
+    c.press(1); const from = c.frames; c.until(READYM, 400); same([c.get('four'), all4(c, 'cpus')], [0, [0, 0, 0, 0]], 'two players'); const wait = (c.frames - from) / 60; if (wait < 1.2 || wait > 3) throw new Error(`two players waited ${wait}`); steady(c);
+    c = await console_(false); c.pick(5); c.press(1); c.lever(1, 'up'); c.until(READYM, 900); same([c.get('four'), all4(c, 'cpus')], [1, [1, 0, 1, 0]], 'two on one stick: the computer has the other two'); c.reset(true); c.run(5); c.reset(false); same([c.get('state'), c.get('four'), all4(c, 'joined'), all4(c, 'cpus')], [TITLE, 0, S4.map(() => 0), S4.map(() => 0)], 'RESET'); steady(c);
+    c = await console_(true); c.pick(5); c.press(3); same(all4(c, 'joined'), [0, 0, 0, 1], 'the fourth stick first'); c.until(READYM, 900); same([c.get('four'), all4(c, 'cpus'), c.get('ownm') & 15], [1, [1, 1, 1, 0], 15], 'one person and three computers'); steady(c);
+    c = await console_(true); for (let i = 0; i < 4; i++) c.select(); c.press(2); same(c.get('state'), MIX, 'any stick opens YOUR MIX'); c.press(3); c.lever(0, 'left'); c.press(2); c.run(3); same([c.get('state'), all4(c, 'joined')], [TITLE, [0, 0, 1, 0]], 'and says DONE'); steady(c);
+    return 'joining: two, three and four, on two sticks and on a Quadtari, mashing, DONE and RESET';
+  },
+  four_final: async () => {
+    const c = await party4('quad', 4), set = (n, v) => v.forEach((x, p) => c.set(n, x, p)), to = () => { c.set('state', TABLE); c.set('t', 250); };
+    c.set('round', 10); set('points', [9, 12, 12, 3]); set('golds', [1, 3, 3, 0]); to(); c.run(3); same([c.get('state'), c.get('round')], [FOUR, 11], 'two level at the top: another game');
+    set('golds', [1, 3, 4, 0]); to(); c.until(FINAL, 5); c.run(3); same(all4(c, 'rank'), [2, 1, 0, 3], 'points, then golds'); c.run(120); c.shot('four-final'); c.run(40); c.press(3); c.run(3); same([c.get('state'), all4(c, 'points')], [TITLE, S4.map(() => 0)], 'any stick goes back to the title'); steady(c); return 'four: a decider, then the champion';
+  },
+});
 if (process.env.TRY) parts.try = async () => { const [l, w] = process.env.TRY.split(',').map(Number); return sack(l, [1, 'cpu'], null, w); };
 if (one > 0) {
   try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }

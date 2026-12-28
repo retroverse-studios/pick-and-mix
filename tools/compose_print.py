@@ -37,7 +37,7 @@ INK, PAPER, DIM = (59, 10, 42), (255, 245, 248), (205, 158, 182)
 TOFFEE, ALLSORT, LOLLY = (79, 148, 245), (245, 192, 44), (232, 69, 92)
 TTC = "/System/Library/Fonts/HelveticaNeue.ttc"
 TITLE = "PICK & MIX"
-KIND = "A PARTY GAME  ·  ONE OR TWO PLAYERS  ·  EARLY BUILD"
+KIND = "A PARTY GAME  ·  ONE TO FOUR PLAYERS  ·  EARLY BUILD"
 TAG = "A bag of small games, and a podium after every one."
 FOCUS = 0.34        # how far down the painting each window is centred
 _faces = {}
@@ -123,16 +123,16 @@ def box_front():
 
 
 BLURB = ("Hold your nerve for nineteen seconds. Count the falling stars. Get rid of the potato. Every game "
-         "is over in under a minute, everyone plays at once, and there is a podium after each. Nobody has to be "
+         "is over in a minute or so, up to four can play, and there is a podium after each. Nobody has to be "
          "good at video games. You do have to be good at waiting.")
 POINTS = ["Twelve small games, most with one button",
-          "Two players, or one against the computer",
+          "One to four players, on two joysticks or a Quadtari",
           "Easy, Normal or Hard for the whole party",
-          "Gold, silver and a medal table after every game",
+          "Gold, silver, bronze and a medal table after every game",
           "Hidden rounds, false bells and a fuse nobody can see",
           "Four bags of games, or fill your own"]
 VIEWS = [("shot-many.png", "How many? Watch, then guess"), ("shot-potato.png", "Hot potato"),
-         ("shot-shoot.png", "Shoot-out: wait for the bell"), ("shot-podium.png", "And a podium every time")]
+         ("shot-shoot.png", "Shoot-out: wait for the bell"), ("shot-podium4.png", "And a podium every time")]
 
 
 def box_back():
@@ -171,7 +171,7 @@ def box_back():
         d.text((x0, y0 + vh + 8), cap, font=cf, fill=DIM)
     f = font(30, "Medium")
     for k, (line, col) in enumerate((
-            ("One or two joysticks. No extra chips. Made with the help of generative AI models:", DIM),
+            ("One or two joysticks, or four on a Quadtari. Made with the help of generative AI models:", DIM),
             ("the full account is at pick-and-mix.retroverse.studio", DIM),
             ("FOR THE ATARI 2600  ·  NOT MADE OR ENDORSED BY ATARI", PAPER))):
         d.text(((W - d.textlength(line, font=f)) / 2, H - 185 + 46 * k), line, font=f, fill=col)

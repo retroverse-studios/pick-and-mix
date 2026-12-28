@@ -25,7 +25,7 @@ CODE = {c: i * 5 for i, c in enumerate(FONT)}
 
 MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidden", "HIDDEN ROUND"), ("Over", "DONT GO OVER"),
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
-        ("TWins", "TOFFEE WINS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
+        ("TWins", "TOFFEE WINS"), ("Jelly", "JELLY"), ("Allsort", "ALLSORT"), ("JWins", " JELLY WINS"), ("AWins", "ALLSORT WINS"), ("Share", "UP TO SHARE"), ("Next", " NEXT PAIR"), ("Bangs4", "   BANGS"), ("Draw4", "   POINTS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
         ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
         ("All", "  ASSORTED"), ("OneB", " ONE BUTTON"), ("Heads", "   HEADS"), ("Hands", "   HANDS"), ("Games", "     GAMES"), ("Mix", "  YOUR MIX"), ("Fill", "YOUR MIX"), ("Done", "    DONE"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
@@ -120,10 +120,6 @@ def main():
     first = [next(k for k in range(6) if v[k]) for v in slots]
     o += ["ShelfAt", db(first), "ShelfA", db([v[k] for v, k in zip(slots, first)]), "ShelfB", db([v[k + 1] if k < 5 else 0 for v, k in zip(slots, first)])]
     o += ["Shelf", db([sum(v[k] for v in slots) for k in range(6)])]
-    for name in ("lolly", "toffee"):
-        rows = PLAYERS[name][1].split()
-        assert len(rows) == 16
-        o.append(name.capitalize() + "G ; feet first"); o.append(db([int(r.replace("X", "1").replace(".", "0"), 2) for r in reversed(rows)]))
     logo = [pf(r) for r in word("PICK") + ["." * 40] + word("& MIX")]
     for i in range(6):
         o.append(f"Logo{i} ; last row first"); o.append(db([r[i] for r in reversed(logo)]))
@@ -149,7 +145,7 @@ def main():
     o += [f"{n.capitalize()}B\n" + db(bits(PLAYERS[n][1])) for n in ("lolly", "toffee", "baby", "allsort")]
     o += ["NoneB", db([0] * 16)]
     o.append("  ALIGN 256")
-    for n, l in (("lolly", "L"), ("toffee", "T")):     # for the strips of Hacky sack: a sweet one line to a row, and sky above
+    for n, l in (("lolly", "L"), ("toffee", "T"), ("baby", "J"), ("allsort", "A")):     # for the strips of Hacky sack: a sweet one line to a row, and sky above
         o += [f"Strip{l}0", db([0] * 2), f"Strip{l}", db(bits(PLAYERS[n][1]) + [0] * 44)]
     # the flight of a sack, in steps of two lines: up from the foot, over the top at 30 and down to the ground at 62
     o += ["SackArc", db([max(0, round(23 - 19 * ((p - 30) / 30) ** 2)) for p in range(64)])]
@@ -165,6 +161,30 @@ def main():
         o += [f"Door{c}", db([v for v in digit(c) for _ in range(3)][:14])]
     open(os.path.join(os.path.dirname(OUT), "lots.inc"), "w").write("; made by tools/cart_data.py; change it there\nPops ; dots in each byte of Dots\n" + db([bin(v).count("1") for v in lots()]) + "\n")
     open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
+    # four players. The two pairs: what the cartridge's extra memory holds while each pair plays
+    o = ["; made by tools/cart_data.py; change it there"]
+    for label, (a, b) in (("PairA", ("lolly", "toffee")), ("PairB", ("baby", "allsort"))):
+        o += [label + " ; two sweets, feet first", db(bits(PLAYERS[a][1])), db(bits(PLAYERS[b][1])), f"  PAIR{label[-1]}"]
+    open(os.path.join(os.path.dirname(OUT), "pairs.inc"), "w").write("\n".join(o) + "\n")
+    # and all four small, side by side: 24 lines each. Each has a page to itself, with room to stand 72 lines high;
+    # what is under the feet is nothing, or, on the podium, the step
+    o = ["; made by tools/cart_data.py; change it there"]
+    # After each comes sixteen numbers, five lines each: 0 to 99, then blanks.
+    row = lambda c, k: int(FONT[c].split()[4 - k].replace("X", "1").replace(".", "0"), 2)
+    number = lambda n: [0] * 5 if n > 99 else [row(str(n), k) << 3 for k in range(5)] if n < 10 else [row(str(n // 10), k) << 5 | row(str(n % 10), k) << 1 for k in range(5)]
+    page = 0
+    for label, under in (("Small", 0), ("Step", 255)):
+        for i, n in enumerate(("lolly", "toffee", "baby", "allsort")):
+            g = bits(PLAYERS[n][1])
+            o += ["  ALIGN 256", f"{label}{i}", db([under] * 72 + [g[k * 16 // 24] for k in range(24)] + [0] * 72)]
+            o += [db([v for m in range(page * 16, page * 16 + 16) for v in number(m)])]
+            page += 1
+    o += ["  ALIGN 256", "Ball4 ; the potato, the same way: six lines", db([0] * 72 + [2] * 6 + [0] * 90)]
+    o += ["Line4 ; the sky with a line across it, thirty lines up", "  ds 30,SKY", "  .byte WHITE,WHITE", "  ds 40,SKY"]
+    edge = [pf("." * (20 - n) + "X" * n + "." * 20) for n in range(21)]      # a bar that shrinks to the middle
+    for i in range(3):
+        o += [f"Mid{i}", db([e[i] for e in edge])]
+    open(os.path.join(os.path.dirname(OUT), "small.inc"), "w").write("\n".join(o) + "\n")
 
 
 main()

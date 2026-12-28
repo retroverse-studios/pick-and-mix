@@ -108,7 +108,7 @@ def bag(browser, errors):
     print("The bag: right")
 
 
-RED, BLUE = (180, 50, 50), (66, 72, 200)      # the lolly and the toffee, once they have joined in
+RED, BLUE, GREEN = (180, 50, 50), (66, 72, 200), (72, 160, 72)      # the lolly, the toffee and the jelly baby, once they have joined in
 
 
 def has(page, colour):
@@ -156,15 +156,19 @@ def play(browser, errors):
     page.keyboard.press("Space", delay=120)
     wait_for(page, "the lolly joins", RED)
     assert has(page, BLUE) < 8, "Space lit the toffee too"
+    page.keyboard.press("ArrowUp", delay=120)
+    wait_for(page, "a friend on the lolly's stick", GREEN); shot(page, "play-friend")
+    page.keyboard.press("ArrowDown", delay=120); time.sleep(0.4)
+    assert has(page, GREEN) < 8, "down did not take the friend away"
     page.keyboard.press("f", delay=120)
     wait_for(page, "the toffee joins", BLUE)
     assert page.evaluate("scrollY") == top, "the keys scrolled the page"
-    time.sleep(4); shot(page, "play-round")
+    time.sleep(5); shot(page, "play-round")
     # Hacky sack with the computer: K and L are Toffee's stick on the page, so check that they move it
     page.click("#reset"); time.sleep(1)
     for _ in range(5): page.keyboard.press("l", delay=120); time.sleep(0.15)      # from Hold it to Hacky sack, on the right stick
     page.keyboard.press("Space", delay=120); page.keyboard.press("f", delay=120)
-    time.sleep(5); page.keyboard.down("l"); page.keyboard.down("ArrowLeft"); time.sleep(1.6); shot(page, "play-sticks")
+    time.sleep(6.3); page.keyboard.down("l"); page.keyboard.down("ArrowLeft"); time.sleep(1.6); shot(page, "play-sticks")
     left, right = where(page, RED), where(page, BLUE)
     page.keyboard.up("l"); page.keyboard.up("ArrowLeft")
     assert left < 0.2 and right > 0.8, ("the sticks did not move the sweets", left, right)

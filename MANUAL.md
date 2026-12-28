@@ -1,10 +1,10 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Three and four players, and the board are still to come, and any number here may change.
+A party game for the Atari 2600, for one to four players. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. The board is still to come, and any number here may change.
 
 ## Plug in
 
-Put a joystick in each port. Most games use only the button. *Hacky sack*, *Catch*, *Copy me* and *Outbid* use the stick too. The left player is Lolly, who is red. The right player is Toffee, who is blue.
+Put a joystick in each port. Most games use only the button. *Hacky sack*, *Catch*, *Copy me* and *Outbid* use the stick too. The left player is Lolly, who is red. The right player is Toffee, who is blue. Jelly, who is green, and Allsort, who is yellow, are for a third and a fourth player: see [Three and four players](#three-and-four-players).
 
 On a keyboard:
 
@@ -16,12 +16,12 @@ On a keyboard:
 
 ## Start a party
 
-![The title: PICK & MIX in blue and red, ASSORTED, a yellow bar, and the two sweets. The red one is lit and the blue one is grey](site/assets/shot-joined.png)
+![The title: PICK & MIX in blue and red, the name of a bag, and four small sweets. The red one is lit and the others are grey](site/assets/shot-joined.png)
 
 1. **Choose a bag.** Push left or right. After the five bags come the twelve games, one at a time, if you want to play only one.
 2. **Choose how many games.** Push down once, then left or right for 3, 5, 10 or 15. Ten games take about six minutes.
 3. **Choose the level.** Push down again, then left or right for EASY, NORMAL or HARD. It is the same level for everybody.
-4. **Join in.** Press your button and your sweet lights up. When both are lit, the party starts. If nobody else joins in about five seconds, the computer takes the empty seat.
+4. **Join in.** Press your button and your sweet lights up. When Lolly and Toffee are both lit, the party starts in about two seconds. If nobody else joins in about five seconds, the computer takes the empty seat.
 
 Up and down move between the three settings. The one you are changing is lit. To start at once, leave them alone and press your button.
 
@@ -33,6 +33,24 @@ Up and down move between the three settings. The one you are changing is lit. To
 | HANDS | *Duck shoot*, *Hacky sack*, *Catch* and *Stack* |
 | YOUR MIX | The games you put in it |
 
+### Three and four players
+
+There are two ways to seat four.
+
+**Two joysticks, two people to each.** Once you have joined, push your own stick up. A friend joins on the same stick: Jelly beside Lolly, or Allsort beside Toffee. Push down if that was a mistake.
+
+**Four joysticks on a Quadtari.** Plug the Quadtari in before you switch on. Everybody has a stick, and joins with their own button. The first stick in the left port is Lolly and the second is Jelly. In the right port they are Toffee and Allsort. One Quadtari is enough for three.
+
+With three players, the computer plays the fourth.
+
+![The podium for four: the blue sweet on the highest column, red on the next, yellow on a low one and green on the floor](site/assets/shot-podium4.png)
+
+**All four at once:** *Hold it*, *How many?*, *Hot potato* and *Shoot-out*. On a shared stick, one of you has the button and the friend has the lever. Any push of the lever counts as a press.
+
+**In pairs:** the other eight games. Lolly and Toffee play, then Jelly and Allsort, and nobody hears the result until both pairs have been. NEXT PAIR means pass the sticks over. It waits until both of you have pressed your buttons. The pair with the sticks starts the next game, so they change hands once a game.
+
+In the Stella emulator the third and fourth sticks have the same keys as the first two, with Shift held down. The game's page has two sticks, so share them.
+
 ### Fill your own
 
 ![YOUR MIX with six games in it: a shelf of twelve places, six with a yellow sweet, and the red lolly standing under SHOOT OUT](site/assets/shot-mix.png)
@@ -40,7 +58,7 @@ Up and down move between the three settings. The one you are changing is lit. To
 Choose YOUR MIX and press your button. The shelf has a place for each of the twelve games.
 
 1. Push left or right to walk along it. The name of the game is shown above.
-2. Press to put the game in the bag. Press again to take it out. Either player can do both.
+2. Press to put the game in the bag. Press again to take it out. Any player can do both.
 3. Walk past the last game to DONE, or left from the first, and press. You have joined in, and the other player has about five seconds to join too.
 
 Your mix is kept until the console is switched off. Next time it opens at DONE, so pressing twice starts the same party again.
@@ -60,8 +78,9 @@ After each game the sweets climb the podium.
 | --- | --- |
 | Gold | 3 |
 | Silver | 2 |
+| Bronze, with four playing | 1 |
 
-If you share a place, you both get the medal. The table after the podium keeps count.
+If you share a place, you all get the medal, and the next place is left out: after two golds comes a bronze. The table after the podium keeps count.
 
 After the last game the sweet with more points is the CHAMPION. If the points are level, you play one more round, and another if that is level too.
 
@@ -89,6 +108,8 @@ There are three kinds of round. The first game of a party is always plain. After
 | Normal | 5 to 30 seconds |
 | Hard | 15 to 30 seconds |
 
+**With four players** everyone hangs from the bar together. At the end you each climb a column in your own colour, up to where you let go. The white line is the true time.
+
 ## How many?
 
 Stars, balls and squares fall for seven or eight seconds. Then you are asked how many there were of one of them.
@@ -100,6 +121,8 @@ Stars, balls and squares fall for seven or eight seconds. Then you are asked how
 A step under your sweet shows that you have started. It does not show your number, and there is no sound, so nobody can copy you. Then the shapes fall again and are counted. The closest wins.
 
 The answer is always from 3 to 15. The colours mean nothing. Harder levels have more shapes, and they fall faster.
+
+**With four players** all of you tap at once. Then the number each of you gave stands over your sweet, and lights up when the count reaches it.
 
 ## Hot potato
 
@@ -118,6 +141,8 @@ There are five bangs. The fewest wins.
 | Normal | 3 to 7 seconds | Half a second |
 | Hard | 2 to 6 seconds | Three quarters of a second |
 
+**With four players** the button throws it to the next one along. If you have a stick to yourself you can choose: left or right for the one beside you, up or down for the one opposite. Round the end counts as beside.
+
 ## Shoot-out
 
 Wait for the bell, then press first.
@@ -133,6 +158,8 @@ There are five draws. The most wins takes it. If you press in the same sixtieth 
 | Easy | About 1 draw in 8 |
 | Normal | About 1 in 3 |
 | Hard | About 1 in 2 |
+
+**With four players** the first to press in each draw has three points, the second two and the third one. Press early and you have nothing. Most points after five draws wins.
 
 ## Duck shoot
 
@@ -220,6 +247,6 @@ Pick & Mix is a [RetroVerse Studios](https://2600.retroverse.studio/) game, made
 
 The games this one learns from are named in [the credits](PRIOR-ART.md).
 
-The cartridge is 32K, type F4, with no extra chips. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
+The cartridge is 32K with 128 bytes of extra memory, the type called F4SC, and no processor of its own. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
 
 Atari and Atari 2600 are trademarks of their owner, which has no part in this.

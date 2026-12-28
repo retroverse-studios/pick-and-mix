@@ -164,3 +164,13 @@ YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the 
 **Choices made while building.** Whoever presses DONE has joined in, so nobody presses twice. DONE with nothing in the bag makes a clunk and goes back to the first game. If somebody has already joined and the other one then moves to an empty YOUR MIX, the party plays all twelve.
 
 **What went wrong on the way.** A bag with one game in it sent the shuffle round and round, looking for a different game to play next. It found its way out, but took so long that the picture jumped. That is now settled before the shuffle starts.
+
+**Three and four players.** Michael chose this before the board. There are now four seats on the title: Lolly, Toffee, Jelly and Allsort. The cartridge finds a Quadtari for itself and gives each stick a seat. On two joysticks, a push up after joining seats a friend on the same stick. If there are three people, the computer is the fourth.
+
+*Hold it*, *How many?*, *Hot potato* and *Shoot-out* now have all four playing at once, on a new screen with four small sweets side by side. The 2600 has two sprites, so each is drawn twice on a line and changes its picture and its colour in between. Nothing flickers. The other eight games are played by one pair, then the other, and the podium waits for both. The medal table has a row for each player, with bronze.
+
+**Choices made while building.** The plan was a second press for a friend. Anybody who mashes the button would then have brought in a player who was not there, so it is a push up instead. In *Hot potato* the four stand in a row and not in a diamond, and a push says who gets it. The podium's steps are in the players' own colours.
+
+**The cartridge** has 128 bytes of extra memory now, the old Superchip kind, because the console's own was nearly full. It still has no processor in it. Every part of the 32K is in use, so the board will probably mean 64K.
+
+**What went wrong on the way.** Stella would have put paddles in the right-hand port. It guesses from how a program reads its buttons, and ours read them in a way it did not know. It now sees four joysticks. The third and fourth sticks did nothing in YOUR MIX. The scores of four players took too long to sort in the frame a game ends in, so the podium sorts them. The checks play 94 parts now.
