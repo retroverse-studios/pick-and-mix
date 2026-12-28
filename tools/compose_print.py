@@ -117,7 +117,7 @@ def box_front():
     top, bottom = ry + 80, H - 180
     img.paste(window(W - 2 * pad, bottom - top), (pad, top))
     d.rectangle([pad, top, W - pad, bottom], outline=PAPER, width=4)
-    foot(d, (("VIDEO GAME CARTRIDGE  ·  16K", PAPER),
+    foot(d, (("VIDEO GAME CARTRIDGE  ·  32K", PAPER),
              ("FOR THE ATARI 2600  ·  NOT MADE OR ENDORSED BY ATARI", DIM)))
     return img
 
@@ -130,7 +130,7 @@ POINTS = ["Twelve small games, most with one button",
           "Easy, Normal or Hard for the whole party",
           "Gold, silver and a medal table after every game",
           "Hidden rounds, false bells and a fuse nobody can see",
-          "Level at the end? One more round decides it"]
+          "Four bags of games, or fill your own"]
 VIEWS = [("shot-many.png", "How many? Watch, then guess"), ("shot-potato.png", "Hot potato"),
          ("shot-shoot.png", "Shoot-out: wait for the bell"), ("shot-podium.png", "And a podium every time")]
 

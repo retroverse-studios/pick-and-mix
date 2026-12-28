@@ -2,7 +2,7 @@
 
 A party game for the **Atari 2600**. Two to four people, a bag of small games of about 20 seconds each, and a podium after every one. Fill the bag yourselves, or take one that is ready made.
 
-**[Play the early build in your browser](https://pick-and-mix.retroverse.studio/)**, or [download the ROM](site/pick-and-mix.a26) (16K, type F6) for Stella or a cartridge of your own. [The manual](MANUAL.md) has the rules.
+**[Play the early build in your browser](https://pick-and-mix.retroverse.studio/)**, or [download the ROM](site/pick-and-mix.a26) (32K, type F4) for Stella or a cartridge of your own. [The manual](MANUAL.md) has the rules.
 
 ![Four painted sweets on a winners' podium in an old sweet shop](site/assets/hero.jpg)
 
@@ -13,7 +13,7 @@ One cartridge, two ways to play:
 
 It is meant to work with two joysticks, two sets of paddles, or four joysticks on a Quadtari.
 
-**Status, 2026-12-25:** an early build is out. It has all twelve mini-games for two players, or one against the computer, from joining in to the medal table. Choose one of four ready-made bags, or a single game, and play 3, 5, 10 or 15 rounds. Ticking games one by one, three and four players, and the board are still to come.
+**Status, 2026-12-29:** an early build is out. It has all twelve mini-games for two players, or one against the computer, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. Three and four players, and the board are still to come.
 
 ## Read
 

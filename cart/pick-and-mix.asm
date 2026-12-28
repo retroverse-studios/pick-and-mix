@@ -1,6 +1,6 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Hold it, How many?, Hot potato, Shoot-out, Duck shoot and Hacky sack, for two players on two joysticks
-; 16K, four banks: two for the pictures, two for the rules. They swap during every frame.
+; Twelve mini-games for two players on two joysticks
+; 32K, eight banks: two for the pictures, two for the rules, one for the words and three empty. They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
 
@@ -63,7 +63,8 @@ YELLOW = $1A
 
 HANG = 16               ; feet of a sweet hanging from the bar
 GAMES = 12
-BAGS = 4                ; ready-made bags; after them, each game on its own
+BAGS = 5                ; four ready-made bags and YOUR MIX; after them, each game on its own
+YOURS = 4
 
 ; what is happening
 S_TITLE = 0
@@ -88,6 +89,7 @@ S_SHOT = 17             ; who was first
 DRAWS = 5
 S_READYM = 18           ; Duck shoot and every game after it: get ready
 S_MORE = 19             ; and play
+S_MIX = 20              ; filling YOUR MIX
 G_DUCK = 4              ; the first of them
 G_SACK = 5
 G_CATCH = 6
@@ -144,10 +146,11 @@ tune      ds 1
 tunet     ds 1
 beat      ds 1
 beatt     ds 1
-bag       ds 1          ; 0 to 3 the ready-made bags, then 4 Hold it, 5 How many?, ... 15 Outbid, each on its own
+bag       ds 1          ; 0 to 3 the ready-made bags, 4 YOUR MIX, then 5 Hold it, 6 How many?, ... 16 Outbid, each on its own
 many      ds 1          ; how many games: 0 to 3 for 3, 5, 10, 15. bag, many and level stay together
 level     ds 1          ; 0 easy, 1 normal, 2 hard
 played    ds 2          ; a bit for each game that has come out of the bag: games 0-7, 8-11
+mix       ds 2          ; YOUR MIX, a bit for each game in it, the same way
 game      ds 1          ; this round: 0 Hold it, 1 How many?, 2 Hot potato, 3 Shoot-out, 4 Duck shoot, 5 Hacky sack, 6 Catch, 7 Stack, 8 Copy me, 9 Secret doors, 10 All together, 11 Outbid
 tmp       ds 1          ; tmp and tmp2 stay together: they are a pointer too
 tmp2      ds 1
@@ -161,6 +164,10 @@ chr       ds 12
 buf       ds 30
   ECHO "RAM left for the stack:", [$100 - .]d
 menu      = kind        ; on the title: which setting left and right change, 0 the bag, 1 how many, 2 the level
+; filling YOUR MIX
+cur       = place       ; the game the lolly stands under, 12 for DONE
+inbag     = place+1     ; how many are in it
+ticked    = esec        ; not zero when this one is
 bar       = chr         ; six playfield bytes, once the text is drawn
 
 ; How many? uses the bytes Hold it is not using
@@ -296,34 +303,34 @@ zshow     = chr+7
 zstop     = chr+8
 
 ; Every bank has the same bytes here, so a swap can happen in the middle of them.
-; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules.
+; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules, 4 words, 5 to 7 empty.
   MAC SWAPS
 To{1}Pictures
-  sta $1FF6
+  sta $1FF4
   jmp Pictures
 To{1}Rules
-  sta $1FF9
+  sta $1FF7
   jmp FrameBack
 To{1}Sky
-  sta $1FF7
+  sta $1FF5
   jmp MoreSky
 To{1}Ground
-  sta $1FF6
+  sta $1FF4
   jmp Ground
 To{1}More
-  sta $1FF8
+  sta $1FF6
   jmp More
 To{1}Back
-  sta $1FF9
+  sta $1FF7
   jmp MoreBack
 To{1}Words
-  sta $1FF7
+  sta $1FF8
   jmp Words
 To{1}Said
-  sta $1FF6
+  sta $1FF4
   jmp Said
 {1}Boot
-  sta $1FF9
+  sta $1FF7
   jmp Reset
   ENDM
 
@@ -865,6 +872,106 @@ TintCol
   .byte WHITE,GREY,WHITE,GOLD
 LogoCol
   .byte $42,$44,$44,$46,$46,$48,$48,0,$84,$86,$86,$88,$88,$8A,$8A
+
+; ---- YOUR MIX: a shelf of the twelve games, a sweet standing on it for each one in the bag
+ShowMix SUBROUTINE
+  ldx #MIXTOP
+  jsr Skip
+  jsr TextPlace
+  sta WSYNC
+  sta HMCLR
+  lda #T_LINES
+  sta TIM64T
+  ldx msg1
+  jsr ShowMsg
+  lda inbag
+  ldx #10
+  jsr TwoDigits
+  lda #WHITE
+  sta tcol
+  jsr TextDraw
+  lda #T_LINES
+  sta TIM64T
+  ldx msg2
+  jsr ShowMsg
+  ldx #GREY
+  lda ticked
+  beq .out
+  ldx #GOLD
+.out
+  stx tcol
+  jsr TextDraw
+  lda #MIXTIME          ; which dots of the shelf to light
+  sta TIM64T
+  lda #0
+  sta CTRLPF
+  ldx #5
+.clear
+  sta bar,x
+  dex
+  bpl .clear
+  ldy #GAMES-1
+.game
+  lda ShelfBit,y
+  cpy #8
+  bcs .high
+  and mix
+  jmp .is
+.high
+  and mix+1
+.is
+  beq .not
+  ldx ShelfAt,y
+  lda bar,x
+  ora ShelfA,y
+  sta bar,x
+  lda bar+1,x
+  ora ShelfB,y
+  sta bar+1,x
+.not
+  dey
+  bpl .game
+  lda #GOLD
+  sta COLUPF
+.wait
+  lda INTIM
+  bne .wait
+  ldx #14
+  jsr Band
+  ldx #5
+.plank
+  lda Shelf,x
+  sta bar,x
+  dex
+  bpl .plank
+  lda #FLOOR
+  sta COLUPF
+  ldx #3
+  jsr Band
+  jsr StagePlace
+  sta WSYNC
+  sta HMCLR
+  ldx cur
+  lda StandAt,x
+  ldx #0
+  jsr PlaceX
+  sta WSYNC
+  sta HMOVE
+  lda #RED
+  sta COLUP0
+  lda #SKY
+  sta WSYNC
+  sta COLUBK
+  ldx #20
+  jsr Stage
+  jsr FloorDraw
+  ldx #1
+  jsr Skip
+  jmp FrameEnd
+StandAt
+  .byte 0,12,24,36,48,60,72,84,96,108,120,132,138
+ShelfBit
+  .byte 1,2,4,8,16,32,64,128,1,2,4,8
 
 ; ---- the stage with two lines of words over it
 ShowStage SUBROUTINE
@@ -1471,24 +1578,26 @@ FrameEnd
 ShowLo
   .byte <[ShowTitle-1],<[ShowStage-1],<[ShowStage-1],<[ShowReveal-1],<[ShowStage-1],<[ShowTable-1],<[ShowStage-1]
   .byte <[ShowStage-1],<[ShowFall-1],<[ShowStage-1],<[ShowCount-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1]
-  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowMore-1]
+  .byte <[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowStage-1],<[ShowMore-1],<[ShowMix-1]
 ShowHi
   .byte >[ShowTitle-1],>[ShowStage-1],>[ShowStage-1],>[ShowReveal-1],>[ShowStage-1],>[ShowTable-1],>[ShowStage-1]
   .byte >[ShowStage-1],>[ShowFall-1],>[ShowStage-1],>[ShowCount-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1]
-  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1]
+  .byte >[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowStage-1],>[ShowMore-1],>[ShowMix-1]
 
 T_LINES = 19
 T_EARLY = 14
 T_GAP = 12
 TOPSKIP = 3
 TOPGAP = 12
+MIXTOP = 9
+MIXTIME = 14
 SKIP_FALL = 8
 SKIP_COUNT = 2
   include "data.inc"
-  ECHO "Pictures: bytes free", [$DFC0 - .]d
+  ECHO "Pictures: bytes free", [$DFA0 - .]d
 
-  ORG $1FC0
-  RORG $DFC0
+  ORG $1FA0
+  RORG $DFA0
   SWAPS P
   ORG $1FFC
   RORG $DFFC
@@ -1498,19 +1607,6 @@ SKIP_COUNT = 2
 ; ============================================================ more pictures
   ORG $2000
   RORG $B000
-Words SUBROUTINE
-  lda MsgLo,x
-  sta tmp
-  lda MsgHi,x
-  sta tmp2
-  ldy #11
-.c2
-  lda (tmp),y
-  sta chr,y
-  dey
-  bpl .c2
-  jmp ToSSaid
-
 PlaceB SUBROUTINE                  ; the same as PlaceX, for this bank
   sta WSYNC
   sec
@@ -2524,10 +2620,9 @@ BobMask
 Bobs
   .byte 0,2,4,5,6,5,4,2
   include "sky.inc"
-  include "words.inc"
-  ECHO "More pictures: bytes free", [$BFC0 - .]d
-  ORG $2FC0
-  RORG $BFC0
+  ECHO "More pictures: bytes free", [$BFA0 - .]d
+  ORG $2FA0
+  RORG $BFA0
   SWAPS S
   ORG $2FFC
   RORG $BFFC
@@ -4809,9 +4904,9 @@ SP SET 0
   .byte SP/4, [SP*2]/4-SP/4, [SP*3]/4-[SP*2]/4, SP-[SP*3]/4
 SP SET SP+1
   REPEND
-  ECHO "More rules: bytes free", [$9FC0 - .]d
-  ORG $3FC0
-  RORG $9FC0
+  ECHO "More rules: bytes free", [$9FA0 - .]d
+  ORG $3FA0
+  RORG $9FA0
   SWAPS D
   ORG $3FFC
   RORG $9FFC
@@ -4914,11 +5009,11 @@ FrameBack SUBROUTINE               ; every screen comes back here
 DoLo
   .byte <[DoTitle-1],<[DoReady-1],<[DoHold-1],<[DoReveal-1],<[DoPodium-1],<[DoTable-1],<[DoFinal-1]
   .byte <[DoSoon-1],<[DoFall-1],<[DoAsk-1],<[DoCount-1],<[DoHot-1],<[DoPass-1],<[DoBang-1]
-  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyM-1],<[DoMore-1]
+  .byte <[DoShoot-1],<[DoWait-1],<[DoBell-1],<[DoShot-1],<[DoReadyM-1],<[DoMore-1],<[DoMix-1]
 DoHi
   .byte >[DoTitle-1],>[DoReady-1],>[DoHold-1],>[DoReveal-1],>[DoPodium-1],>[DoTable-1],>[DoFinal-1]
   .byte >[DoSoon-1],>[DoFall-1],>[DoAsk-1],>[DoCount-1],>[DoHot-1],>[DoPass-1],>[DoBang-1]
-  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyM-1],>[DoMore-1]
+  .byte >[DoShoot-1],>[DoWait-1],>[DoBell-1],>[DoShot-1],>[DoReadyM-1],>[DoMore-1],>[DoMix-1]
 
 ; ------------------------------------------------------------ small helpers
 Random SUBROUTINE
@@ -5106,6 +5201,14 @@ DoTitle SUBROUTINE
   beq .no
   lda joined,x
   bne .no
+  lda bag
+  cmp #YOURS
+  bne .join
+  lda joined            ; the first press on YOUR MIX opens it
+  ora joined+1
+  bne .join
+  jmp GoMix
+.join
   inc joined,x
   lda #1
   sta t
@@ -5158,19 +5261,23 @@ DoTitle SUBROUTINE
 .done
   rts
 
-Choose SUBROUTINE                  ; the lever, or SELECT, changes which games are played
+Pushed SUBROUTINE                  ; A = the levers newly pushed. SELECT is a push to the right, and leaves carry clear
   lda SWCHB
   lsr
-  lsr                   ; carry clear: SELECT
+  lsr
   lda SWCHA
   eor #$FF
   bcs .nosel
   ora #$80
 .nosel
   tay
-  eor beat              ; newly pushed?
+  eor beat
   sty beat
   and beat
+  rts
+
+Choose SUBROUTINE                  ; the lever, or SELECT, changes which games are played
+  jsr Pushed
   beq .words
   sta tmp
   and #$33
@@ -5243,6 +5350,126 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   rts
 Most
   .byte BAGS+GAMES,4,3
+; ------------------------------------------------------------ filling YOUR MIX
+GoMix SUBROUTINE
+  lda #0
+  sta y
+  sta ty
+  lda #200              ; the toffee is not in this picture
+  sta y+1
+  sta ty+1
+  ldx #GAMES            ; start at DONE when there is something in it from before
+  lda mix
+  ora mix+1
+  bne .cur
+  tax
+.cur
+  stx cur
+  lda #S_MIX
+  jsr SetState
+  jmp MixWords
+
+DoMix SUBROUTINE
+  jsr Pushed
+  and #$CC
+  beq .fire
+  ldy #GAMES+1
+  ldx cur
+  and #$88
+  jsr Turn
+  stx cur
+  ldx #T_BLIP
+  jsr Play
+.fire
+  lda y
+  cmp #4
+  bne .stay
+  lda #0
+  sta ty
+.stay
+  ldx #1
+  lda hit+1
+  bne .pressed
+  dex
+  lda hit
+  beq MixWords
+.pressed
+  ldy cur
+  cpy #GAMES
+  beq .done
+  lda #4                ; hop
+  sta ty
+  ldx #0
+  cpy #8
+  bcc .low
+  inx
+.low
+  lda mix,x             ; in or out
+  eor Bit,y
+  sta mix,x
+  and Bit,y
+  ldx #T_HIT
+  cmp #1
+  bcs .play
+  ldx #T_THROW
+.play
+  jsr Play
+  jmp MixWords
+.done
+  lda inbag
+  bne .go
+  sta cur               ; nothing in it: back to the first game
+  ldx #T_CLUNK
+  jsr Play
+  jmp MixWords
+.go
+  txa                   ; whoever said DONE has joined in
+  pha
+  jsr GoTitle
+  pla
+  tax
+  inc joined,x
+  inc t
+  lda #4
+  sta ty,x
+  ldx #T_JOIN
+  jsr Play
+  jmp Choose
+MixWords SUBROUTINE
+  lda #M_Fill
+  sta msg1
+  lda #0
+  sta inbag
+  ldx #1
+.byte
+  lda mix,x
+.bit
+  lsr
+  bcc .zero
+  inc inbag
+.zero
+  bne .bit
+  dex
+  bpl .byte
+  ldx cur
+  lda BagMsg+BAGS,x
+  sta msg2
+  lda Bit,x
+  cpx #GAMES
+  bcc .game
+  lda inbag             ; DONE is lit when there is something in the bag
+  bcs .lit
+.game
+  cpx #8
+  bcs .high
+  and mix
+  bcc .lit
+.high
+  and mix+1
+.lit
+  sta ticked
+  rts
+
 Turn SUBROUTINE                    ; X = one of Y choices, round and round: on when A is not zero, back when it is
   sty tmp2
   cmp #0
@@ -5262,7 +5489,7 @@ Turn SUBROUTINE                    ; X = one of Y choices, round and round: on w
 LevelMsg
   .byte M_Easy,M_Normal,M_Hard
 BagMsg
-  .byte M_All,M_OneB,M_Heads,M_Hands,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid
+  .byte M_All,M_OneB,M_Heads,M_Hands,M_Mix,M_HoldIt,M_HowQ,M_Hot,M_Shoot,M_Duck,M_Sack,M_Catch,M_Stack,M_Copy,M_Doors,M_Jars,M_Outbid,M_Done
 
 ; ------------------------------------------------------------ the next round
 NewRound SUBROUTINE
@@ -5278,6 +5505,29 @@ NewRound SUBROUTINE
   tya
   jmp .nth
 .mixed                  ; take a game out of the bag: not one that has been out, and not the one just played
+  cpx #YOURS
+  bne .full
+  lda mix
+  beq .late
+  ldy mix+1
+  bne .full
+  beq .single
+.late
+  lda mix+1
+  bne .single
+  tax                   ; nothing in YOUR MIX: ASSORTED
+  beq .full
+.single                 ; is there only one game in it? Then it may come out every time
+  sta tmp
+  sec
+  sbc #1
+  and tmp
+  bne .full
+  sta played
+  sta played+1
+  lda #$FF
+  sta game
+.full
   jsr Random
   sta tmp2              ; start anywhere
   lsr
@@ -5299,8 +5549,20 @@ NewRound SUBROUTINE
   tay
   cpy #GAMES
   bcs .not
+  cpx #YOURS
+  beq .own
   lda BagsOf,y
   and Bit,x
+  jmp .in
+.own
+  lda Bit,y
+  cpy #8
+  bcs .own2
+  and mix
+  bcc .in
+.own2
+  and mix+1
+.in
   beq .not
   lda Bit,y
   cpy #8
@@ -6693,12 +6955,55 @@ DoTable SUBROUTINE
 
 RULESEND = .
   include "rules.inc"
-  ECHO "Rules: bytes free", [$FFC0 - .]d
+  ECHO "Rules: bytes free", [$FFA0 - .]d
 
-  ORG $4FC0
-  RORG $FFC0
+  ORG $4FA0
+  RORG $FFA0
   SWAPS R
   ORG $4FFC
   RORG $FFFC
   .word RBoot
   .word RBoot
+
+; ============================================================ the words
+  ORG $5000
+  RORG $7000
+Words SUBROUTINE
+  lda MsgLo,x
+  sta tmp
+  lda MsgHi,x
+  sta tmp2
+  ldy #11
+.c2
+  lda (tmp),y
+  sta chr,y
+  dey
+  bpl .c2
+  jmp ToWSaid
+
+  include "words.inc"
+  ECHO "Words: bytes free", [$7FA0 - .]d
+  ORG $5FA0
+  RORG $7FA0
+  SWAPS W
+  ORG $5FFC
+  RORG $7FFC
+  .word WBoot
+  .word WBoot
+
+; ============================================================ three empty banks, for the board
+  MAC EMPTY                        ; name, where it is in the file, where the console sees it
+  ORG {2}
+  RORG {3}
+  .byte 0
+  ORG {2}+$FA0
+  RORG {3}+$FA0
+  SWAPS {1}
+  ORG {2}+$FFC
+  RORG {3}+$FFC
+  .word {1}Boot
+  .word {1}Boot
+  ENDM
+  EMPTY X,$6000,$5000
+  EMPTY Y,$7000,$3000
+  EMPTY Z,$8000,$1000

@@ -1,6 +1,6 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Ticking games one by one for a bag of your own, three and four players, and the board are still to come, and any number here may change.
+A party game for the Atari 2600, for two players, or one against the computer. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. Three and four players, and the board are still to come, and any number here may change.
 
 ## Plug in
 
@@ -18,7 +18,7 @@ On a keyboard:
 
 ![The title: PICK & MIX in blue and red, ASSORTED, a yellow bar, and the two sweets. The red one is lit and the blue one is grey](site/assets/shot-joined.png)
 
-1. **Choose a bag.** Push left or right. After the four bags come the twelve games, one at a time, if you want to play only one.
+1. **Choose a bag.** Push left or right. After the five bags come the twelve games, one at a time, if you want to play only one.
 2. **Choose how many games.** Push down once, then left or right for 3, 5, 10 or 15. Ten games take about six minutes.
 3. **Choose the level.** Push down again, then left or right for EASY, NORMAL or HARD. It is the same level for everybody.
 4. **Join in.** Press your button and your sweet lights up. When both are lit, the party starts. If nobody else joins in about five seconds, the computer takes the empty seat.
@@ -31,8 +31,21 @@ Up and down move between the three settings. The one you are changing is lit. To
 | ONE BUTTON | *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Stack*, *Secret doors* and *All together* |
 | HEADS | *Hold it*, *How many?*, *Copy me*, *Secret doors* and *Outbid* |
 | HANDS | *Duck shoot*, *Hacky sack*, *Catch* and *Stack* |
+| YOUR MIX | The games you put in it |
 
-The bag is shuffled for each party. No game comes out again until the bag is empty, and none comes twice in a row.
+### Fill your own
+
+![YOUR MIX with six games in it: a shelf of twelve places, six with a yellow sweet, and the red lolly standing under SHOOT OUT](site/assets/shot-mix.png)
+
+Choose YOUR MIX and press your button. The shelf has a place for each of the twelve games.
+
+1. Push left or right to walk along it. The name of the game is shown above.
+2. Press to put the game in the bag. Press again to take it out. Either player can do both.
+3. Walk past the last game to DONE, or left from the first, and press. You have joined in, and the other player has about five seconds to join too.
+
+Your mix is kept until the console is switched off. Next time it opens at DONE, so pressing twice starts the same party again.
+
+The bag is shuffled for each party. No game comes out again until the bag is empty, and none comes twice in a row, unless it is the only one.
 
 | Switch | What it does |
 | --- | --- |
@@ -207,6 +220,6 @@ Pick & Mix is a [RetroVerse Studios](https://2600.retroverse.studio/) game, made
 
 The games this one learns from are named in [the credits](PRIOR-ART.md).
 
-The cartridge is 16K, type F6, with no extra chips. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
+The cartridge is 32K, type F4, with no extra chips. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
 
 Atari and Atari 2600 are trademarks of their owner, which has no part in this.

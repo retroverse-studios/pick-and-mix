@@ -27,7 +27,7 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
         ("TWins", "TOFFEE WINS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
         ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
-        ("All", "  ASSORTED"), ("OneB", " ONE BUTTON"), ("Heads", "   HEADS"), ("Hands", "   HANDS"), ("Games", "     GAMES"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
+        ("All", "  ASSORTED"), ("OneB", " ONE BUTTON"), ("Heads", "   HEADS"), ("Hands", "   HANDS"), ("Games", "     GAMES"), ("Mix", "  YOUR MIX"), ("Fill", "YOUR MIX"), ("Done", "    DONE"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
         ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
         ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"),
@@ -115,6 +115,11 @@ def main():
         o.append(db([0] * 6 + bits(g)))
     o.append(db([0] * 30))
     o.append("ShapeLo ; a gap, star, ball, square"); o.append("  .byte " + ",".join(f"<[Shapes-1+{n}]" for n in (72, 0, 24, 48)))
+    one = lambda *dots: pf("".join("X" if i in dots else "." for i in range(40)))
+    slots = [one(3 * i + 2, 3 * i + 3) for i in range(12)]              # the twelve places on the shelf of YOUR MIX
+    first = [next(k for k in range(6) if v[k]) for v in slots]
+    o += ["ShelfAt", db(first), "ShelfA", db([v[k] for v, k in zip(slots, first)]), "ShelfB", db([v[k + 1] if k < 5 else 0 for v, k in zip(slots, first)])]
+    o += ["Shelf", db([sum(v[k] for v in slots) for k in range(6)])]
     for name in ("lolly", "toffee"):
         rows = PLAYERS[name][1].split()
         assert len(rows) == 16

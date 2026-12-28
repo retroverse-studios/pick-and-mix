@@ -50,7 +50,7 @@ function mount({ canvas, rom, worker, keys }) {
         if (!r.ok) throw new Error(`Could not load ${rom}: ${r.status}`);
         bytes = new Uint8Array(await r.arrayBuffer());
       }
-      const state = await s.run(bytes, 'ntsc', { cartridgeType: 'bankswitch_16k_F6' });
+      const state = await s.run(bytes, 'ntsc', { cartridgeType: 'bankswitch_32k_F4' });
       if (state === 'error') throw s.lastError() || new Error('The emulator could not start the game.');
       s.resize();
     },

@@ -154,3 +154,13 @@ The bag is shuffled. Nothing comes out twice until the bag is empty, and nothing
 **What went wrong on the way.** The hidden round and "don't go over" were drawn with a random number too close to the one that picked the game, so one of them never turned up. The second line of words made the title a line too tall, then switched the picture on five lines late, which only shows at the moment the title gives way to a game. The first line of words is now made up before the picture starts.
 
 **A thought for later.** Michael asked whether a QR code could sum up the game and add to a community page, or whether that makes no sense when each game stands alone. Proposed: a party card to keep or share, not a leaderboard. It is in the plan, and it needs the bigger cartridge.
+
+## 2026-12-29, session 1 continued
+
+**32K, and YOUR MIX.** Michael said yes to both. The cartridge is now eight parts of 4K instead of four: the words have one to themselves, and three are empty, waiting for the board. There is still no extra chip.
+
+YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the button puts a yellow sweet on the shelf for each game in the bag. Both players can walk it and press. The last place is DONE. It starts empty, and once it has something in it, it opens at DONE.
+
+**Choices made while building.** Whoever presses DONE has joined in, so nobody presses twice. DONE with nothing in the bag makes a clunk and goes back to the first game. If somebody has already joined and the other one then moves to an empty YOUR MIX, the party plays all twelve.
+
+**What went wrong on the way.** A bag with one game in it sent the shuffle round and round, looking for a different game to play next. It found its way out, but took so long that the picture jumped. That is now settled before the shuffle starts.

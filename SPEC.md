@@ -15,7 +15,7 @@ Decided: one cartridge for two to four players, with a choice of **Party** or **
 
 Decided: the players choose which mini-games they play and how many, and there are ready-made choices for people who want to start at once.
 
-**On the cartridge since 2026-12-25:** the four ready-made bags, each game on its own, and how many games. They are chosen on the title, with the level: up and down move between the three settings, left and right change the one that is lit. YOUR MIX is still to come. The names are proposed.
+**On the cartridge since 2026-12-25:** the four ready-made bags, each game on its own, and how many games. They are chosen on the title, with the level: up and down move between the three settings, left and right change the one that is lit. YOUR MIX came on 2026-12-29. The names are proposed.
 
 **Which games?**
 
@@ -29,7 +29,7 @@ Decided: the players choose which mini-games they play and how many, and there a
 
 **How many?** 3, 5, 10 or 15. It starts at 10. Ten takes about six minutes, at 35 seconds a game with its podium.
 
-- YOUR MIX is one list of the mini-games. Left and right move along it and the button puts one in the bag or takes it out, so it works with a paddle too. The last line is DONE.
+- Built: YOUR MIX is a shelf with a place for each mini-game. The lolly walks along it with left and right, and the button puts the game above it in the bag or takes it out, so it can work with a paddle too. The last place is DONE. Pressing on YOUR MIX on the title opens it, and whoever presses DONE has joined in. It starts empty.
 - Built: the first game out is never the last one of the party before. *Hold it* is a plain round if it is the first game, and any of its three kinds after that. *How many?* has more shapes in some rounds than in others in the same way.
 - The bag is shuffled and played through. If you asked for more games than are in it, it is shuffled again, and nothing comes twice in a row.
 - It remembers your mix until the console is switched off.
@@ -153,9 +153,9 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 
 ## First test
 
-Built so far (2026-12-25): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-29): joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
 
-It is a 16K cartridge in four quarters: two for pictures, two for rules and sounds, swapped during every frame. All twelve games fit in it. About 800 bytes are left for pictures and 600 for rules. The board will need a bigger cartridge.
+It is a 32K cartridge (type F4, no extra chip) in eight parts of 4K: two for pictures, two for rules and sounds, one for words, swapped during every frame, and three empty ones for the board. About 3,000 bytes are free for words and 1,000 in the second picture part. The first part of the rules has about 200 left, so new screens need a part of their own. Working memory is the tight one: 12 bytes are left, and the program uses 9 of them while it runs.
 
 Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*, a plain podium, the medal table. The bag waits until there are enough games to choose from. Then the lever-and-button idea for four. After that the Quadtari and paddles, then a game with four strips.
 
@@ -164,4 +164,4 @@ Two joysticks, two players, no board: join, *Hold it*, *How many?*, *Hot potato*
 1. The look. Proposed: the four players are sweets (a red lolly, a blue toffee, a green jelly baby and a yellow allsort), the mini-games come out of a paper bag, and the board is a shelf of sweet jars.
 2. Cartridge size and type. No ARM chip. Measure after the first test.
 3. The names of the bags.
-4. **A party card.** Michael, 2026-12-25: a QR code that sums up the game, perhaps for a community page or a kind of leaderboard. Proposed: after the champion, a code that opens a page with the podium, the medals and the bag you played, to save or share. Who won means nothing outside the room, so it is a keepsake first. Best kicks, ducks, piles and close calls could be on it, and those can be compared between parties if a community page ever comes. It needs the 32K cartridge.
+4. **A party card.** Michael, 2026-12-25: a QR code that sums up the game, perhaps for a community page or a kind of leaderboard. Proposed: after the champion, a code that opens a page with the podium, the medals and the bag you played, to save or share. Who won means nothing outside the room, so it is a keepsake first. Best kicks, ducks, piles and close calls could be on it, and those can be compared between parties if a community page ever comes. There is room for it now that the cartridge is 32K.

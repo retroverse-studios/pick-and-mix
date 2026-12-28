@@ -66,7 +66,7 @@ function png(px, w, h) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const GAMES = 12, BAGS = 4, ONE = (n) => n + BAGS - 1;
+const GAMES = 12, BAGS = 5, MIX = 20, ONE = (n) => n + BAGS - 1;
 const IN = [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [0, 1, 2, 3, 4, 7, 9, 10], [0, 1, 8, 9, 11], [4, 5, 6, 7]], MANY = [3, 5, 10, 15];      // what is in each bag, and how many games
 // Make game n the next one out of the bag: every other one has been out.
 const next_ = (c, n) => { const m = 0xFFF & ~(1 << n); c.set('played', m & 255); c.set('played', m >> 8, 1); if (c.get('game') === n) c.set('game', 255); };
@@ -436,25 +436,43 @@ async function manyComputer(levels) {
     steady(c); return `the computer counts too, out by ${seen.join(', ')}`;
 }
 
+// Fill YOUR MIX by hand: both sticks and both buttons, DONE with nothing in it, and what is kept.
+async function mixing() {
+  const c = await console_(), DONE = GAMES; const mix = () => c.get('mix') | c.get('mix', 1) << 8;
+  for (let i = 0; i < 4; i++) c.select(); same(c.get('bag'), 4, 'four on from ASSORTED'); c.run(5); c.shot('title-mix');
+  c.press(0); same([c.get('state'), c.get('cur'), mix(), ...pair(c, 'joined')], [MIX, 0, 0, 0, 0], 'the first press opens it, empty'); c.shot('mix-empty');
+  c.lever(1, 'left'); same(c.get('cur'), DONE, 'left from the first is DONE'); c.press(1); same([c.get('state'), c.get('cur')], [MIX, 0], 'DONE with nothing in it goes back to the first');
+  let want = 0; const flip = (p, n) => { while (c.get('cur') !== n) c.lever(p, 'right'); c.press(p); want ^= 1 << n; same(mix(), want, `after game ${n}`); same(c.get('inbag'), want.toString(2).split('1').length - 1, 'the count'); };
+  flip(0, 0); c.run(30); flip(1, 2); flip(0, 5); c.run(30); c.shot('mix-some'); flip(1, 7); flip(0, 8); flip(1, 11); flip(0, 2); flip(1, 3); c.run(30); c.shot('mix-more');
+  while (c.get('cur') !== 0) c.select(); for (let n = 0; n < GAMES; n++) if (!(want >> n & 1)) flip(n & 1, n); same(want, 0xFFF, 'all twelve'); c.run(30); c.shot('mix-all'); for (const n of [1, 9, 10]) flip(1, n);
+  c.reset(true); c.run(5); c.reset(false); same([c.get('state'), c.get('bag'), mix()], [TITLE, 4, want], 'RESET keeps it');
+  c.press(1); same([c.get('state'), c.get('cur')], [MIX, DONE], 'opened again it starts at DONE'); c.run(20); c.shot('mix-done'); c.press(1); same([c.get('state'), ...pair(c, 'joined')], [TITLE, 0, 1], 'who says DONE has joined in');
+  c.press(0); c.run(60); if (!(want >> c.get('game') & 1)) throw new Error(`game ${c.get('game')} is not in it`); same(c.get('round'), 1, 'and off it goes');
+  // YOUR MIX chosen with nothing in it after somebody has joined: it plays them all
+  c.reset(true); c.run(5); c.reset(false); c.set('mix', 0); c.set('mix', 0, 1); c.set('bag', 3); c.press(0); c.select(); same(c.get('bag'), 4, 'YOUR MIX, too late to fill it'); c.press(1); c.run(60); same(c.get('round'), 1, 'it starts all the same');
+  steady(c); return 'YOUR MIX filled with both sticks, DONE, RESET, and an empty one';
+}
+
 // Deal out whole parties from one bag, skipping the games themselves: what comes out, and when it ends.
-async function bagful(bag) {
-  const c = await console_(), n = Array(GAMES).fill(0), first = new Set(), kinds = [0, 0, 0]; let last = 255, dealt = 0;
+async function bagful(bag, own) {
+  const c = await console_(), IS = own ?? IN[bag], n = Array(GAMES).fill(0), first = new Set(), kinds = [0, 0, 0]; let last = 255, dealt = 0;
   const deal = () => { c.set('state', TABLE); c.set('t', 250); c.run(2); };
   for (let k = 0; k < 24; k++) {
     const many = k % 4; c.until(TITLE); c.run(2 + k * 7 % 31); while (c.get('bag') !== bag) c.select(); while (c.get('menu') !== 1) c.lever(0, 'down'); while (c.get('many') !== many) c.lever(0, 'right');
+    if (own) { const m = own.reduce((a, n) => a | 1 << n, 0); c.set('mix', m & 255); c.set('mix', m >> 8, 1); c.press(0); same(c.get('state'), MIX, 'the first press opens it'); }
     c.press(0); c.press(1); while (c.get('state') === TITLE) c.run(1);
     let out = [], round = 0;
     while (c.get('state') !== FINAL) {
-      const g = c.get('game'); same(c.get('round'), ++round, 'the round'); if (!IN[bag].includes(g)) throw new Error(`game ${g} is not in bag ${bag}`);
-      if (g === last) throw new Error(`game ${g} twice running`); if (out.includes(g)) throw new Error(`game ${g} again before the bag was empty: ${out}`);
-      out.push(g); if (out.length === IN[bag].length) out = []; n[g]++; dealt++; last = g; if (round === 1) { first.add(g); if (g === 0) same(c.get('kind'), 0, 'the first game is a plain one'); } else if (g === 0) kinds[c.get('kind')]++;
+      const g = c.get('game'); same(c.get('round'), ++round, 'the round'); if (!IS.includes(g)) throw new Error(`game ${g} is not in bag ${bag}`);
+      if (g === last && IS.length > 1) throw new Error(`game ${g} twice running`); if (out.includes(g)) throw new Error(`game ${g} again before the bag was empty: ${out}`);
+      out.push(g); if (out.length === IS.length) out = []; n[g]++; dealt++; last = g; if (round === 1) { first.add(g); if (g === 0) same(c.get('kind'), 0, 'the first game is a plain one'); } else if (g === 0) kinds[c.get('kind')]++;
       if (round === MANY[many]) { c.set('points', 9); c.set('points', 0, 1); } else { c.set('points', 0); c.set('points', 0, 1); c.set('golds', 0); c.set('golds', 0, 1); }
       c.run(3 + (round * 5 + k) % 23); deal(); if (round > 15) throw new Error('it never ends');
     }
     same(round, MANY[many], 'how many games'); c.reset(true); c.run(5); c.reset(false); same([c.get('bag'), c.get('many')], [bag, many], 'RESET keeps the bag');
   }
-  const mean = dealt / IN[bag].length, seen = IN[bag].map((g) => n[g]); if (Math.min(...seen) < mean * 0.6 || Math.max(...seen) > mean * 1.4 || first.size < IN[bag].length / 2) throw new Error(`a poor shuffle: ${seen}, first ${[...first]}`);
-  if (IN[bag].includes(0) && Math.min(...kinds) < 1) throw new Error(`kinds of Hold it: ${kinds}`);
+  const mean = dealt / IS.length, seen = IS.map((g) => n[g]); if (Math.min(...seen) < mean * 0.6 || Math.max(...seen) > mean * 1.4 || first.size < IS.length / 2) throw new Error(`a poor shuffle: ${seen}, first ${[...first]}`);
+  if (IS.includes(0) && Math.min(...kinds) < 1) throw new Error(`kinds of Hold it: ${kinds}`);
   steady(c); return `bag ${bag}: 24 parties, each game came out ${seen} times, ${first.size} different first games, Hold it plain, hidden, don't go over: ${kinds}`;
 }
 
@@ -500,7 +518,7 @@ const parts = {
   easy: () => levels(0), normal: () => levels(1), hard: () => levels(2),
   async howmany() {
     const c = await console_();
-    c.lever(0, 'left'); same(c.get('bag'), ONE(12), 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.lever(1, 'down'); c.lever(1, 'left'); same([c.get('many'), c.get('bag')], [1, 0], 'down, then left: fewer games'); for (let i = 0; i < 5; i++) c.select(); same([c.get('bag'), c.get('many')], [ONE(2), 1], 'SELECT is always the bag');
+    c.lever(0, 'left'); same(c.get('bag'), ONE(12), 'lever left'); c.lever(1, 'right'); same(c.get('bag'), 0, 'lever right'); c.lever(1, 'down'); c.lever(1, 'left'); same([c.get('many'), c.get('bag')], [1, 0], 'down, then left: fewer games'); for (let i = 0; i < 6; i++) c.select(); same([c.get('bag'), c.get('many')], [ONE(2), 1], 'SELECT is always the bag');
     c.set('level', 2); c.run(4); c.shot('title-how-many'); c.press(0); c.press(1);      // hard: the most shapes, the fastest
     const plays = [[[0, -1], [0, 1]], [[2, -1], [1, 0]], [[-2, 2], [0, 0]], [[1, 0], [1, 0]]];
     for (const [i, [off, want]] of plays.entries()) {
@@ -512,6 +530,7 @@ const parts = {
   },
   many_computer_a: () => manyComputer([0, 1, 2]),
   many_computer_b: () => manyComputer([2, 1]),
+  mix_fill: mixing, bag_mix: () => bagful(4, [2, 5, 6, 8, 11]), bag_all12: () => bagful(4, IN[0]), bag_two: () => bagful(4, [3, 9]), bag_single: () => bagful(4, [8]),
   bag_all: () => bagful(0), bag_one: () => bagful(1), bag_heads: () => bagful(2), bag_hands: () => bagful(3),
   party_start: () => party(0, 3),
   party_middle: () => party(3, 5), party_more: () => party(5, 7), party_late: () => party(7, 8),
