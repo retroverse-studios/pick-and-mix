@@ -53,6 +53,18 @@ With three players, the computer plays the fourth.
 
 In the Stella emulator the third and fourth sticks have the same keys as the first two, with Shift held down. The game's page has two sticks, so share them.
 
+### What you can plug in
+
+| Plugged in | How many can play |
+| --- | --- |
+| One joystick | One, or two sharing it. The computer has the other seats |
+| Two joysticks | Two, or up to four sharing |
+| One Quadtari with two joysticks, and a joystick in the other port | Three, or four with two of you sharing the one on its own |
+| Two Quadtaris with four joysticks | Four |
+| Paddles | Not yet |
+
+An empty seat goes to the computer, so there is always somebody to play against. Four is the most that can play.
+
 ### Fill your own
 
 ![YOUR MIX with six games in it: a shelf of twelve places, six with a yellow sweet, and the red lolly standing under SHOOT OUT](site/assets/shot-mix.png)

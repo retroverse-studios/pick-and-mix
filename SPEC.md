@@ -38,9 +38,15 @@ Decided: the players choose which mini-games they play and how many, and there a
 ## Board
 
 - Decided: roll, move, play what you land on.
-- Proposed: three kinds of square. *Alone*, beat a target for the medal. *Duel*, pick someone to play. *Everyone*, as in the party.
-- Proposed: a short loop, 15 to 20 minutes.
-- Build it after the party works. The party shows which mini-games are good enough to go on it.
+- **One to four players.** The computer takes empty seats, so one person plays against the computer's sweets. Whoever has the most points at the end wins, with the same points as the party: 3, 2 and 1.
+- **A turn:** press to stop the dice, your sweet walks round the shelf, and you play the square it lands on.
+- **Three kinds of square** (Michael said yes, 2026-12-29):
+  - *Alone:* beat a target, and win 3 points. Nobody else plays.
+  - *Duel:* pick a rival. The winner has 3 points.
+  - *Everyone:* a game for all, with a podium, as in the party.
+- **A short loop,** 15 to 20 minutes.
+- **One joystick is enough**, because the turns go round. *Everyone* and *Duel* squares use whatever is plugged in, or pass the stick.
+- Proposed order of work: the 64K cartridge, then games played alone, which both *Alone* squares and PASS THE STICK need, then the board itself.
 
 ## The podium
 
@@ -110,6 +116,29 @@ Built on 2026-12-29: **press your button to join.** Your sweet lights up, and th
 - **On a Quadtari** all four sticks join with their own buttons. The cartridge finds a Quadtari in either port, or both, while the title is up.
 - **Two to a stick:** once you are in, push your stick up and a friend joins on it. Push down to take that back. A second press of the button does nothing, so that somebody who mashes it does not bring in a player who is not there.
 - Paddles are not read yet.
+
+### One joystick, passed round
+
+Michael, 2026-12-29: with one controller, take turns and hand it on, and show the results when everybody has played. Where a game needs the others, let the computer play them. It may drag, so it is an option, not the usual way.
+
+Proposed: a setting on the title, PASS THE STICK. The name of whoever is next comes up, and it waits for their button.
+
+| Game | Passed round |
+| --- | --- |
+| Hold it, How many?, Secret doors | A turn each, with nothing shown. Then everybody's result together. In *How many?* you all watch the same shapes fall first |
+| Hot potato | The joystick is the potato. Press, and hand it over while the fuse burns |
+| Shoot-out | Each of you alone against the bell. The quickest wins |
+| Duck shoot, Hacky sack, Catch, Stack, Copy me | A turn each, with the same ducks, drops or tune. These run for half a minute, so the turns are shorter |
+| Outbid | As it is now. It is already a turn each |
+| All together | Each of you has a turn at a jar with the computer's players pouring too, because it needs more than one at a time |
+
+### What the controllers allow
+
+- **Four players at most.** The console has two ports. A Quadtari puts two joysticks on a port, and a pair of paddles is two controllers on one port.
+- **A pair of paddles in one port and a joystick or a Quadtari in the other** can be read together. Paddles behind a Quadtari cannot be counted on.
+- **A joystick** has left, right, up, down and a button. **A paddle** has a knob and a button.
+- **Eight games need only a button**, so any controller will do: the ones in the ONE BUTTON bag. *Hacky sack*, *Catch* and *Outbid* would suit a knob. *Copy me* needs four directions, so it would be left out for paddles.
+- **Two people sharing a joystick** can play at the same moment only where a button is enough. One has the button and the other has the lever.
 
 ### Four at once, or in pairs
 

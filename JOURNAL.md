@@ -182,3 +182,5 @@ YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the 
 **What went wrong on the way.** The new pictures did not fit between the words and the floor. The words start eight lines higher in these three games, the jar's lid is a little flatter, and the numbers over the sweets are worked out through the processor's stack, because nothing else was quick enough. The first to guess in *Outbid* could run out of time on a full jar on HARD, so the lever moves faster and the bar is longer.
 
 The checks play 108 parts now.
+
+**One joystick, and the board.** Michael asked whether one controller could be handed round, with the results shown at the end and the computer standing in where a game needs other people. It can, for all twelve games. The plan has it as PASS THE STICK, and says what the controllers do and do not allow. He said yes to the board's three kinds of square. A game played alone is needed both for the board and for passing the stick, so that comes first, after the move to a 64K cartridge.
