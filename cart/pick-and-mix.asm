@@ -1,6 +1,6 @@
 ; Pick & Mix, a party game for the Atari 2600
 ; Twelve mini-games for two to four players, on two joysticks or a Quadtari
-; 32K and 128 bytes of extra memory (F4SC): three banks for the pictures, four for the rules and one for the words.
+; 64K and 128 bytes of extra memory (EFSC): three banks for the pictures, four for the rules, one for the words, and room for the board.
 ; They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -393,34 +393,34 @@ sticksb   ds 1          ; the levers of the third and fourth sticks
 ; Banks: 0 pictures, 1 more pictures, 2 more rules, 3 rules, 4 words, 5 the party's pictures, 6 the party's rules, 7 the games all four play at once.
   MAC SWAPS
 To{1}Pictures
-  sta $1FF4
+  sta $1FE0
   jmp Pictures
 To{1}Rules
-  sta $1FF7
+  sta $1FE3
   jmp FrameBack
 To{1}Sky
-  sta $1FF5
+  sta $1FE1
   jmp MoreSky
 To{1}Ground
-  sta $1FF4
+  sta $1FE0
   jmp Ground
 To{1}More
-  sta $1FF6
+  sta $1FE2
   jmp More
 To{1}Back
-  sta $1FF7
+  sta $1FE3
   jmp MoreBack
 To{1}Words
-  sta $1FF8
+  sta $1FE4
   jmp Words
 To{1}Said
-  sta $1FF4
+  sta $1FE0
   jmp Said
 {1}Boot
-  sta $1FF7
+  sta $1FE3
   jmp Reset
 {1}Far                             ; bank X, at the address on the stack
-  sta $1FF4,x
+  sta $1FE0,x
   rts
   ENDM
   MAC FARJ                         ; go to a place, its bank, this bank's letter. It returns to whoever called, if X gives their bank
@@ -8903,7 +8903,6 @@ LCount SUBROUTINE
   ORG $7FA0
   RORG $3FA0
   SWAPS Y
-  .byte "QUADTARI"      ; Stella looks for this, and plugs one in
   ORG $7FFC
   RORG $3FFC
   .word YBoot
@@ -10706,3 +10705,102 @@ Rate4                   ; for one, two, three and four
   RORG $1FFC
   .word ZBoot
   .word ZBoot
+
+; ============================================================ room for the board: part 9 of 16
+  ORG $9000
+  RORG $1000
+  ds 256                ; the extra memory is here
+  .byte "QUADTARI"      ; Stella looks for this, and plugs one in
+  .byte $AD,$E0,$1F     ; and other emulators for this, the mark of a 64K cartridge of this type
+  ORG $9FA0
+  RORG $1FA0
+  SWAPS K
+  ORG $9FFC
+  RORG $1FFC
+  .word KBoot
+  .word KBoot
+
+; ============================================================ room for the board: part 10 of 16
+  ORG $A000
+  RORG $3000
+  ds 256                ; the extra memory is here
+  ORG $AFA0
+  RORG $3FA0
+  SWAPS L
+  ORG $AFFC
+  RORG $3FFC
+  .word LBoot
+  .word LBoot
+
+; ============================================================ room for the board: part 11 of 16
+  ORG $B000
+  RORG $5000
+  ds 256                ; the extra memory is here
+  ORG $BFA0
+  RORG $5FA0
+  SWAPS M
+  ORG $BFFC
+  RORG $5FFC
+  .word MBoot
+  .word MBoot
+
+; ============================================================ room for the board: part 12 of 16
+  ORG $C000
+  RORG $7000
+  ds 256                ; the extra memory is here
+  ORG $CFA0
+  RORG $7FA0
+  SWAPS N
+  ORG $CFFC
+  RORG $7FFC
+  .word NBoot
+  .word NBoot
+
+; ============================================================ room for the board: part 13 of 16
+  ORG $D000
+  RORG $9000
+  ds 256                ; the extra memory is here
+  ORG $DFA0
+  RORG $9FA0
+  SWAPS O
+  ORG $DFFC
+  RORG $9FFC
+  .word OBoot
+  .word OBoot
+
+; ============================================================ room for the board: part 14 of 16
+  ORG $E000
+  RORG $B000
+  ds 256                ; the extra memory is here
+  ORG $EFA0
+  RORG $BFA0
+  SWAPS T
+  ORG $EFFC
+  RORG $BFFC
+  .word TBoot
+  .word TBoot
+
+; ============================================================ room for the board: part 15 of 16
+  ORG $F000
+  RORG $D000
+  ds 256                ; the extra memory is here
+  ORG $FFA0
+  RORG $DFA0
+  SWAPS U
+  ORG $FFFC
+  RORG $DFFC
+  .word UBoot
+  .word UBoot
+
+; ============================================================ room for the board: part 16 of 16
+  ORG $10000
+  RORG $F000
+  ds 256                ; the extra memory is here
+  ORG $10FA0
+  RORG $FFA0
+  SWAPS V
+  ORG $10FF8
+  RORG $FFF8
+  .byte "EFSC"          ; Stella and the flash cartridges look for this
+  .word VBoot
+  .word VBoot

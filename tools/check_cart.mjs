@@ -755,9 +755,13 @@ if (one > 0) {
   process.exit(0);
 }
 const half = process.argv.indexOf('--half') > 0 ? +process.argv[process.argv.indexOf('--half') + 1] : 0;      // --half 1 or 2: every other part
-const names = Object.keys(parts).filter((_, i) => !half || i % 2 === half - 1), codes = [];
+const some = process.argv.indexOf('--parts') > 0 ? process.argv[process.argv.indexOf('--parts') + 1].split(',') : null;      // --parts title,four_hold: only these
+const names = some || Object.keys(parts).filter((_, i) => !half || i % 2 === half - 1), codes = [], LONG = 240;      // seconds: a check that never ends is a check that failed
 const next = async () => { for (let n; (n = names.shift());) codes.push(await new Promise((done) => {
-  spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' }).on('exit', done);
+  const child = spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' });
+  const stop = setTimeout(() => { console.log(`WRONG: ${n}: still going after ${LONG} seconds`); child.kill('SIGKILL'); }, LONG * 1000);
+  child.on('exit', (code) => { clearTimeout(stop); done(code); });
 })); };
 await Promise.all(Array.from({ length: Math.max(4, Math.floor(os.cpus().length * 0.6)) }, next));      // leave the computer some room
+console.log(`${codes.filter((c) => c === 0).length} right, ${codes.filter((c) => c !== 0).length} wrong`);
 process.exit(codes.some((c) => c !== 0) ? 1 : 0);

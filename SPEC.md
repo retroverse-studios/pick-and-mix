@@ -116,6 +116,8 @@ Built on 2026-12-29: **press your button to join.** Your sweet lights up, and th
 - **On a Quadtari** all four sticks join with their own buttons. The cartridge finds a Quadtari in either port, or both, while the title is up.
 - **Two to a stick:** once you are in, push your stick up and a friend joins on it. Push down to take that back. A second press of the button does nothing, so that somebody who mashes it does not bring in a player who is not there.
 - Paddles are not read yet.
+- **What the cartridge can tell.** It can tell a Quadtari, a joystick and a pair of paddles apart, by the table above. It cannot tell a joystick from an empty port, because a joystick nobody is touching looks like nothing at all. That does not matter: a seat is taken by pressing its button.
+- **When paddles go in**, *Copy me* is grey on the YOUR MIX shelf and left out of the ready-made bags if anybody playing has a paddle, with the message NEEDS A STICK. Asked for by Michael on 2026-12-29.
 
 ### One joystick, passed round
 
@@ -188,7 +190,9 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 
 Built so far (2026-12-29): one to four players, joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
 
-It is a 32K cartridge with 128 bytes of extra memory (type F4SC, no processor of its own) in eight parts of 4K: three for pictures, four for rules and sounds and one for words, swapped during every frame. No part is empty now. What is left is about 2,500 bytes for words, 750 in the second picture part, 490 in the second part for rules, and little anywhere else. The board will probably need a 64K cartridge. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
+It is a 64K cartridge with 128 bytes of extra memory (type EFSC, no processor of its own) in sixteen parts of 4K: three for pictures, four for rules and sounds, one for words, and eight added on 2026-12-29 for games played alone, PASS THE STICK and the board. The parts are swapped during every frame. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
+
+Stella plays the type. Harmony's 1.06 firmware added it, together with support for the Encore, and the UnoCart's manual lists it. Neither has been tried yet with this cartridge.
 
 ## Open
 

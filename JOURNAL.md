@@ -184,3 +184,9 @@ YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the 
 The checks play 108 parts now.
 
 **One joystick, and the board.** Michael asked whether one controller could be handed round, with the results shown at the end and the computer standing in where a game needs other people. It can, for all twelve games. The plan has it as PASS THE STICK, and says what the controllers do and do not allow. He said yes to the board's three kinds of square. A game played alone is needed both for the board and for passing the stick, so that comes first, after the move to a 64K cartridge.
+
+**64K.** The cartridge is sixteen parts of 4K now instead of eight, with the same 128 bytes of extra memory. Nothing in the game changed. The empty half is for games played alone, for passing one joystick round, and for the board. Harmony's 1.06 firmware and the UnoCart both list the type.
+
+**What is plugged in.** Michael asked whether the cartridge can tell. It can tell a Quadtari and paddles from a joystick. When paddles go in, *Copy me* will be grey with NEEDS A STICK, because it needs four directions.
+
+**What went wrong on the way.** The emulator used for the checks took the new cartridge for another type, and one check then ran for ever. The cartridge now carries the mark emulators look for, and a check that goes on too long counts as wrong.

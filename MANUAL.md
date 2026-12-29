@@ -271,6 +271,6 @@ Pick & Mix is a [RetroVerse Studios](https://2600.retroverse.studio/) game, made
 
 The games this one learns from are named in [the credits](PRIOR-ART.md).
 
-The cartridge is 32K with 128 bytes of extra memory, the type called F4SC, and no processor of its own. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
+The cartridge is 64K with 128 bytes of extra memory, the type called EFSC, and no processor of its own. The code is under the MIT licence, and this manual and the pictures are under CC BY-NC-SA 4.0.
 
 Atari and Atari 2600 are trademarks of their owner, which has no part in this.
