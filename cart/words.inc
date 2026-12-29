@@ -150,15 +150,27 @@ M_Pour = 73
   .byte $5A,$7D,$6E,$46,$00,$96,$7D,$00,$82,$7D,$9B,$8C ; HOLD TO POUR
 M_Outbid = 74
   .byte $00,$00,$00,$7D,$9B,$96,$3C,$5F,$46,$00,$00,$00 ;    OUTBID
-M_Bids = 75
+M_Tip = 75
+  .byte $00,$5F,$96,$00,$96,$5F,$82,$82,$4B,$46,$B9,$00 ;  IT TIPPED!
+M_Swt4 = 76
+  .byte $00,$00,$00,$00,$91,$A5,$4B,$4B,$96,$91,$00,$00 ;     SWEETS
+M_GLolly = 77
+  .byte $00,$00,$00,$6E,$7D,$6E,$6E,$AF,$00,$00,$00,$00 ;    LOLLY
+M_GToffee = 78
+  .byte $00,$00,$00,$96,$7D,$50,$50,$4B,$4B,$00,$00,$00 ;    TOFFEE
+M_GJelly = 79
+  .byte $00,$00,$00,$64,$4B,$6E,$6E,$AF,$00,$00,$00,$00 ;    JELLY
+M_GAllsort = 80
+  .byte $00,$00,$37,$6E,$6E,$91,$7D,$8C,$96,$00,$00,$00 ;   ALLSORT
+M_Bids = 81
   .byte $00,$00,$00,$00,$00,$BE,$00,$00,$00,$00,$00,$00 ;      ?      
-M_Ducks = 76
+M_Ducks = 82
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Kicks = 77
+M_Kicks = 83
   .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
-M_Bangs = 78
+M_Bangs = 84
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 79
+M_Wins = 85
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -241,6 +253,12 @@ MsgLo
   .byte <[Msgs+924]
   .byte <[Msgs+936]
   .byte <[Msgs+948]
+  .byte <[Msgs+960]
+  .byte <[Msgs+972]
+  .byte <[Msgs+984]
+  .byte <[Msgs+996]
+  .byte <[Msgs+1008]
+  .byte <[Msgs+1020]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -322,3 +340,9 @@ MsgHi
   .byte >[Msgs+924]
   .byte >[Msgs+936]
   .byte >[Msgs+948]
+  .byte >[Msgs+960]
+  .byte >[Msgs+972]
+  .byte >[Msgs+984]
+  .byte >[Msgs+996]
+  .byte >[Msgs+1008]
+  .byte >[Msgs+1020]

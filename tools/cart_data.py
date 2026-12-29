@@ -38,7 +38,7 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Stack", "   STACK"), ("Drop", "FIRE TO DROP"), ("Blocks", "   BLOCKS"),
         ("Copy", "  COPY ME"), ("Push", "PUSH TO COPY"), ("Tunes", "    TUNES"),
         ("Doors", "SECRET DOORS"), ("Pick", " TAP TO PICK"), ("Points", "   POINTS"), ("Jars", "ALL TOGETHER"), ("Pour", "HOLD TO POUR"),
-        ("Outbid", "   OUTBID"), ("Bids", "     ?      "),
+        ("Outbid", "   OUTBID"), ("Tip", " IT TIPPED!"), ("Swt4", "    SWEETS"), ("GLolly", "   LOLLY"), ("GToffee", "   TOFFEE"), ("GJelly", "   JELLY"), ("GAllsort", "  ALLSORT"), ("Bids", "     ?      "),
         ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
@@ -185,6 +185,17 @@ def main():
     for i in range(3):
         o += [f"Mid{i}", db([e[i] for e in edge])]
     open(os.path.join(os.path.dirname(OUT), "small.inc"), "w").write("\n".join(o) + "\n")
+    # the games with something over the four sweets: Secret doors, All together, Outbid. Two pages, which have to come first in their bank
+    o = ["; made by tools/cart_data.py; change it there", "ZSweets ; each on twelve lines of step, with fourteen of sky above"]
+    for n in ("lolly", "toffee", "baby", "allsort"):
+        g = bits(PLAYERS[n][1])
+        o.append(db([255] * 12 + [g[k * 16 // 24] for k in range(24)] + [0] * 14))
+    o += ["ZDig", db([row(str(n), k) * 2 * 17 for n in range(10) for k in range(5)] + [0] * 5), "  ALIGN 256"]
+    for i in range(3):
+        o += [f"ZMid{i}", db([e[i] for e in edge])]
+    o += [f"Z{n}\n" + db(bits(g)) for n, g in JAR.items()]
+    o += ["ZDots", db(lots()), "DoorDig", db([v for c in "12345" for v in digit(c) for _ in range(2)]), "  ALIGN 256"]
+    open(os.path.join(os.path.dirname(OUT), "scene.inc"), "w").write("\n".join(o) + "\n")
 
 
 main()

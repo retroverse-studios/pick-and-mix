@@ -115,10 +115,9 @@ Built on 2026-12-29: **press your button to join.** Your sweet lights up, and th
 
 Built on 2026-12-29.
 
-1. **All four at once** where a button is enough: *Hold it*, *How many?*, *Hot potato* and *Shoot-out*. On a shared stick, one has the button, and any push of the lever is the friend's press.
-2. **In pairs** for the other eight, which are drawn for two. Lolly and Toffee play, then Jelly and Allsort, and the four results are put together. Nothing is given away in between. The sticks change hands once a game, because the pair who have them start the next one.
-
-Proposed next: *Secret doors*, *All together* and *Outbid* for all four at once. They are better the more of you there are, and need only a button, or a turn each.
+1. **All four at once** where a button is enough: *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Secret doors* and *All together*. On a shared stick, one has the button, and any push of the lever is the friend's press.
+2. **One after another:** *Outbid*. The one whose turn it is has the whole stick.
+3. **In pairs** for the other five, which are drawn for two. Lolly and Toffee play, then Jelly and Allsort, and the four results are put together. Nothing is given away in between. The sticks change hands once a game, because the pair who have them start the next one.
 
 ## Rules for every mini-game
 
@@ -160,7 +159,7 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 
 Built so far (2026-12-29): one to four players, joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
 
-It is a 32K cartridge with 128 bytes of extra memory (type F4SC, no processor of its own) in eight parts of 4K: three for pictures, four for rules and sounds and one for words, swapped during every frame. No part is empty now. What is left is about 2,600 bytes for words, 1,800 with the games for four, 1,400 with the title and the medals, 750 in the second picture part and little anywhere else. The board will probably need a 64K cartridge. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
+It is a 32K cartridge with 128 bytes of extra memory (type F4SC, no processor of its own) in eight parts of 4K: three for pictures, four for rules and sounds and one for words, swapped during every frame. No part is empty now. What is left is about 2,500 bytes for words, 750 in the second picture part, 490 in the second part for rules, and little anywhere else. The board will probably need a 64K cartridge. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
 
 ## Open
 

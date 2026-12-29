@@ -173,4 +173,12 @@ YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the 
 
 **The cartridge** has 128 bytes of extra memory now, the old Superchip kind, because the console's own was nearly full. It still has no processor in it. Every part of the 32K is in use, so the board will probably mean 64K.
 
-**What went wrong on the way.** Stella would have put paddles in the right-hand port. It guesses from how a program reads its buttons, and ours read them in a way it did not know. It now sees four joysticks. The third and fourth sticks did nothing in YOUR MIX. The scores of four players took too long to sort in the frame a game ends in, so the podium sorts them. The checks play 94 parts now.
+**What went wrong on the way.** Stella would have put paddles in the right-hand port. It guesses from how a program reads its buttons, and ours read them in a way it did not know. It now sees four joysticks. The third and fourth sticks did nothing in YOUR MIX. The scores of four players took too long to sort in the frame a game ends in, so the podium sorts them.
+
+**Secret doors, All together and Outbid for all four.** These three go together better than in pairs, so they came before the board. Each has a picture over the four sweets now: five doors, one jar to pour from, one jar to guess at. Seven games are for everyone together and five for pairs.
+
+**Choices made while building.** An open door takes the colour of whoever is alone behind it, so everybody can see at a glance who won what. The jar tilts twice as fast for four as for one. Four times as fast was over in a second. *Outbid* was to have four jars for four players, so that everybody went last once. That is sixteen guesses. There are two jars, and the second goes round the other way.
+
+**What went wrong on the way.** The new pictures did not fit between the words and the floor. The words start eight lines higher in these three games, the jar's lid is a little flatter, and the numbers over the sweets are worked out through the processor's stack, because nothing else was quick enough. The first to guess in *Outbid* could run out of time on a full jar on HARD, so the lever moves faster and the bar is longer.
+
+The checks play 108 parts now.

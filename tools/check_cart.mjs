@@ -590,7 +590,7 @@ async function party4(how, game) {
   if (own[2]) c.press(2); else c.lever(0, 'up');
   if (how !== 'three') { if (own[3]) c.press(3); else c.lever(1, 'up'); }
   same(all4(c, 'joined'), [1, 1, 1, how === 'three' ? 0 : 1], 'who is in');
-  c.until(game === 2 ? SOON : game > 4 ? READYM : FOUR, 900); same([c.get('four'), all4(c, 'cpus')], [1, [0, 0, 0, how === 'three' ? 1 : 0]], 'four play');
+  c.until(game === 2 ? SOON : game > 4 && game < 10 ? READYM : FOUR, 900); same([c.get('four'), all4(c, 'cpus')], [1, [0, 0, 0, how === 'three' ? 1 : 0]], 'four play');
   return c;
 }
 // work out the places from what each did (less is better, null is out), and check places, medals and points against the cartridge's
@@ -660,10 +660,70 @@ async function pairs4(how, game) {
   }
   const w = places4(c, did); c.until(TABLE); c.run(10); c.shot('four-table'); steady(c); return `game ${game}, four in pairs, ${how}: ${did}, places ${w}`;
 }
+// Secret doors, five of them. taps[go][player], 0 for nobody; six taps come round to the first door
+async function doors4(how) {
+  const c = await party4(how, 10), COL = [0x44, 0x86, 0xC6, 0x1A], num = [0, 0, 0, 0], from = c.frames; let shown = 0;
+  for (const [g, taps] of [[5, 4, 3, 1], [5, 5, 4, 2], [6, 2, 2, 2], [0, 3, 5, 3], [1, 0, 4, 4]].entries()) {
+    while (c.get('part4') !== 12) c.run(1); same(S4.map((d) => c.get('doorc', d)), [0x24, 0x24, 0x24, 0x24], 'shut'); const at = c.frames;
+    for (let k = 0; k < 6; k++) { S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, k < taps[p]); }); c.run(3); S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, false); }); c.run(3); }
+    S4.forEach((p) => { if (!c.get('cpus', p)) same([c.get('flag', p), c.get('dim', p)], [taps[p] && (taps[p] - 1) % 5 + 1, taps[p] ? 0 : 1], 'the taps'); }); if (!shown++) c.shot('doors4-pick');
+    while (c.get('part4') === 12) c.run(1); const secs = (c.frames - at) / 60; if (secs < 1.5 || secs > 4) throw new Error(`${secs} seconds to pick`);
+    const at0 = all4(c, 'flag'), alone = at0.map((d) => d > 0 && at0.filter((e) => e === d).length === 1); at0.forEach((d, p) => { if (alone[p]) num[p] += d; if (c.get('cpus', p) && (d < 1 || d > 5)) throw new Error(`the computer picked ${d}`); });
+    same(all4(c, 'num'), num, `points after go ${g + 1}`); same([1, 2, 3, 4, 5].map((d) => c.get('doorc', d - 1)), [1, 2, 3, 4, 5].map((d) => { const n = S4.filter((p) => at0[p] === d); return n.length === 0 ? 0 : n.length > 1 ? 6 : COL[n[0]]; }), 'the doors'); same(all4(c, 'dim'), alone.map((a) => (a ? 0 : 1)), 'who lights up');
+    c.run(30); if (g < 2) c.shot(`doors4-open${g}`); if (g < 4) while (c.get('part4') !== 11) c.run(1);
+  }
+  const w = places4(c, num.map((v) => 99 - v)); steady(c); return `Secret doors, four at once, ${how}: points ${num}, places ${w}, ${Math.round((c.frames - from) / 60)} s`;
+}
+// All together. Each plan is how many frames each holds, 0 for not at all; the jar is made to tip at the tilt given
+async function jars4(how) {
+  const c = await party4(how, 11), from = c.frames; let num = [0, 0, 0, 0], shown = 0; const log = [];
+  for (const [g, [hold, limit]] of [[[60, 90, 30, 120], 130], [[90, 20, 90, 90], 30], [[0, 0, 0, 0], 100], [[150, 0, 0, 0], 120], [[40, 40, 80, 100], 110]].entries()) {
+    while (c.get('part4') !== 15) c.run(1); c.set('jlimit', limit); if (how === 'three') { c.set('planl', 25, 3); c.set('planh', 9, 3); } const at = c.frames, got = [0, 0, 0, 0], down = [0, 0, 0, 0]; let full = 0;
+    while (c.get('part4') === 15) { const k = c.frames - at; S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, k >= 5 && k < 5 + hold[p]); }); c.run(1); const n = S4.filter((p) => c.get('flag', p) === 1).length; full = Math.max(full, n); S4.forEach((p) => { if (c.get('flag', p) === 1) down[p]++; }); if (k === 45 && !shown++) c.shot('jars4-pour'); if (k > 900) throw new Error('the jar never ends'); }
+    const over = c.get('jtipped'); S4.forEach((p) => { got[p] = c.get('got', p); if (!c.get('cpus', p) && Math.abs(got[p] - down[p] / 16) > 1.01) throw new Error(`${got[p]} sweets for ${down[p]} frames`); });
+    same(over, g === 1 ? 1 : 0, 'did it tip?'); if (!over) num = num.map((v, p) => v + got[p]); same(all4(c, 'num'), num, `sweets after jar ${g + 1}`); if (g === 2 && how !== 'three') { const s = (c.frames - at) / 60; if (s < 3.5 || s > 5) throw new Error(`${s} seconds for nobody`); }
+    log.push(`${over ? 'tipped' : got} in ${((c.frames - at) / 60).toFixed(1)}s`); S4.forEach((p) => { if (!c.get('cpus', p)) c.btn(p, false); }); c.run(30); if (g < 2) c.shot(`jars4-end${g}`); if (g < 4) while (c.get('part4') !== 14) c.run(1);
+  }
+  const w = places4(c, num.map((v) => 99 - v)); steady(c); return `All together, four at once, ${how}: ${log.join(' | ')}, places ${w}, ${Math.round((c.frames - from) / 60)} s`;
+}
+// how long a jar lasts when everybody holds on, and what the computers make of it
+async function tips4(level) {
+  const c = await console_(true); c.set('level', level); c.pick(11); c.press(3); c.until(FOUR, 900); const secs = []; let tipped = 0;
+  for (let g = 0; g < 5; g++) { while (c.get('part4') !== 15) c.run(1); const at = c.frames; for (const p of [0, 1, 2]) c.set('planl', 255, p); while (c.get('part4') === 15) { c.fire(3, c.frames - at > 5); c.run(1); } secs.push(((c.frames - at) / 60).toFixed(1)); tipped += c.get('jtipped'); c.fire(3, false); while (c.get('part4') === 16) c.run(1); }
+  same(tipped, 5, 'if nobody lets go it always tips'); if (secs.some((s) => s < 1 || s > 6)) throw new Error(`jars of ${secs}`); steady(c); return `All together, level ${level}: jars that tip after ${secs} s with all four holding`;
+}
+// Outbid. off[jar][player] is how far each guess is from right
+async function lots4(how, level = 1, off = [[-3, 2, -1, -6], [1, 4, 2, 3]]) {
+  const c = await party4(how, 12), from = c.frames; c.set('level', level); const won = [0, 0, 0, 0], miss = [0, 0, 0, 0], orders = []; let shown = 0;
+  for (let jar = 0; jar < 2; jar++) {
+    while (c.get('part4') !== 18) c.run(1); const n = c.get('lcount'), order = [], g = [100, 100, 100, 100]; if (!jar) { c.run(20); c.shot('lots4-look'); }
+    for (let k = 0; k < 4; k++) {
+      while (c.get('part4') !== 19 || c.get('lturn') !== jar * 4 + k) c.run(1); c.run(2); const p = c.get('lwho'), at = c.frames; order.push(p);
+      if (c.get('cpus', p)) { while (c.get('part4') === 19 && c.get('lturn') === jar * 4 + k) c.run(1); g[p] = c.get('num', p); continue; }
+      const stick = c.own[p] ? p : p - 2, other = stick ^ 1; c.push(other, 'up', true); c.fire(other, true); c.run(30); same([c.get('lwho'), c.get('lturn')], [p, jar * 4 + k], 'only the one whose turn it is'); c.push(other, 'up', false); c.fire(other, false);
+      let want = n + off[jar][p]; while (g.includes(want)) want--; const way = want > c.get('num', p) ? 'up' : 'down'; let guard = 0;
+      while (c.get('num', p) !== want) { const d = Math.abs(c.get('num', p) - want); if (d > 6) c.push(stick, way, true); else { c.push(stick, way, false); c.run(2); const w = want > c.get('num', p) ? 'up' : 'down'; if (c.get('num', p) !== want) { c.push(stick, w, true); c.run(2); c.push(stick, w, false); } } c.run(2); if (c.get('lturn') !== jar * 4 + k || guard++ > 200) throw new Error(`out of time: ${c.get('num', p)} for ${want}`); }
+      c.push(stick, way, false); if (!shown++ || k === 3) c.shot(`lots4-turn${jar}${k}`); g[p] = want; c.fire(stick, true); c.run(3); c.fire(stick, false); if (c.frames - at > 60 * 5.2) throw new Error('a turn took too long');
+    }
+    orders.push(order); while (c.get('part4') !== 21) c.run(1); same([c.get('target'), all4(c, 'num')], [n, g], 'the recount and the guesses'); if (new Set(g).size < 4) throw new Error(`the same guess twice: ${g}`);
+    const d = g.map((v) => (v > n ? 99 : n - v)), best = Math.min(...d); d.forEach((v, p) => { miss[p] += v === 99 ? 40 : v; if (v === best && v < 99) won[p]++; }); same([all4(c, 'flag'), all4(c, 'miss4')], [won, miss], 'jars won, and how far out'); c.run(30); c.shot(`lots4-end${jar}`);
+  }
+  same(orders[1], [...orders[0]].reverse(), 'the second jar the other way round'); const w = places4(c, won.map((v, p) => (99 - v) * 256 + miss[p])); steady(c); return `Outbid, four in turn, ${how}, level ${level}: order ${orders[0]}, jars ${won}, out by ${miss}, places ${w}, ${Math.round((c.frames - from) / 60)} s`;
+}
+// four computers in all but name: what they guess, over many jars
+async function bids4(level) {
+  const c = await console_(true); c.set('level', level); c.pick(12); c.press(3); c.until(FOUR, 900); c.set('cpus', 1, 3); let over = 0, all = 0; const by = [0, 0, 0, 0]; let out = 0;
+  for (let game = 0; game < 6; game++) { for (let jar = 0; jar < 2; jar++) { while (c.get('part4') !== 21) c.run(1); const n = c.get('lcount'), g = all4(c, 'num'), s = c.get('lstart'); if (new Set(g).size < 4 || g.some((v) => v < 1 || v > 99)) throw new Error(`guesses ${g}`); const d = g.map((v) => (v > n ? 99 : n - v)), best = Math.min(...d); all += 4; over += d.filter((v) => v === 99).length; if (best < 99) by[jar ? (s - d.indexOf(best) + 7) & 3 : (d.indexOf(best) - s + 4) & 3]++; else out++; while (c.get('part4') === 21 && c.get('state') === FOUR) c.run(1); }
+    c.until(TABLE, 2000); c.until(FOUR, 2000); }
+  steady(c); return `Outbid, level ${level}: ${over} of ${all} computer guesses over, jars won by first to last ${by}, nobody ${out}`;
+}
 Object.assign(parts, {
   four_hold: () => hold4('quad', 0), four_hidden: () => hold4('share', 1), four_over: () => hold4('quad', 2), three_hold: () => hold4('three', 0), four_many: () => many4('share'), three_many: () => many4('three'), four_shoot: () => shoot4('quad'), four_shoot2: () => shoot4('share'), three_shoot: () => shoot4('three'),
   four_hot: () => hot4('quad'), four_hot2: () => hot4('share'), three_hot: () => hot4('three'),
-  ...Object.fromEntries([5, 6, 7, 8, 9, 10, 11, 12].map((g) => [`four_game${g}`, () => pairs4(['quad', 'share', 'three'][g % 3], g)])),
+  ...Object.fromEntries([5, 6, 7, 8, 9].map((g) => [`four_game${g}`, () => pairs4(['quad', 'share', 'three'][g % 3], g)])),
+  ...Object.fromEntries(['quad', 'share', 'three'].flatMap((h) => [[`doors_${h}`, () => doors4(h)], [`jars_${h}`, () => jars4(h)], [`lots_${h}`, () => lots4(h)]])),
+  lots_left: () => lots4('left', 2, [[1, 5, 2, 3], [-1, -2, 0, -4]]), lots_easy: () => lots4('quad', 0, [[9, -9, 3, 0], [2, -7, -3, 1]]),
+  ...Object.fromEntries([0, 1, 2].flatMap((l) => [[`tips4_${l}`, () => tips4(l)], [`bids4_${l}`, () => bids4(l)]])),
   left_hold: () => hold4('left', 0), left_hot: () => hot4('left'), left_game9: () => pairs4('left', 9),
   // one person on the fourth stick and three computers, four games at a time: whatever comes out, the frames and the medals are right
   ...Object.fromEntries([0, 4, 8].map((from) => [`four_party${from / 4 + 1}`, async () => {

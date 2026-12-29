@@ -45,9 +45,11 @@ With three players, the computer plays the fourth.
 
 ![The podium for four: the blue sweet on the highest column, red on the next, yellow on a low one and green on the floor](site/assets/shot-podium4.png)
 
-**All four at once:** *Hold it*, *How many?*, *Hot potato* and *Shoot-out*. On a shared stick, one of you has the button and the friend has the lever. Any push of the lever counts as a press.
+**All four at once:** *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Secret doors* and *All together*. On a shared stick, one of you has the button and the friend has the lever. Any push of the lever counts as a press.
 
-**In pairs:** the other eight games. Lolly and Toffee play, then Jelly and Allsort, and nobody hears the result until both pairs have been. NEXT PAIR means pass the sticks over. It waits until both of you have pressed your buttons. The pair with the sticks starts the next game, so they change hands once a game.
+**One after another:** *Outbid*. It names whoever is to guess. If you share a stick, the one who is named has the whole stick, lever and button.
+
+**In pairs:** the other five games. Lolly and Toffee play, then Jelly and Allsort, and nobody hears the result until both pairs have been. NEXT PAIR means pass the sticks over. It waits until both of you have pressed your buttons. The pair with the sticks starts the next game, so they change hands once a game.
 
 In the Stella emulator the third and fourth sticks have the same keys as the first two, with Shift held down. The game's page has two sticks, so share them.
 
@@ -223,6 +225,10 @@ Your sweet lights up when you have started. Nothing shows which door it is.
 
 Alone behind your door, you win its number. Both behind the same door, neither of you gets anything. There are five goes, and the most points wins. Harder levels give you less time.
 
+**With four players** there are five doors, worth 1 to 5. When they open, a door takes the colour of whoever is alone behind it. Grey means that two or more of you were there. Black means nobody was.
+
+![Five doors: the third is green and the fifth is red, for the two who were alone. The fourth is grey](site/assets/shot-doors4.png)
+
 ## All together
 
 One jar, and both of you pour from it. Hold your button and sweets fall to you. Let go and you are out of that jar, with what you have.
@@ -230,6 +236,10 @@ One jar, and both of you pour from it. Hold your button and sweets fall to you. 
 The jar tilts while anyone is holding, and twice as fast when you both are. It wobbles when it is close to going. If it tips, **both** of you lose what you took from it, even if you had let go.
 
 There are five jars, and the most sweets wins. On harder levels the jar can tip sooner, and wobbles for less time first.
+
+**With four players** you all pour from the one jar. It tilts faster the more of you hold. You go up on your own step while you pour, and come down when you let go. If it tips, all four of you lose what you took from it.
+
+![The jar over four sweets, three of them up on steps, with the sweets each has taken so far](site/assets/shot-jars4.png)
 
 ## Outbid
 
@@ -240,6 +250,8 @@ A jar of sweets is shown for a few seconds. Then you take turns to guess how man
 - Then the sweets are counted. The right number is in the middle.
 
 There are two jars, and each of you goes first once. If you win one each, whoever was less far out altogether wins. Harder levels have more sweets and less time to look.
+
+**With four players** there are still two jars, and four guesses to each. No two guesses can be the same. The second jar goes round the other way, so whoever was first guesses last.
 
 ## About this cartridge
 

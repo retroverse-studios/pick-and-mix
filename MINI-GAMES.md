@@ -139,6 +139,7 @@ A row of numbered doors, one more than there are players. Everyone picks one in 
 - **Pick by tapping:** tap fire once for door 1, twice for door 2, and so on, while the mirrored bar shrinks. One button, so four can play on two joysticks. A push of the joystick would give your choice away.
 - **Nothing gives the count away:** one steady mark shows that you have started, not a tick for each tap.
 - **Five rounds,** most points wins.
+- **Built for four (2026-12-29)** with five doors. A door takes the colour of whoever is alone behind it, or grey for two or more. On Hard the computer never picks door 1, and picks 5 a third of the time.
 - **Built for two (2026-12-24)** with three doors. On Hard the computer picks 2 and 3 in the mix that is hardest to beat: 3 a little more often, and 1 almost never.
 
 ## 11. All together
@@ -148,6 +149,7 @@ If everyone wins a medal or everyone loses one, nobody moves on the medal table.
 - **The jar:** one big jar of sweets in the middle. Hold your button and sweets pour from it to you. The more people holding, the faster it tilts. Let go and you stop collecting; you keep what you have if the jar stays up.
 - **If it tips over, everyone loses** what they took from that jar, even those who had let go (M, 2026-12-22: "more shouting that way"). Nobody can see exactly when it will go, but it wobbles more as it gets close.
 - **Five jars,** most sweets wins. One button, so four can play on two joysticks.
+- **Built for four (2026-12-29):** the jar tilts twice as fast with four holding as with one, not four times, so that a jar lasts two to four seconds. Everybody who holds gets a sweet at the same moment.
 - **Built for two (2026-12-24):** letting go is final for that jar. If nobody holds for four seconds, the jar is over.
 
 ## 12. Outbid
@@ -159,4 +161,5 @@ The name is still to come. A jar of sweets is shown for a few seconds, too many 
 - **Setting a guess:** up and down, then press, with the mirrored bar as the time limit. On paddles, turn the knob and press. One joystick is enough, passed round.
 - **It may run long:** four players and four jars is sixteen guesses, which is over the 35 seconds the other games take. To be timed.
 - **Who wins a jar:** closest without going over (M, 2026-12-22: "like the show"). If every guess is over, nobody wins that jar.
+- **Built for four (2026-12-29)** with two jars, not four, because sixteen guesses would take too long. The second jar goes round the other way, so the first to guess is then the last. A game takes about 25 seconds.
 - **Built for two (2026-12-24)** as OUTBID until it has a better name. With two jars a game is often one each, so whoever was less far out altogether wins then. A guess that went over counts as 40 out. Two players take 14 to 20 seconds.

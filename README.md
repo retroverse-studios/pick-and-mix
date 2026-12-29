@@ -13,7 +13,7 @@ One cartridge, two ways to play:
 
 It works with two joysticks, shared if there are more of you, or with four joysticks on a Quadtari. Paddles are planned.
 
-**Status, 2026-12-29:** an early build is out. It has all twelve mini-games for one to four players, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. Four of the games have everyone playing at once, and the others are played by one pair and then the other. The board is still to come.
+**Status, 2026-12-29:** an early build is out. It has all twelve mini-games for one to four players, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. With four, seven of the games are for everyone together, and the other five are played by one pair and then the other. The board is still to come.
 
 ## Read
 
