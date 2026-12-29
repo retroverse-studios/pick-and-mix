@@ -45,8 +45,16 @@ Decided: the players choose which mini-games they play and how many, and there a
   - *Duel:* pick a rival. The winner has 3 points.
   - *Everyone:* a game for all, with a podium, as in the party.
 - **A short loop,** 15 to 20 minutes.
-- **One joystick is enough**, because the turns go round. *Everyone* and *Duel* squares use whatever is plugged in, or pass the stick.
-- Proposed order of work: the 64K cartridge, then games played alone, which both *Alone* squares and PASS THE STICK need, then the board itself.
+- **One joystick is enough**, because the turns go round. If the two in a duel share a stick, they have a turn each.
+
+Built on 2026-12-29:
+
+- PARTY or BOARD is the fifth setting on the title. How many games becomes turns each: 3, 4, 6 or 8.
+- Ten squares: three for everyone, three duels and four alone. Three rows of colours show which is which, yellow, red and blue. Each sweet has a shelf of its own under them, with the points at the end, so all four can stand on the same square and nothing flickers.
+- *Everyone* takes the next game out of the bag. *Duel* and *Alone* take one of the five that two strips or one can play: *Duck shoot*, *Hacky sack*, *Catch*, *Stack* and *Copy me*, at half length.
+- A level duel gives 1 point each. A level finish goes to whoever has more golds, and then to one more game for everyone.
+- A computer's duel with a computer, and a computer's *Alone* square, are over at once. In the board and with four in a party, a pair of two computers is not played out either.
+- Proposed, not built: *Hold it*, *How many?* and *Shoot-out* on *Alone* squares, and a jar or a paper bag on the shelf that does something odd.
 
 ## The podium
 
@@ -123,16 +131,17 @@ Built on 2026-12-29: **press your button to join.** Your sweet lights up, and th
 
 Michael, 2026-12-29: with one controller, take turns and hand it on, and show the results when everybody has played. Where a game needs the others, let the computer play them. It may drag, so it is an option, not the usual way.
 
-Proposed: a setting on the title, PASS THE STICK. The name of whoever is next comes up, and it waits for their button.
+Built on 2026-12-29. On the title, push down three times for the joystick setting and right for ONE JOYSTICK. It starts as OWN JOYSTICK. The first person presses the button, and a push up seats each friend. The name of whoever is next comes up, and it waits for their button. The computer has the empty seats, so all four sweets always play. One person alone plays the computer, as before.
 
 | Game | Passed round |
 | --- | --- |
-| Hold it, How many?, Secret doors | A turn each, with nothing shown. Then everybody's result together. In *How many?* you all watch the same shapes fall first |
+| Hold it, How many? | A turn each, with no result. Then everybody's together. In *How many?* you all watch the same shapes fall first |
+| Secret doors | A turn each to tap, while the rest look away. Then the doors open for everybody. Three goes |
 | Hot potato | The joystick is the potato. Press, and hand it over while the fuse burns |
-| Shoot-out | Each of you alone against the bell. The quickest wins |
-| Duck shoot, Hacky sack, Catch, Stack, Copy me | A turn each, with the same ducks, drops or tune. These run for half a minute, so the turns are shorter |
-| Outbid | As it is now. It is already a turn each |
-| All together | Each of you has a turn at a jar with the computer's players pouring too, because it needs more than one at a time |
+| Shoot-out | Each of you alone against the bell, twice. The two times are averaged, in hundredths of a second, and too early counts as 99. The quickest wins |
+| Duck shoot, Hacky sack, Catch, Stack, Copy me | A turn each, about half as long as usual. The computer's players each keep somebody company. When there are none left, you play alone. The ducks are the same for everybody. Drops, sacks and tunes are not |
+| Outbid | As it is now, but the time for a guess starts when the stick is touched |
+| All together | Each of you has a turn at a jar with the computer's players pouring too, because it needs more than one at a time. Two jars each |
 
 ### What the controllers allow
 
@@ -188,9 +197,9 @@ One setting for the whole party: **EASY, NORMAL or HARD** (M, 2026-12-23, after 
 
 ## First test
 
-Built so far (2026-12-29): one to four players, joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. If only one person joins, the computer takes the other seat after five seconds.
+Built so far (2026-12-29): one to four players, joining, *Hold it*, *How many?*, *Hot potato*, *Shoot-out*, *Duck shoot*, *Hacky sack*, *Catch*, *Stack*, *Copy me*, *Secret doors*, *All together* and *Outbid*, the podium, the medal table and a champion after 3, 5, 10 or 15 games out of a ready-made bag or your own. The bag, the number and the level are chosen on the title. The SELECT switch is the next bag. The other two settings are one joystick passed round, and party or board. If only one person joins a party, the computer takes the other seat after five seconds.
 
-It is a 64K cartridge with 128 bytes of extra memory (type EFSC, no processor of its own) in sixteen parts of 4K: three for pictures, four for rules and sounds, one for words, and eight added on 2026-12-29 for games played alone, PASS THE STICK and the board. The parts are swapped during every frame. The console's own memory has 15 bytes left, of which the program uses up to 9 while it runs, and the extra memory has 12.
+It is a 64K cartridge with 128 bytes of extra memory (type EFSC, no processor of its own) in sixteen parts of 4K: three for pictures, four for rules and sounds, one for words, one for games taken in turns and one for the board. Six are empty. The parts are swapped during every frame. The console's own memory has 13 bytes left, of which the program uses up to 10 while it runs, and the extra memory is full. So there is plenty of room for more games, and hardly any for them to remember things in.
 
 Stella plays the type. Harmony's 1.06 firmware added it, together with support for the Encore, and the UnoCart's manual lists it. Neither has been tried yet with this cartridge.
 

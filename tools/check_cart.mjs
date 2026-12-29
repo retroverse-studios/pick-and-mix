@@ -14,8 +14,9 @@ const un = (m) => { while (m && typeof m === 'object' && 'default' in m) m = m.d
 const S = '6502.ts/lib/machine/stella/';
 const [Board, Config, Factory] = ['Board', 'Config', 'cartridge/CartridgeFactory'].map((n) => un(require(S + n)));
 const root = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/%20/g, ' ')), '..');
-const rom = new Uint8Array(fs.readFileSync(path.join(root, 'build/pick-and-mix.a26')));
-const sym = new Map(fs.readFileSync(path.join(root, 'build/pick-and-mix.sym'), 'utf8').split('\n').map((l) => l.split(/\s+/)).filter((l) => /^[0-9a-f]{4}$/i.test(l[1] ?? '')).map((l) => [l[0], parseInt(l[1], 16)]));
+const built = process.env.PM_BUILD || path.join(root, 'build');      // a run of many parts plays a copy, so a new build cannot change it half way
+const rom = new Uint8Array(fs.readFileSync(path.join(built, 'pick-and-mix.a26')));
+const sym = new Map(fs.readFileSync(path.join(built, 'pick-and-mix.sym'), 'utf8').split('\n').map((l) => l.split(/\s+/)).filter((l) => /^[0-9a-f]{4}$/i.test(l[1] ?? '')).map((l) => [l[0], parseInt(l[1], 16)]));
 const at = process.argv.indexOf('--shots');
 const shots = at > 0 ? process.argv[at + 1] : null;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -493,7 +494,7 @@ async function bagful(bag, own) {
 // The level, the third setting on the title, and what it changes.
 async function levels(level) {
   const c = await console_(); same(c.get('level'), 1, 'starts at normal');
-  c.lever(0, 'up'); same(c.get('menu'), 2, 'up goes round to the level'); c.lever(0, 'right'); same(c.get('level'), 2, 'right is harder'); c.lever(1, 'right'); same(c.get('level'), 0, 'and round to easy'); c.shot('title-easy');
+  c.lever(0, 'up'); same(c.get('menu'), 4, 'up goes round to party or board'); c.lever(0, 'up'); c.lever(0, 'up'); same(c.get('menu'), 2, 'then the joysticks, then the level'); c.lever(0, 'right'); same(c.get('level'), 2, 'right is harder'); c.lever(1, 'right'); same(c.get('level'), 0, 'and round to easy'); c.shot('title-easy');
   c.lever(1, 'left'); same([c.get('level'), c.get('bag'), c.get('many')], [2, 0, 2], 'left goes back, and the bag stays');
   while (c.get('level') !== level) c.lever(0, 'left');
   next_(c, 0);
@@ -607,7 +608,7 @@ async function hold4(how, kind) {
   for (const p of order) { while (c.frames - from < 300 + off[p]) c.run(1); c.btn(p, false); if (p === 2) { c.run(20); same(c.get('aim', 2), kind === 1 ? 46 : 0, 'does the first to let go drop?'); } }
   while (c.get('part4') !== 2) c.run(1); c.run(2); const did = err4(c); if (kind !== 2) same(did.map((v, p) => (c.get('cpus', p) ? 0 : Math.abs(v - Math.abs(off[p])) <= 2 ? 0 : v)), [0, 0, 0, 0], 'how far off'); else same(did.map((v) => v === null), off.map((v, p) => (c.get('cpus', p) ? did[p] === null : v > 0)), 'who is out');
   while (c.get('beat') !== 1 || c.get('t') < 60) c.run(1); c.run(5); const up = all4(c, 'feet'); off.forEach((v, p) => { if (!c.get('cpus', p) && Math.abs(up[p] - (300 + v) / 10) > 1.5) throw new Error(`a column ${up[p]} high for ${300 + v} frames`); });
-  c.shot(kind === 2 ? 'four-out' : kind === 1 ? 'four-hidden' : 'four-hold'); const w = places4(c, did); c.run(100); c.shot('four-podium'); c.until(TABLE); same(c.get('heat'), 1, 'no second pair'); steady(c); return `Hold it, four at once, ${how}, kind ${kind}: ${did} sixtieths off, places ${w}`;
+  c.shot(kind === 2 ? 'four-out' : kind === 1 ? 'four-hidden' : 'four-hold'); const w = places4(c, did); c.run(100); c.shot('four-podium'); c.until(TABLE); same(c.get('heat'), 15, 'no second pair'); steady(c); return `Hold it, four at once, ${how}, kind ${kind}: ${did} sixtieths off, places ${w}`;
 }
 async function many4(how) {
   const c = await party4(how, 2); c.until(FOUR, 2000); const n = c.get('answer'), g = [n + 2, n, n - 1, n + 2]; c.run(12); let shown = 0;
@@ -749,19 +750,130 @@ Object.assign(parts, {
     set('golds', [1, 3, 4, 0]); to(); c.until(FINAL, 5); c.run(3); same(all4(c, 'rank'), [2, 1, 0, 3], 'points, then golds'); c.run(120); c.shot('four-final'); c.run(40); c.press(3); c.run(3); same([c.get('state'), all4(c, 'points')], [TITLE, S4.map(() => 0)], 'any stick goes back to the title'); steady(c); return 'four: a decider, then the champion';
   },
 });
+// ---- one joystick, passed round. n people, and the computer in the other seats. Only the left stick is ever touched, but for a push at the other to see that it does nothing
+const CALL = 22, OWNS = [0x44, 0x86, 0xC6, 0x1A];
+async function oneParty(game, n, level = 1) {
+  const c = await console_(false); c.set('level', level); if (game) c.pick(game);
+  for (let k = 0; k < 3; k++) c.lever(0, 'down'); same([c.get('menu'), c.get('stick')], [3, 0], 'the joystick setting is the fourth'); c.lever(0, 'right'); same(c.get('stick'), 1, 'one joystick'); if (!game || game === 1) c.shot('one-title');
+  c.press(1); same(all4(c, 'joined'), [0, 0, 0, 0], 'the other stick does not join'); c.press(0); c.lever(0, 'up'); c.lever(0, 'up'); same(all4(c, 'joined'), [1, 1, 1, 0], 'up, two friends'); c.lever(0, 'down'); same(all4(c, 'joined'), [1, 1, 0, 0], 'down, one fewer');
+  for (let k = 2; k < n; k++) c.lever(0, 'up'); if (n === 1) c.lever(0, 'down');
+  c.until([2, 5, 6, 7, 8, 9].includes(game) ? (game === 2 ? SOON : n > 1 ? NEXT : READYM) : game ? FOUR : c.get('state'), 900); if (game) same([c.get('pass'), c.get('four'), all4(c, 'cpus')], n > 1 ? [1, 1, S4.map((p) => (p < n ? 0 : 1))] : [0, 0, [0, 1, 0, 0]], 'who plays');
+  return c;
+}
+// player p's turn comes: it waits, the other stick does nothing, and the button starts it
+const theirs = (c, p, wait = 90) => { let k = 0; while (c.get('state') !== FOUR || c.get('part4') !== CALL) { c.run(1); if (++k > 2000) throw new Error(`no turn for ${p}: state ${c.get('state')}, part ${c.get('part4')}`); }
+  same(c.get('turnp'), p, 'whose turn'); c.run(wait); c.press(1); same([c.get('part4'), c.get('turnp')], [CALL, p], 'it waits for them'); c.fire(0, true); c.run(2); if (c.get('part4') === CALL) throw new Error('the button did not start it'); };
+const tapped = (c, n) => { c.fire(0, false); c.run(3); for (let k = 0; k < n; k++) { c.fire(0, true); c.run(3); c.fire(0, false); c.run(3); } };
+async function one1(game, n) {
+  const c = await oneParty(game, n), people = S4.slice(0, n), from = c.frames; let did, note = '';
+  if (game === 1) {
+    c.set('kind', n === 3 ? 2 : 0); c.set('target', 5); const off = [-40, 25, -90, 60];
+    for (const p of people) { theirs(c, p); if (!p) c.shot('one-hold'); const at = c.frames; while (c.frames - at < 300 + off[p] - 2) c.run(1); c.fire(0, false); c.run(4); }
+    while (c.get('part4') !== 2) c.run(1); c.run(2); did = err4(c); people.forEach((p) => { if (n === 3 && off[p] > 0) same(did[p], null, 'over is out'); else if (Math.abs(did[p] - Math.abs(off[p])) > 4) throw new Error(`${p} was ${did[p]} off, not ${off[p]}`); }); c.run(120); c.shot('one-hold-end');
+  } else if (game === 2) {
+    c.until(FOUR, 2000); const a = c.get('answer'), g = [a + 2, a, a - 1, a + 2];
+    for (const p of people) { theirs(c, p); if (!p) c.shot('one-many'); tapped(c, g[p]); }
+    c.until(COUNT, 900); same(people.map((p) => c.get('num', p)), people.map((p) => g[p]), 'the taps'); did = S4.map((p) => Math.abs(c.get('num', p) - a)); while (c.get('count') < a) c.run(1); c.run(30); c.shot('one-many-end');
+  } else if (game === 3) {
+    let throws = 0; while (c.get('state') === FOUR) { const h = c.get('holder4'); if (c.get('part4') === 8 && !c.get('fly4') && !c.get('wait4') && h < n) { c.push(0, 'left', true); c.run(2); if (c.get('part4') === 8) same(c.get('holder4'), h, 'only the button'); c.push(0, 'left', false); c.run(1); if (c.get('part4') === 8) { c.fire(0, true); c.run(2); if (c.get('part4') === 8) { same(c.get('holder4'), (h + 1) & 3, 'to the next one along'); throws++; } c.fire(0, false); } } c.run(1); }
+    if (throws < 3) throw new Error(`only ${throws} throws`); note = `, ${throws} throws`;
+  } else if (game === 4) {
+    const quick = [[12, 20, 9, 30], [18, 'early', 15, null]], sum = [0, 0, 0, 0];
+    for (const [r, q] of quick.entries()) for (const p of people) { theirs(c, p, 20); if (!p && !r) c.shot('one-shoot'); c.fire(0, false); c.run(14); if (q[p] === 'early') { c.press(0); same(c.get('num', p), 99, 'too early'); sum[p] += 99; continue; }
+      while (c.get('part4') === 25) c.run(1); same(c.get('part4'), 26, 'the bell'); if (q[p] === null) { c.run(62); same(c.get('num', p), 99, 'too slow'); } else { c.run(q[p]); c.fire(0, true); c.run(2); const h = c.get('num', p); if (Math.abs(h - q[p] * 1.65) > 5) throw new Error(`${h} hundredths for ${q[p]} frames`); if (!p && !r) c.shot('one-shoot-shot'); c.fire(0, false); } sum[p] += c.get('num', p); }
+    while (c.get('part4') !== 29) c.run(1); c.run(5); same(people.map((p) => c.get('num', p)), people.map((p) => sum[p] >> 1), 'halfway between'); did = all4(c, 'errl'); c.shot('one-shoot-end');
+  } else if (game === 10) {
+    const num = [0, 0, 0, 0]; for (const [g, taps] of [[5, 4, 3, 1], [5, 5, 4, 2], [6, 2, 0, 3]].entries()) {
+      for (const p of people) { theirs(c, p); tapped(c, taps[p]); if (!p && !g) c.shot('one-doors'); } while (c.get('part4') !== 13) c.run(1); c.run(2); const f = all4(c, 'flag'); same(people.map((p) => f[p]), people.map((p) => taps[p] && (taps[p] - 1) % 5 + 1), 'the taps');
+      f.forEach((d, p) => { if (d && f.filter((e) => e === d).length === 1) num[p] += d; if (p >= n && (d < 1 || d > 5)) throw new Error(`the computer picked ${d}`); }); same(all4(c, 'num'), num, `points after go ${g + 1}`); if (!g) { c.run(30); c.shot('one-doors-open'); } c.run(3); }
+    did = num.map((v) => 99 - v);
+  } else if (game === 11) {
+    const num = [0, 0, 0, 0]; for (let r = 0; r < 2; r++) for (const p of people) { theirs(c, p); c.fire(0, false); same(all4(c, 'cpus'), S4.map((q) => (q === p ? 0 : 1)), 'the computer pours with them'); while (c.get('part4') !== 15) c.run(1); const at = c.frames; while (c.get('part4') === 15) { c.fire(0, c.frames - at > 5 && c.frames - at < 60); c.run(1); if (!p && !r && c.frames - at === 45) c.shot('one-jars'); if (c.frames - at > 900) throw new Error('the jar never ends'); } c.fire(0, false); c.run(2);
+      if (!c.get('jtipped')) { num[p] += c.get('got', p); if (!p) S4.slice(n).forEach((q) => { num[q] += c.get('got', q); }); } while (c.get('state') === FOUR && c.get('part4') === 16) c.run(1); c.run(1); if (c.get('state') === FOUR) { same(all4(c, 'num'), num, 'the sweets so far'); same(all4(c, 'cpus'), S4.map((q) => (q < n ? 0 : 1)), 'everybody is themselves again'); } }
+    did = num.map((v) => 99 - v); note = `, sweets ${num}`;
+  } else if (game === 12) {
+    let turns = 0; while (c.get('state') === FOUR) { if (c.get('part4') === 19 && c.get('lwho') < n) { const p = c.get('lwho'), k = c.get('lturn'); c.run(400); same([c.get('lwho'), c.get('lturn'), c.get('barl')], [p, k, 20], 'the time waits for them'); if (!turns) c.shot('one-lots'); const v = c.get('num', p); c.push(0, turns % 2 ? 'down' : 'up', true); c.run(40); c.push(0, turns % 2 ? 'down' : 'up', false); if (c.get('num', p) === v && v > 2) throw new Error('the lever does nothing'); c.run(3); same(c.get('lturn'), k, 'still theirs'); c.press(0); turns++; } c.run(1); }
+    same(turns, n * 2, 'two guesses each');
+  } else {
+    const seen = [], errs = [0, 0, 0, 0], WAYS = ['up', 'down', 'left', 'right']; let secs = []; let cpu = n;
+    for (const p of people) {
+      c.until(NEXT, 6000); c.run(120); c.press(1); same([c.get('state'), c.get('pa'), c.get('pb'), c.get('msg1')], [NEXT, p, cpu < 4 ? cpu : 4, c.get('msg1')], 'who is next'); if (p < 2 || p === n - 1) c.shot(`one-next${game}${p}`); const rival = cpu < 4 ? cpu++ : 4; c.press(0);
+      c.until(READYM, 300); c.run(10); same([c.get('Own'), c.get('Own', 1), c.get('cpu'), c.get('cpu', 1)], [OWNS[p], rival < 4 ? OWNS[rival] : 0x5E, 0, rival < 4 ? 1 : 2], 'their colours'); c.until(MORE); const at = c.frames; let k = 0;
+      while (c.get('state') === MORE) { c.fire(0, k % 41 < 3); c.push(0, WAYS[(k >> 5) & 3], k % 32 < 16); if (rival === 4 && k % 60 === 0 && c.get('hits', 1)) throw new Error('nobody scored'); if (k === 500 || (k === 260 && game === 9)) c.shot(`one-game${game}${rival === 4 ? 'alone' : ''}`); k++; c.run(1); } secs.push(Math.round((c.frames - at) / 60)); c.fire(0, false); WAYS.forEach((w) => c.push(0, w, false)); c.run(1);
+      for (const q of [p, rival]) if (q < 4) errs[q] = c.get('errh', q) * 256 + c.get('errl', q);
+    }
+    did = errs; note = `, goes of ${secs} s`;
+  }
+  let w; if (did) w = places4(c, did); else { c.until(PODIUM, 9000); c.run(6); w = all4(c, 'rank'); } c.until(TABLE); steady(c); return `one stick, game ${game}, ${n} people${note}, places ${w}, ${Math.round((c.frames - from) / 60)} s`;
+}
+Object.assign(parts, Object.fromEntries(Array.from({ length: 12 }, (_, i) => [[`one_${i + 1}`, i % 3 + 2], [`one_${i + 1}b`, (i + 2) % 3 + 2]]).flat().map(([k, n]) => [k, () => one1(parseInt(k.slice(4)), n)])));
+// a party of three on one stick, all kinds of games, with the button mashed and the stick waved about
+Object.assign(parts, Object.fromEntries([0, 1, 2].map((level) => [`one_party${level}`, async () => { const c = await oneParty(0, 3, level), games = []; c.set('many', 1); let k = 0; const W = ['up', 'down', 'left', 'right'];
+  while (c.get('state') !== FINAL) { k++; c.fire(0, k % 97 < 60 && k % 7 < 3); if (k % 5 === 0) W.forEach((w, i) => c.push(0, w, (k >> 4) % 6 === i)); c.run(1); if (c.get('state') === TABLE && games.length < c.get('round')) games.push(c.get('game')); if (k > 90000) throw new Error('it never ends'); }
+  if (new Set(games).size < 5) throw new Error(`games ${games}`); steady(c); return `a party of three on one stick, level ${level}: games ${games}, ${Math.round(k / 3600)} minutes, points ${all4(c, 'points')}`; }])));
+Object.assign(parts, { one_alone: async () => { const c = await oneParty(6, 1); c.until(MORE); same([c.get('pa'), c.get('pb'), c.get('pass')], [0, 1, 0], 'one person has the computer for company, as ever'); c.reset(true); c.run(4); c.reset(false); c.run(4); same([c.get('state'), c.get('pass'), c.get('stick')], [TITLE, 0, 1], 'RESET, and the setting stays'); steady(c); return 'one joystick, one person'; } });
+// ---- the board
+const BOARD_ = async (n, how = false, one = 0, level = 1) => { const c = await console_(how); c.set('level', level); for (let k = 0; k < 4; k++) c.lever(0, 'down'); same([c.get('menu'), c.get('mode')], [4, 0], 'party or board is the fifth setting'); c.lever(0, 'right'); same(c.get('mode'), 1, 'the board'); if (n === 1) c.shot('board-title'); if (one) c.set('stick', 1);
+  c.press(0); if (n > 1) { if (one) c.lever(0, 'up'); else c.press(1); } if (n > 2) { if (how && !one) c.press(2); else c.lever(0, 'up'); } if (n > 3) { if (how === 'quad' && !one) c.press(3); else c.lever(one ? 0 : 1, 'up'); }
+  let k = 0; while (c.get('part4') < 32 || c.get('state') !== FOUR) { c.run(1); if (++k > 900) throw new Error('the board never comes'); } same([c.get('four'), all4(c, 'cpus')], [1, S4.map((p) => (p < n ? 0 : 1))], 'who plays'); return c; };
+
+// a whole game on the board. Everything that is played is played badly, and every square, point and turn is checked
+const KINDS = [0, 1, 2, 1, 0, 2, 1, 2, 0, 1], ROUNDS = [3, 4, 6, 8];
+async function board(n, how, one, level, many = 0) {
+  const c = await BOARD_(n, how, one, level); c.set('many', many); if (process.env.SEED) c.set('rnd', +process.env.SEED); const spot = [0, 0, 0, 0], pts = [0, 0, 0, 0], tally = { alone: 0, won: 0, duel: 0, turns: 0, every: 0, level: 0 }, W = ['up', 'down', 'left', 'right'], games = [], from = c.frames; let turn = 0, tag = `${n}${how || ''}${one ? 'one' : ''}`;
+  const add = (p, v) => { pts[p] = Math.min(99, pts[p] + v); };
+  const human = (p) => p < n, stick = (p) => (one ? 0 : p < 2 ? p : how === 'left' ? (p === 2 ? 2 : 1) : how ? p : p - 2);
+  const quiet = () => { for (const s of how ? [0, 1, 2, 3] : [0, 1]) { c.fire(s, false); W.forEach((w) => c.push(s, w, false)); } };
+  for (let guard = 0; c.get('state') !== FINAL; guard++) {
+    if (guard > 200) throw new Error('it never ends');
+    let k = 0; while (c.get('state') !== FINAL && !(c.get('state') === FOUR && c.get('part4') === 32)) { c.run(1); if (c.get('bround') >= ROUNDS[many]) { if (k === 20 && c.get('state') !== FINAL) tally.decider = 1; if (k > 2) { for (const s of how ? [0, 1, 2, 3] : [0, 1]) c.fire(s, (k + s * 13) % 90 < 50 && k % 8 < 4); if (k > 25000) throw new Error('the decider never ends'); k++; continue; } } if (++k > 3000) throw new Error(`no next turn: state ${c.get('state')} part ${c.get('part4')}`); } if (c.get('state') === FINAL) break;
+    quiet(); const p = turn & 3; same([c.get('bturn'), c.get('bround'), all4(c, 'spot'), all4(c, 'points')], [p, turn >> 2, spot, pts], `turn ${turn}: whose, how far round, where, and the points`); turn++;
+    if (human(p)) { c.run(130); same(c.get('part4'), 32, 'it waits'); const o = [0, 1, 2, 3].find((s) => s !== stick(p) && (how || s < 2)); c.press(o); same(c.get('part4'), 32, 'somebody else\'s button does nothing'); c.press(stick(p)); } else { k = 0; while (c.get('part4') === 32) { c.run(1); if (++k > 200) throw new Error('the computer does not roll'); } }
+    same(c.get('part4'), 33, 'walking'); const die = c.get('bdie'); if (die < 1 || die > 6) throw new Error(`a die of ${die}`); k = 0; while (c.get('part4') === 33) { c.run(1); if (++k > 200) throw new Error('it walks for ever'); }
+    spot[p] = (spot[p] + die) % 10; const kind = KINDS[spot[p]]; same([all4(c, 'spot'), c.get('sq')], [spot, kind], 'where it stops, and on what'); quiet();
+    if (kind === 0) {      // everybody
+      tally.every++; k = 0; while (c.get('state') !== TABLE) { k++; const st = c.get('state'); for (const s of how ? [0, 1, 2, 3] : [0, 1]) { c.fire(s, (k + s * 13) % 90 < 50 && k % 8 < 4); W.forEach((w, i) => c.push(s, w, (k >> 4) % 7 === (i + s) % 7)); } c.run(1); if (k > 30000) throw new Error(`a game for everybody never ends: state ${st}, part ${c.get('part4')}, game ${c.get('game')}`); } games.push(c.get('game')); quiet();
+      const r = all4(c, 'rank'); r.forEach((v, q) => add(q, [3, 2, 1, 0][Math.min(v, 3)])); same(all4(c, 'points'), pts, `three, two and one: places ${r}`); c.shot(`board-table${tag}`); continue;
+    }
+    while (c.get('part4') === 34) c.run(1); c.run(2);
+    if (kind === 1) {
+      tally.alone++; if (!human(p)) { same(c.get('part4'), 37, 'the computer has been'); const g = c.get('points', p) - pts[p]; if (g !== 0 && g !== 3 && pts[p] < 96) throw new Error(`${g} points`); if (g) tally.won++; add(p, g ? 3 : 0); c.shot('board-tell'); while (c.get('state') === FOUR && c.get('part4') === 37) c.run(1); continue; }
+      same([c.get('part4'), c.get('pa'), c.get('pb')], [36, p, 4], 'what there is to beat'); const g = c.get('game'), goal = c.get('target'); games.push(g); if (g < 4 || g > 8 || !goal) throw new Error(`game ${g}, goal ${goal}`); c.run(20); c.shot(`board-goal${g}`); const lucky = tally.alone % 2, at = c.frames;
+      c.until(MORE, 900); k = 0; while (c.get('state') === MORE) { k++; c.fire(stick(p), k % 41 < 3); W.forEach((w, i) => c.push(stick(p), w, (k >> 5) % 4 === i && k % 32 < 16)); if (lucky && k === 300) c.set('hits', goal); c.run(1); if (k > 3000) throw new Error('a game alone never ends'); } const secs = (c.frames - at) / 60; if (secs > 32) throw new Error(`${secs} seconds alone`); quiet(); c.run(1); const got = c.get('hits') >= goal;
+      if (got) { tally.won++; add(p, 3); } same([c.get('state'), c.get('part4'), all4(c, 'points')], [FOUR, 37, pts], `${c.get('hits')} against ${goal}`); c.run(20); c.shot(got ? 'board-won' : 'board-lost'); while (c.get('part4') === 37 && c.get('state') === FOUR) c.run(1); continue;
+    }
+    tally.duel++; same(c.get('part4'), 35, 'who is the rival?'); let q = c.get('rival'); if (q === p || q > 3) throw new Error(`rival ${q} for ${p}`);
+    if (human(p)) { const s = stick(p), seen = [q]; for (let i = 0; i < 2 + tally.duel % 3; i++) { c.push(s, 'right', true); c.run(4); c.push(s, 'right', false); c.run(4); seen.push(c.get('rival')); } for (let i = 1; i < seen.length; i++) same(seen[i], [1, 2, 3].map((d) => (seen[i - 1] + d) & 3).find((v) => v !== p), 'the next rival'); const b4 = c.get('rival'); c.push(s, 'left', true); c.run(4); c.push(s, 'left', false); c.run(4); if (c.get('rival') === b4 || c.get('rival') === p) throw new Error('left'); c.push(s, 'right', true); c.run(4); c.push(s, 'right', false); c.run(4); same(c.get('rival'), b4, 'left and right again'); c.shot('board-rival'); c.run(20); q = c.get('rival'); c.press(s); }
+    else { q = c.get('rival'); while (c.get('state') === FOUR && c.get('part4') === 35) c.run(1); }
+    if (!human(p) && !human(q)) { const d = [0, 1, 2, 3].map((x) => c.get('points', x) - pts[x]); if (d[p] + d[q] !== 3 && pts[p] < 96 && pts[q] < 96) throw new Error(`points ${d}`); [p, q].forEach((x) => add(x, d[x])); same([c.get('part4'), all4(c, 'points')], [37, pts], 'two computers'); while (c.get('state') === FOUR && c.get('part4') === 37) c.run(1); continue; }
+    const turns = human(p) && human(q) && stick(p) === stick(q); if (turns) tally.turns++; same(c.get('sq'), turns ? 3 : 2, 'together, or a turn each'); games.push(c.get('game'));
+    for (const go of turns ? [p, q] : [p]) { if (go === q) { c.until(NEXT, 300); c.run(60); same([c.get('pa'), c.get('pb'), c.get('state')], [q, 4, NEXT], 'the rival waits for the stick'); c.shot('board-next'); c.press(stick(q)); } c.until(MORE, 900); same([c.get('pa'), c.get('pb')], [go, turns ? 4 : q], 'who is playing'); c.run(3); if (human(go)) { c.fire(stick(go), true); c.run(1); same(c.get('now'), 1, 'whose button'); c.fire(stick(go), false); c.run(1); } if (!turns && human(q)) { c.fire(stick(q), true); c.run(1); same(c.get('now', 1), 1, 'and the rival\'s'); c.fire(stick(q), false); }
+      k = 0; while (c.get('state') === MORE) { k++; for (const x of [p, q]) if (human(x)) { c.fire(stick(x), (k + x * 9) % 41 < 3); W.forEach((w, i) => c.push(stick(x), w, ((k >> 5) + x) % 4 === i && k % 32 < 16)); } c.run(1); if (k === 200) c.shot(`board-duel${c.get('game')}`); if (k > 3000) throw new Error('a duel never ends'); } quiet(); }
+    c.run(1); const e = [p, q].map((x) => c.get('errh', x) * 256 + c.get('errl', x)); if (e[0] === e[1]) { tally.level++; add(p, 1); add(q, 1); } else add(e[0] < e[1] ? p : q, 3); same([c.get('state'), c.get('part4'), all4(c, 'points')], [FOUR, 37, pts], `a duel, ${e}`); c.run(20); c.shot('board-duel-end'); while (c.get('part4') === 37 && c.get('state') === FOUR) c.run(1);
+  }
+  c.run(3); if (turn < ROUNDS[many] * 4) throw new Error(`only ${turn} turns`); const r = all4(c, 'rank'), top = Math.max(...pts); same(pts.filter((v) => v === top).length >= 1 && all4(c, 'points')[r.indexOf(0)], Math.max(...all4(c, 'points')), 'the champion has the most points'); same(r.filter((v) => v === 0).length, 1, 'one champion'); c.run(100); c.shot('board-final'); c.press(0); c.run(4); same([c.get('state'), c.get('sq'), c.get('mode')], [TITLE, 0, 1], 'and back to the title');
+  steady(c); return `the board, ${n} people${how ? `, ${how}` : ''}${one ? ', one stick' : ''}, level ${level}: ${turn} turns, ${JSON.stringify(tally).replace(/[{}"]/g, '')}, points ${pts}, games ${games}, ${((c.frames - from) / 3600).toFixed(1)} minutes`;
+}
+parts.board_level = async () => { const c = await BOARD_(2), end = (pts, golds) => { [pts, golds].forEach((v, i) => v.forEach((x, p) => c.set(['points', 'golds'][i], x, p))); c.set('bturn', 3); c.set('bround', 2); c.set('many', 0); c.set('part4', 37); c.set('t', 200); };
+  end([9, 9, 3, 1], [1, 2, 0, 0]); c.until(FINAL, 20); c.run(3); same(all4(c, 'rank'), [1, 0, 2, 3], 'golds decide it'); c.run(120); c.press(1); c.run(3); same(c.get('state'), TITLE, 'the title'); c.press(0); c.press(1); let k = 0; while (c.get('part4') !== 32 || c.get('state') !== FOUR) { c.run(1); if (++k > 900) throw new Error('no second board'); } same([all4(c, 'spot'), all4(c, 'points'), c.get('bround')], [[0, 0, 0, 0], [0, 0, 0, 0], 0], 'a second game starts afresh');
+  c.set('bag', 7); end([9, 9, 3, 1], [1, 1, 0, 0]); c.run(4); same([c.get('game'), c.get('sq'), c.get('pa'), c.get('pb')], [2, 0, 0, 1], 'level in both: one more for everybody'); k = 0; while (c.get('state') !== TABLE) { c.run(1); if (++k > 9000) throw new Error('the decider never ends'); } c.until(FINAL, 9000); steady(c); return 'the board: golds, then a decider, then the title and a fresh board'; };
+Object.assign(parts, { board_1: () => board(1, false, 0, 1), board_1b: () => board(1, false, 0, 0, 1), board_2: () => board(2, false, 0, 2), board_3: () => board(3, false, 0, 1), board_4: () => board(4, false, 0, 1), board_quad: () => board(4, 'quad', 0, 1), board_left: () => board(4, 'left', 0, 0), board_one2: () => board(2, false, 1, 1), board_one4: () => board(4, false, 1, 2) });
 if (process.env.TRY) parts.try = async () => { const [l, w] = process.env.TRY.split(',').map(Number); return sack(l, [1, 'cpu'], null, w); };
+if (process.env.GOALS) parts.goals = async () => { const out = [], level = +process.env.GOALS; for (const g of [5, 6, 7, 8, 9]) for (const seed of [11, 99, 180]) { const c = await oneParty(g, 2, level); c.set('rnd', seed); for (const p of [0, 1]) { c.until(NEXT, 6000); c.run(40); c.press(0); c.until(MORE, 900); let h = 0; while (c.get('state') === MORE) { h = c.get('hits', 1); c.run(1); } out.push(`${g}:${h}`); } } return `level ${level}: ${out.join(' ')}`; };      // how well the computer does in half a game
 if (one > 0) {
   try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
   process.exit(0);
 }
 const half = process.argv.indexOf('--half') > 0 ? +process.argv[process.argv.indexOf('--half') + 1] : 0;      // --half 1 or 2: every other part
 const some = process.argv.indexOf('--parts') > 0 ? process.argv[process.argv.indexOf('--parts') + 1].split(',') : null;      // --parts title,four_hold: only these
-const names = some || Object.keys(parts).filter((_, i) => !half || i % 2 === half - 1), codes = [], LONG = 240;      // seconds: a check that never ends is a check that failed
+const names = some || Object.keys(parts).filter((_, i) => !half || i % 2 === half - 1), codes = [], LONG = 480;      // seconds: a check that never ends is a check that failed
+const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'pick-and-mix-')); for (const f of ['pick-and-mix.a26', 'pick-and-mix.sym']) fs.copyFileSync(path.join(built, f), path.join(copy, f));
 const next = async () => { for (let n; (n = names.shift());) codes.push(await new Promise((done) => {
-  const child = spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit' });
+  const child = spawn(process.execPath, [new URL(import.meta.url).pathname.replace(/%20/g, ' '), ...process.argv.slice(2), '--part', n], { stdio: 'inherit', env: { ...process.env, PM_BUILD: copy } });
   const stop = setTimeout(() => { console.log(`WRONG: ${n}: still going after ${LONG} seconds`); child.kill('SIGKILL'); }, LONG * 1000);
   child.on('exit', (code) => { clearTimeout(stop); done(code); });
 })); };
 await Promise.all(Array.from({ length: Math.max(4, Math.floor(os.cpus().length * 0.6)) }, next));      // leave the computer some room
+fs.rmSync(copy, { recursive: true });
 console.log(`${codes.filter((c) => c === 0).length} right, ${codes.filter((c) => c !== 0).length} wrong`);
 process.exit(codes.some((c) => c !== 0) ? 1 : 0);

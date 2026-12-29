@@ -181,7 +181,7 @@ YOUR MIX is a shelf with twelve places. The lolly walks along under it, and the 
 
 **What went wrong on the way.** The new pictures did not fit between the words and the floor. The words start eight lines higher in these three games, the jar's lid is a little flatter, and the numbers over the sweets are worked out through the processor's stack, because nothing else was quick enough. The first to guess in *Outbid* could run out of time on a full jar on HARD, so the lever moves faster and the bar is longer.
 
-The checks play 108 parts now.
+The checks played 108 parts at this point.
 
 **One joystick, and the board.** Michael asked whether one controller could be handed round, with the results shown at the end and the computer standing in where a game needs other people. It can, for all twelve games. The plan has it as PASS THE STICK, and says what the controllers do and do not allow. He said yes to the board's three kinds of square. A game played alone is needed both for the board and for passing the stick, so that comes first, after the move to a 64K cartridge.
 
@@ -190,3 +190,17 @@ The checks play 108 parts now.
 **What is plugged in.** Michael asked whether the cartridge can tell. It can tell a Quadtari and paddles from a joystick. When paddles go in, *Copy me* will be grey with NEEDS A STICK, because it needs four directions.
 
 **What went wrong on the way.** The emulator used for the checks took the new cartridge for another type, and one check then ran for ever. The cartridge now carries the mark emulators look for, and a check that goes on too long counts as wrong.
+
+**One joystick, passed round.** Two to four people can play all twelve games with a single joystick. It is a setting on the title, ONE JOYSTICK. A name comes up and the game waits for that person's button. This was Michael's idea. The computer takes the empty seats.
+
+**Choices made while building.** PASS THE STICK is too long for a line of the screen, so the setting says OWN JOYSTICK or ONE JOYSTICK. *Shoot-out* against the bell gives a time in hundredths of a second and averages two goes, because one lucky guess should not win. In *All together* the computer pours for the people who are waiting, and only the sweets of the one with the stick are kept. Turns in the longer games are half as long.
+
+**What went wrong on the way.** The name in YOUR MIX of whoever pressed DONE was forgotten, because the part that loads the sweets used the same byte.
+
+**The board.** It is there: ten squares, a die, and one to four players. Yellow squares are a game for everyone, red ones are a duel with a rival you choose, and blue ones are a game alone against a number.
+
+**Choices made while building.** The shelf of the plan became four shelves, one for each sweet, because four sweets on one square would have had to flicker. When only the computer's sweets are playing, the result comes at once, so nobody sits and watches. In a party with four seats two computers are no longer played out either.
+
+**What went wrong on the way.** The checks played whole boards and found five things. Two people who never stopped firing could keep a round of *Duck shoot* from ending. That had been in the game since it was built. Halving the turns had stopped the second and third sacks from coming in *Hacky sack*. After a duel only the two who had fought could leave the champion's screen. The words of the board were one line too long after some games. And everybody's button stopped the die.
+
+The checks play 146 parts now, and among them are whole boards for one to four players, on two sticks, on a Quadtari and on one stick handed round.

@@ -25,9 +25,9 @@ CODE = {c: i * 5 for i, c in enumerate(FONT)}
 
 MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidden", "HIDDEN ROUND"), ("Over", "DONT GO OVER"),
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
-        ("TWins", "TOFFEE WINS"), ("Jelly", "JELLY"), ("Allsort", "ALLSORT"), ("JWins", " JELLY WINS"), ("AWins", "ALLSORT WINS"), ("Share", "UP TO SHARE"), ("Next", " NEXT PAIR"), ("Bangs4", "   BANGS"), ("Draw4", "   POINTS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
+        ("TWins", "TOFFEE WINS"), ("Jelly", "JELLY"), ("Allsort", "ALLSORT"), ("JWins", " JELLY WINS"), ("AWins", "ALLSORT WINS"), ("Share", "UP TO SHARE"), ("OwnJoy", "OWN JOYSTICK"), ("OneJoy", "ONE JOYSTICK"), ("Party", "    PARTY"), ("Board", "    BOARD"), ("Alone", "   ALONE"), ("Duel", "    DUEL"), ("Every", "  EVERYONE"), ("Rival", "PICK A RIVAL"), ("Pts3", "  3 POINTS"), ("Pts0", " NO POINTS"), ("Pts1", "A POINT EACH"), ("Next", " NEXT PAIR"), ("Bangs4", "   BANGS"), ("Draw4", "   POINTS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
         ("OverBy", "  .   OVER"), ("Exact", "  EXACTLY!"), ("Decide", "  DECIDER"), ("Outside", "  .   OUT!"),
-        ("All", "  ASSORTED"), ("OneB", " ONE BUTTON"), ("Heads", "   HEADS"), ("Hands", "   HANDS"), ("Games", "     GAMES"), ("Mix", "  YOUR MIX"), ("Fill", "YOUR MIX"), ("Done", "    DONE"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
+        ("All", "  ASSORTED"), ("OneB", " ONE BUTTON"), ("Heads", "   HEADS"), ("Hands", "   HANDS"), ("Games", "     GAMES"), ("Turns", "     TURNS"), ("Mix", "  YOUR MIX"), ("Fill", "YOUR MIX"), ("Done", "    DONE"), ("HoldIt", "  HOLD IT"), ("HowQ", " HOW MANY?"), ("How", "  HOW MANY"), ("Watch", " WATCH THEM"),
         ("Tap", "  TAP FIRE"), ("AskStar", "   STARS?"), ("AskBall", "   BALLS?"), ("AskSquare", "  SQUARES?"),
         ("Easy", "    EASY"), ("Normal", "   NORMAL"), ("Hard", "    HARD"),
         ("Hot", " HOT POTATO"), ("Pass", "FIRE TO PASS"), ("Bang", "   BANG!"),
@@ -38,7 +38,7 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Stack", "   STACK"), ("Drop", "FIRE TO DROP"), ("Blocks", "   BLOCKS"),
         ("Copy", "  COPY ME"), ("Push", "PUSH TO COPY"), ("Tunes", "    TUNES"),
         ("Doors", "SECRET DOORS"), ("Pick", " TAP TO PICK"), ("Points", "   POINTS"), ("Jars", "ALL TOGETHER"), ("Pour", "HOLD TO POUR"),
-        ("Outbid", "   OUTBID"), ("Tip", " IT TIPPED!"), ("Swt4", "    SWEETS"), ("GLolly", "   LOLLY"), ("GToffee", "   TOFFEE"), ("GJelly", "   JELLY"), ("GAllsort", "  ALLSORT"), ("Bids", "     ?      "),
+        ("Outbid", "   OUTBID"), ("Tip", " IT TIPPED!"), ("Swt4", "    SWEETS"), ("ToWin", "    TO WIN"), ("GLolly", "   LOLLY"), ("GToffee", "   TOFFEE"), ("GJelly", "   JELLY"), ("GAllsort", "  ALLSORT"), ("Bids", "     ?      "),
         ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
@@ -163,9 +163,38 @@ def main():
     open(os.path.join(os.path.dirname(OUT), "sky.inc"), "w").write("\n".join(o) + "\n")
     # four players. The two pairs: what the cartridge's extra memory holds while each pair plays
     o = ["; made by tools/cart_data.py; change it there"]
-    for label, (a, b) in (("PairA", ("lolly", "toffee")), ("PairB", ("baby", "allsort"))):
-        o += [label + " ; two sweets, feet first", db(bits(PLAYERS[a][1])), db(bits(PLAYERS[b][1])), f"  PAIR{label[-1]}"]
-    open(os.path.join(os.path.dirname(OUT), "pairs.inc"), "w").write("\n".join(o) + "\n")
+    look = {"lolly": "RED,<StripL,RED,RED+4,M_Lolly,$42,$4A", "toffee": "BLUE,<StripT,BLUE,BLUE+4,M_Toffee,$82,$8C", "baby": "GREEN,<StripJ,GREEN,GREEN+4,M_Jelly,$C2,$CA", "allsort": "YELLOW,<StripA,YELLOW,YELLOW+4,M_Allsort,$14,$1E"}
+    for i, n in enumerate(look):
+        o += [f"Play{i} ; feet first, then the colours, the sweet in a strip and the name", db(bits(PLAYERS[n][1])), "  .byte " + look[n]]
+    o += ["Play4 ; nobody", db([0] * 16), "  .byte SKY,<StripL+16,SKY,SKY,M_Blank,SKY,SKY"]
+    open(os.path.join(os.path.dirname(OUT), "players.inc"), "w").write("\n".join(o) + "\n")
+    # the board: ten squares, 0 everyone, 1 alone, 2 a duel, in three rows of six lines; every number in a line of its own; the four sweets
+    squares = [0, 1, 2, 1, 0, 2, 1, 2, 0, 1]
+    o = ["; made by tools/cart_data.py; change it there", "Squares", db(squares), "BAt ; where a sweet stands on each", db([17 + 12 * i for i in range(10)])]
+    goals = [[4, 5, 6], [5, 10, 18], [18, 22, 28], [8, 12, 16], [1, 2, 3]]
+    o += ["Goals ; what it takes alone: ducks, kicks, sweets, blocks, tunes, on each level", db(sum(goals, []))]
+    o += ["  ALIGN 256"]
+    rowsof = []
+    for kind in (0, 2, 1):
+        on = [0] * 40
+        for i, k in enumerate(squares):
+            if k == kind: on[2 + 3 * i] = on[3 + 3 * i] = 1
+        six = []
+        for h in (on[:20], on[20:]):
+            six += [sum(h[b] << (4 + b) for b in range(4)), sum(h[4 + b] << (7 - b) for b in range(8)), sum(h[12 + b] << b for b in range(8))]
+        rowsof += [[0] * 6, six]
+    rowsof = rowsof[::-1]
+    for n in range(6): o += [f"Sq{n}", db([r[n] for r in rowsof])]
+    o += ["SqCol", "  .byte " + ",".join(["BLUE"] * 2 + ["RED"] * 2 + ["GOLD"] * 2), "SqLen", db([9, 1] * 3)]
+    o += ["NumLo", db([(n & 15) * 16 for n in range(100)])]
+    o += ["  ALIGN 256", "NumHi"] + ["  .byte " + ",".join(f">Num0+{n >> 4}" for n in range(k, k + 20)) for k in range(0, 100, 20)]
+    o += ["  ALIGN 64", "BSweet0 ; feet first"] + [db(bits(PLAYERS[n][1])) for n in ("lolly", "toffee", "baby", "allsort")]
+    o += ["  ALIGN 256", "Num0"]
+    cell = lambda ch, k: int(FONT[ch].split()[4 - k].replace("X", "1").replace(".", "0"), 2)
+    for n in range(100):
+        rows = [(cell(str(n // 10), k) << 5 if n > 9 else 0) | cell(str(n % 10), k) << 1 for k in range(5)]
+        o += [db([0] * 3 + [v for v in rows for _ in (0, 1)] + [0] * 3)]
+    open(os.path.join(os.path.dirname(OUT), "board.inc"), "w").write("\n".join(o) + "\n")
     # and all four small, side by side: 24 lines each. Each has a page to itself, with room to stand 72 lines high;
     # what is under the feet is nothing, or, on the podium, the step
     o = ["; made by tools/cart_data.py; change it there"]

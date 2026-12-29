@@ -1,6 +1,6 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for one to four players. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games. The board is still to come, and any number here may change.
+A party game for the Atari 2600, for one to four players. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games and two ways to play them, a party and a board. Any number here may change.
 
 ## Plug in
 
@@ -23,7 +23,9 @@ On a keyboard:
 3. **Choose the level.** Push down again, then left or right for EASY, NORMAL or HARD. It is the same level for everybody.
 4. **Join in.** Press your button and your sweet lights up. When Lolly and Toffee are both lit, the party starts in about two seconds. If nobody else joins in about five seconds, the computer takes the empty seat.
 
-Up and down move between the three settings. The one you are changing is lit. To start at once, leave them alone and press your button.
+Push down again for the joysticks (see [Passing one joystick round](#passing-one-joystick-round)) and once more for PARTY or [BOARD](#the-board).
+
+Up and down move between the five settings. The one you are changing is lit. To start at once, leave them alone and press your button.
 
 | Bag | What is in it |
 | --- | --- |
@@ -39,6 +41,8 @@ There are two ways to seat four.
 
 **Two joysticks, two people to each.** Once you have joined, push your own stick up. A friend joins on the same stick: Jelly beside Lolly, or Allsort beside Toffee. Push down if that was a mistake.
 
+**One joystick, passed round.** On the title, before anybody has joined, push down until OWN JOYSTICK shows, and push right for ONE JOYSTICK. Press the button to join, and push up once for each friend. See [Passing one joystick round](#passing-one-joystick-round).
+
 **Four joysticks on a Quadtari.** Plug the Quadtari in before you switch on. Everybody has a stick, and joins with their own button. The first stick in the left port is Lolly and the second is Jelly. In the right port they are Toffee and Allsort. One Quadtari is enough for three.
 
 With three players, the computer plays the fourth.
@@ -53,11 +57,23 @@ With three players, the computer plays the fourth.
 
 In the Stella emulator the third and fourth sticks have the same keys as the first two, with Shift held down. The game's page has two sticks, so share them.
 
+### Passing one joystick round
+
+With ONE JOYSTICK set, two to four of you play a whole party with a single stick in the left port. A name comes up, and the game waits. Hand over the stick, and press when you are ready. The computer has the empty seats.
+
+- ***Hold it*** and ***How many?*** Everybody has a turn, and the results come together at the end. In *How many?* you all watch the shapes fall first.
+- ***Secret doors.*** Tap your door while the others look away. The doors open when you have all picked. Three goes.
+- ***Shoot-out.*** You against the bell, twice. The number is your time in hundredths of a second, and the quickest average wins. Too early counts as 99.
+- ***Hot potato.*** The joystick is the potato. Press to throw it to the next one along, and hand it over fast, because the fuse does not wait.
+- ***All together.*** Two jars each. The computer pours along with you, and only your own sweets count.
+- ***Outbid.*** The time for your guess starts when you touch the stick.
+- **The other five.** A turn each, about half as long as usual.
+
 ### What you can plug in
 
 | Plugged in | How many can play |
 | --- | --- |
-| One joystick | One, or two sharing it. The computer has the other seats |
+| One joystick | One, two sharing it, or up to four passing it round. The computer has the other seats |
 | Two joysticks | Two, or up to four sharing |
 | One Quadtari with two joysticks, and a joystick in the other port | Three, or four with two of you sharing the one on its own |
 | Two Quadtaris with four joysticks | Four |
@@ -83,6 +99,26 @@ The bag is shuffled for each party. No game comes out again until the bag is emp
 | --- | --- |
 | SELECT | On the title, the next bag or game |
 | RESET | Back to the title. The bag, the number of games and the level stay as you left them |
+
+## The board
+
+![The board: three rows of coloured squares, and under them four shelves with a sweet walking along each one. The points are at the right](site/assets/shot-board.png)
+
+Four sweets, ten squares, and the most points at the end wins. On the title, push down until PARTY shows, then right for BOARD. One to four of you can play, and the computer has the empty seats. The number of games becomes the number of turns each of you has: 3, 4, 6 or 8. Three turns each take about six minutes.
+
+Your sweet walks along its own shelf, and the squares are above it. When your name comes up, press your button to stop the die, which is the white number at the end of your shelf. After the last square you start again at the first.
+
+| Square | What happens | Points |
+| --- | --- | --- |
+| Yellow, EVERYONE | A game out of your bag for all four, with a podium, as in a party | 3, 2 and 1 |
+| Red, DUEL | Push left or right to choose a rival, and press. The two of you play | 3 for the winner, or 1 each if it is level |
+| Blue, ALONE | You see a game and a number. Reach the number | 3, or nothing |
+
+*Duel* and *Alone* squares are always one of *Duck shoot*, *Hacky sack*, *Catch*, *Stack* and *Copy me*, and last about half as long as in a party. If the two in a duel share a stick, they have a turn each. When it is only the computer's sweets, the result comes at once.
+
+If two of you are level at the end, golds decide it. If those are level too, there is one more game for everyone.
+
+You can play the board with any of the sticks above, and with ONE JOYSTICK too, because the turns go round.
 
 ## Medals
 
