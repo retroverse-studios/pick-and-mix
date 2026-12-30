@@ -58,7 +58,7 @@ One player has it. Press to pass it on. The fuse is a sound that gets faster, bu
 - **With one real joystick:** the joystick itself could be the potato, handed round the room.
 - **Who gets it (agreed 2026-12-22):** you choose, wherever the controllers allow it. With two players choosing and next are the same, so you just pass.
   - **Four joysticks (Quadtari):** built on 2026-12-29 with the sweets in a row. Push left or right for the one beside you, going round the end, and up or down for the one opposite. The button is the next one along.
-  - **Two pairs of paddles:** turn the knob to swing an arrow round to a player, press the button to throw.
+  - **Two pairs of paddles:** turn the knob to aim, and whoever you are aiming at stands on tiptoe. Press the button to throw.
   - **Four people on two joysticks:** next player only, because each person has only a lever or a button.
   - **One joystick as the potato:** push towards a player, then hand them the stick. The fuse keeps running while you do. The game knows who has the stick because you told it.
 
@@ -123,7 +123,7 @@ A block swings from side to side above your pile. Press to drop it. Any part tha
 
 The four sweets light up one after another, each with its own note. Repeat the tune. It grows by one note each time.
 
-- **Four notes, four directions:** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. On paddles, turn the knob to aim and press.
+- **Four notes, four directions:** the sweets sit at the top, bottom, left and right, as in Hot potato. Push towards the one you want. It needs a joystick, so it is left out when paddles are plugged in.
 - **Everyone answers at once, in silence (M, 2026-12-22, to be tried):** only a tick shows that a note went in, so nobody can copy by ear. The mirrored bar is the time to answer. Then the tune plays again and shows who had it right.
 - **Get it wrong and carry on:** a point for each tune you get right, about six tunes in a game. Most points wins.
 - **Four people on two joysticks:** two heats, because a lever or a button alone cannot pick from four notes.

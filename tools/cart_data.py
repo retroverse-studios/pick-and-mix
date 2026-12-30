@@ -23,6 +23,7 @@ FONT = {
 }
 CODE = {c: i * 5 for i, c in enumerate(FONT)}
 
+SHELF = []      # which dots of the shelf each game has: for the paddles' bank
 MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidden", "HIDDEN ROUND"), ("Over", "DONT GO OVER"),
         ("Holding", "KEEP HOLDING"), ("Seconds", "    SECONDS"), ("Lolly", "LOLLY"), ("Toffee", "TOFFEE"), ("LWins", " LOLLY WINS"),
         ("TWins", "TOFFEE WINS"), ("Jelly", "JELLY"), ("Allsort", "ALLSORT"), ("JWins", " JELLY WINS"), ("AWins", "ALLSORT WINS"), ("Share", "UP TO SHARE"), ("OwnJoy", "OWN JOYSTICK"), ("OneJoy", "ONE JOYSTICK"), ("Party", "    PARTY"), ("Board", "    BOARD"), ("Alone", "   ALONE"), ("Duel", "    DUEL"), ("Every", "  EVERYONE"), ("Rival", "PICK A RIVAL"), ("Pts3", "  3 POINTS"), ("Pts0", " NO POINTS"), ("Pts1", "A POINT EACH"), ("Next", " NEXT PAIR"), ("Bangs4", "   BANGS"), ("Draw4", "   POINTS"), ("Tie", "   A TIE"), ("Nobody", "   NOBODY"), ("Champ", "  CHAMPION"), ("Under", "  .   UNDER"),
@@ -38,7 +39,7 @@ MSGS = [("Blank", ""), ("Press", " PRESS FIRE"), ("Fire", " HOLD FIRE"), ("Hidde
         ("Stack", "   STACK"), ("Drop", "FIRE TO DROP"), ("Blocks", "   BLOCKS"),
         ("Copy", "  COPY ME"), ("Push", "PUSH TO COPY"), ("Tunes", "    TUNES"),
         ("Doors", "SECRET DOORS"), ("Pick", " TAP TO PICK"), ("Points", "   POINTS"), ("Jars", "ALL TOGETHER"), ("Pour", "HOLD TO POUR"),
-        ("Outbid", "   OUTBID"), ("Tip", " IT TIPPED!"), ("Swt4", "    SWEETS"), ("ToWin", "    TO WIN"), ("GLolly", "   LOLLY"), ("GToffee", "   TOFFEE"), ("GJelly", "   JELLY"), ("GAllsort", "  ALLSORT"), ("Bids", "     ?      "),
+        ("Outbid", "   OUTBID"), ("Tip", " IT TIPPED!"), ("Swt4", "    SWEETS"), ("ToWin", "    TO WIN"), ("Sticks", " STICKS ONLY"), ("GLolly", "   LOLLY"), ("GToffee", "   TOFFEE"), ("GJelly", "   JELLY"), ("GAllsort", "  ALLSORT"), ("Bids", "     ?      "),
         ("Ducks", "    DUCKS"), ("Kicks", "    KICKS"),
         ("Bangs", "0  BANGS  0"), ("Wins", "0   WINS  0")]     # these two last: numbers go in them
 
@@ -118,7 +119,7 @@ def main():
     one = lambda *dots: pf("".join("X" if i in dots else "." for i in range(40)))
     slots = [one(3 * i + 2, 3 * i + 3) for i in range(12)]              # the twelve places on the shelf of YOUR MIX
     first = [next(k for k in range(6) if v[k]) for v in slots]
-    o += ["ShelfAt", db(first), "ShelfA", db([v[k] for v, k in zip(slots, first)]), "ShelfB", db([v[k + 1] if k < 5 else 0 for v, k in zip(slots, first)])]
+    SHELF[:] = ["ShelfAt", db(first), "ShelfA", db([v[k] for v, k in zip(slots, first)]), "ShelfB", db([v[k + 1] if k < 5 else 0 for v, k in zip(slots, first)])]
     o += ["Shelf", db([sum(v[k] for v in slots) for k in range(6)])]
     logo = [pf(r) for r in word("PICK") + ["." * 40] + word("& MIX")]
     for i in range(6):
@@ -223,7 +224,8 @@ def main():
     for i in range(3):
         o += [f"ZMid{i}", db([e[i] for e in edge])]
     o += [f"Z{n}\n" + db(bits(g)) for n, g in JAR.items()]
-    o += ["ZDots", db(lots()), "DoorDig", db([v for c in "12345" for v in digit(c) for _ in range(2)]), "  ALIGN 256"]
+    o += ["DoorDig", db([v for c in "12345" for v in digit(c) for _ in range(2)]), "  ALIGN 256"]
+    open(os.path.join(os.path.dirname(OUT), "dots.inc"), "w").write("\n".join(["; Made by tools/cart_data.py. Do not edit.", "MDots", db(lots())] + SHELF) + "\n")
     open(os.path.join(os.path.dirname(OUT), "scene.inc"), "w").write("\n".join(o) + "\n")
 
 

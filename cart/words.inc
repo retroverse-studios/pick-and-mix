@@ -180,23 +180,25 @@ M_Swt4 = 88
   .byte $00,$00,$00,$00,$91,$A5,$4B,$4B,$96,$91,$00,$00 ;     SWEETS
 M_ToWin = 89
   .byte $00,$00,$00,$00,$96,$7D,$00,$A5,$5F,$78,$00,$00 ;     TO WIN
-M_GLolly = 90
+M_Sticks = 90
+  .byte $00,$91,$96,$5F,$41,$69,$91,$00,$7D,$78,$6E,$AF ;  STICKS ONLY
+M_GLolly = 91
   .byte $00,$00,$00,$6E,$7D,$6E,$6E,$AF,$00,$00,$00,$00 ;    LOLLY
-M_GToffee = 91
+M_GToffee = 92
   .byte $00,$00,$00,$96,$7D,$50,$50,$4B,$4B,$00,$00,$00 ;    TOFFEE
-M_GJelly = 92
+M_GJelly = 93
   .byte $00,$00,$00,$64,$4B,$6E,$6E,$AF,$00,$00,$00,$00 ;    JELLY
-M_GAllsort = 93
+M_GAllsort = 94
   .byte $00,$00,$37,$6E,$6E,$91,$7D,$8C,$96,$00,$00,$00 ;   ALLSORT
-M_Bids = 94
+M_Bids = 95
   .byte $00,$00,$00,$00,$00,$BE,$00,$00,$00,$00,$00,$00 ;      ?      
-M_Ducks = 95
+M_Ducks = 96
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Kicks = 96
+M_Kicks = 97
   .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
-M_Bangs = 97
+M_Bangs = 98
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 98
+M_Wins = 99
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -298,6 +300,7 @@ MsgLo
   .byte <[Msgs+1152]
   .byte <[Msgs+1164]
   .byte <[Msgs+1176]
+  .byte <[Msgs+1188]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -398,3 +401,4 @@ MsgHi
   .byte >[Msgs+1152]
   .byte >[Msgs+1164]
   .byte >[Msgs+1176]
+  .byte >[Msgs+1188]

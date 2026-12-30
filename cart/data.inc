@@ -54,12 +54,6 @@ Shapes ; last line first, with gaps between so a shape can sit higher or lower i
   .byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 ShapeLo ; a gap, star, ball, square
   .byte <[Shapes-1+72],<[Shapes-1+0],<[Shapes-1+24],<[Shapes-1+48]
-ShelfAt
-  .byte $00,$01,$01,$01,$02,$02,$03,$03,$04,$04,$05,$05
-ShelfA
-  .byte $C0,$60,$0C,$01,$0C,$60,$30,$80,$30,$06,$03,$18
-ShelfB
-  .byte $00,$00,$00,$01,$00,$00,$00,$80,$00,$00,$00,$00
 Shelf
   .byte $C0,$6D,$6D,$B0,$B6,$1B
 Logo0 ; last row first

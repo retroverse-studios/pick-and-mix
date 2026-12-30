@@ -1,6 +1,6 @@
 ; Pick & Mix, a party game for the Atari 2600
-; Twelve mini-games for two to four players, on two joysticks or a Quadtari
-; 64K and 128 bytes of extra memory (EFSC): three banks for the pictures, four for the rules, one for the words, and room for the board.
+; Twelve mini-games for two to four players, on joysticks, a Quadtari or paddles
+; 64K and 128 bytes of extra memory (EFSC): banks of 4K for the pictures, the rules, the words, passing one stick round, the board and the paddles, and five empty.
 ; They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -216,6 +216,16 @@ feet      = err         ; four: how high each small sweet stands, in lines, on t
 anyin     = over        ; on the title: has anybody joined?
 cur       = place       ; the game the lolly stands under, 12 for DONE
 inbag     = place+1     ; how many are in it
+hop       = held        ; four, on the title: frames left of a hop
+potA      = let         ; on the title and in YOUR MIX, how long the two knobs in the left port took
+potB      = let+1
+lastk     = down        ; two: and where they were when they last did something
+e0        = cpugo       ; each knob's line at the bottom of the title
+e1        = cpugo+1
+e2        = esec
+e3        = esec+1
+r2        = ehun        ; and the right port's at the top
+r3        = ehun+1
 ticked    = esec        ; not zero when this one is
 bar       = chr         ; six playfield bytes, once the text is drawn
 
@@ -380,7 +390,9 @@ ownm      ds 1          ; who has a stick of their own: $F0 the jelly baby, $0F 
 quad      ds 1          ; a Quadtari in the left port $F0, in the right $0F
 quadt     ds 1          ; as it looks at the end of the picture
 nthgo     ds 1          ; how many times this game has been played, or a surprise
-hop       ds 4          ; frames left of a hop on the title
+pads      ds 1          ; paddles in the left port $F0, in the right $0F
+potx      ds 2          ; which knob to time, for each of the two in a game for two, or the one whose turn it is: minus for none
+padph     ds 1          ; Outbid: which half of the knob this picture sees, bit 7
 dim       ds 4          ; grey: out of it
 timel     ds 4          ; when each let go or pressed
 timeh     ds 4
@@ -724,6 +736,18 @@ PfOff SUBROUTINE
   sta PF2
   rts
 
+Knob2 SUBROUTINE                   ; is either knob in the left port still waiting? It counts for two
+  bit INPT0
+  bmi .a
+  inc potA
+  inc potA
+.a
+  bit INPT1
+  bmi .b
+  inc potB
+  inc potB
+.b
+  rts
 Skip SUBROUTINE                    ; X lines
   sta WSYNC
   dex
@@ -865,8 +889,15 @@ ShowTitle SUBROUTINE
   ldx #TOPSKIP
   jsr Skip
   sta VBLANK            ; the picture starts here, on the same line as every other screen's
-  ldx #TOPGAP
+  sta potA
+  sta potB
+  ldy #TOPGAP/4         ; the knobs are timed all the way down the title
+.tg
+  jsr Knob2
+  ldx #4
   jsr Skip
+  dey
+  bne .tg
   ldy #LOGOROWS-1
 .row
   lda LogoCol,y
@@ -891,18 +922,25 @@ ShowTitle SUBROUTINE
   lda Logo5,y
   sta PF2
   dex
-  bne .ln
+  beq .end
+  lda INPT0-1,x         ; one knob on one line, the other on the next
+  bmi .ln
+  inc potA-1,x
+  bpl .ln
+.end
   dey
   bpl .row
   sta WSYNC
   jsr PfOff
   lda #T_GAP
   sta TIM64T
+  jsr Knob2
   ldx #0
   jsr Tint
   jsr TextShow
   lda #T_LINES+1
   sta TIM64T
+  jsr Knob2
   lda anyin             ; the second line: how many games, or the level, or the time left to join
   beq .words
   lda clock
@@ -913,6 +951,7 @@ ShowTitle SUBROUTINE
   sta COLUPF
   lda len
   jsr FillMirror
+  jsr Knob2
 .bar
   lda INTIM
   bne .bar
@@ -926,6 +965,7 @@ ShowTitle SUBROUTINE
 .words
   ldx msg2
   jsr ShowMsg
+  jsr Knob2
   lda msg2
   cmp #M_Games
   bcc .nogames
@@ -974,15 +1014,25 @@ LogoCol
 
 ; ---- YOUR MIX: a shelf of the twelve games, a sweet standing on it for each one in the bag
 ShowMix SUBROUTINE
-  ldx #MIXTOP
+  ldx #1
   jsr Skip
+  stx potA
+  ldy #MIXTOP/3
+.m
+  jsr Knob2
+  ldx #3
+  jsr Skip
+  dey
+  bne .m
   jsr TextPlace
   sta WSYNC
   sta HMCLR
   lda #T_LINES
   sta TIM64T
+  jsr Knob2
   ldx msg1
   jsr ShowMsg
+  jsr Knob2
   lda inbag
   ldx #10
   jsr TwoDigits
@@ -991,8 +1041,10 @@ ShowMix SUBROUTINE
   jsr TextDraw
   lda #T_LINES
   sta TIM64T
+  jsr Knob2
   ldx msg2
   jsr ShowMsg
+  jsr Knob2
   ldx #GREY
   lda ticked
   beq .out
@@ -1002,39 +1054,19 @@ ShowMix SUBROUTINE
   jsr TextDraw
   lda #MIXTIME          ; which dots of the shelf to light
   sta TIM64T
-  lda #0
-  sta CTRLPF
-  ldx #5
-.clear
-  sta bar,x
-  dex
-  bpl .clear
-  ldy #GAMES-1
-.game
-  lda ShelfBit,y
-  cpy #8
-  bcs .high
-  and mix
-  jmp .is
-.high
-  and mix+1
-.is
-  beq .not
-  ldx ShelfAt,y
-  lda bar,x
-  ora ShelfA,y
-  sta bar,x
-  lda bar+1,x
-  ora ShelfB,y
-  sta bar+1,x
-.not
-  dey
-  bpl .game
+  jsr Knob2
+  FARJ ShelfDots,10,P   ; in the paddles' bank, where there is room
+MixShelf
   lda #GOLD
   sta COLUPF
 .wait
   lda INTIM
   bne .wait
+  bit INPT0
+  bmi .k
+  inc potA
+  inc potA
+.k
   ldx #14
   jsr Band
   ldx #5
@@ -1050,6 +1082,7 @@ ShowMix SUBROUTINE
   jsr StagePlace
   sta WSYNC
   sta HMCLR
+  jsr Knob2
   ldx cur
   lda StandAt,x
   ldx #0
@@ -1063,14 +1096,11 @@ ShowMix SUBROUTINE
   sta COLUBK
   ldx #20
   jsr Stage
+  jsr Knob2
   jsr FloorDraw
-  ldx #1
-  jsr Skip
   jmp FrameEnd
 StandAt
   .byte 0,12,24,36,48,60,72,84,96,108,120,132,138
-ShelfBit
-  .byte 1,2,4,8,16,32,64,128,1,2,4,8
 
 ; ---- the stage with two lines of words over it
 ShowStage SUBROUTINE
@@ -1934,8 +1964,31 @@ DuckSky SUBROUTINE
 u0        = chr+2       ; the foot of each sack, in steps of two lines
 v0        = chr+5       ; and whether it shows on this line
 strip     = chr+8
+zk4       = chr+11
+pot       = chr+9       ; two: the knobs. Each step is two lines
+  MAC KNOBS                        ; {1} for each that is still waiting
+  ldx potx
+  lda INPT0,x
+  bmi .n1
+  REPEAT {1}
+  inc pot
+  REPEND
+.n1
+  ldx potx+1
+  lda INPT0,x
+  bmi .n2
+  REPEAT {1}
+  inc pot+1
+  REPEND
+.n2
+  ENDM
+KnobTwo SUBROUTINE
+  KNOBS 2
+  rts
 SackSky SUBROUTINE
   lda #0
+  sta pot
+  sta pot+1
   sta VDELP0
   sta VDELP1
   sta VDELBL
@@ -1976,14 +2029,17 @@ SackSky SUBROUTINE
   lda sx,x
   ldx #0
   jsr PlaceB
+  jsr KnobTwo
   ldx strip
   lda sackx,x
   ldx #1
   jsr PlaceB
+  jsr KnobTwo
   ldx strip
   lda sackx+2,x
   ldx #3
   jsr PlaceB
+  jsr KnobTwo
   ldx strip
   lda sackx+4,x
   ldx #4
@@ -2062,6 +2118,9 @@ SackSky SUBROUTINE
   adc #0
   sta v0+2
   dey
+  stx zk4
+  KNOBS 1
+  ldx zk4
   dex
   bpl .line
   sta WSYNC
@@ -2693,6 +2752,8 @@ LotSky SUBROUTINE
   sta COLUP1
   lda #WHITE            ; the sides of the jar
   sta COLUPF
+  lda #0
+  sta chr+7
   ldy #13
 .row
   sty tmp
@@ -2713,11 +2774,24 @@ LotSky SUBROUTINE
   lda #1
   sta PF1
   sta HMCLR
+  ldx potx              ; the knob, on every line of the jar
+  lda INPT0,x
+  bmi .k1
+  inc chr+7
+.k1
   sta WSYNC
+  lda INPT0,x
+  bmi .k2
+  inc chr+7
+.k2
   sta WSYNC
   lda #0
   sta GRP0
   sta GRP1
+  lda INPT0,x
+  bmi .k
+  inc chr+7
+.k
   ldy tmp
   dey
   bpl .row
@@ -3309,6 +3383,32 @@ Rest SUBROUTINE                    ; with no sack left, player X gets a new one 
   rts
 
 Lever SUBROUTINE                   ; A = 4 when player X pushes left, 8 for right
+  lda pads
+  beq .stick
+  lda potx,x
+  bmi .stick
+  lda chr+9,x           ; a knob says where to be: two dots for each step
+  asl
+  sta tmp
+  lda #KNOBAT
+  sec
+  sbc tmp
+  sec
+  sbc sx,x
+  bcs .rt
+  cmp #<-3
+  lda #0
+  bcs .none
+  lda #4
+.none
+  rts
+.rt
+  cmp #4
+  lda #0
+  bcc .none
+  lda #8
+  rts
+.stick
   lda sticks
   eor #$FF
   cpx #0
@@ -3321,6 +3421,7 @@ Lever SUBROUTINE                   ; A = 4 when player X pushes left, 8 for righ
   and #12
   rts
 
+KNOBAT = 140
 Walk SUBROUTINE                    ; A = 4 left, 8 right
   cmp #8
   beq .right
@@ -4838,7 +4939,7 @@ Frame SUBROUTINE
   bne .vb
   sta WSYNC
   ldx state
-  beq .title            ; the title turns the picture on for itself
+  beq .t0               ; the title turns the picture on for itself
   cpx #S_FOUR
   bne .on
   lda look
@@ -4848,6 +4949,12 @@ Frame SUBROUTINE
   lda #0
   sta VBLANK
 .title
+  jmp ToRPictures        ; draw this state's screen
+.t0
+  lda INPT2             ; are there knobs in the right port? They start low
+  sta r2
+  lda INPT3
+  sta r3
   jmp ToRPictures        ; draw this state's screen
 
 FrameBack SUBROUTINE               ; every screen comes back here
@@ -4945,6 +5052,12 @@ Buttons SUBROUTINE                 ; now = down, hit = newly down. tmp and tmp2 
   sta sticks
   lda tmp
   sta sticksb-WR
+  lda pads
+  beq .nopads
+  jsr PadsV
+  ldx state
+  jmp .levers
+.nopads
   lda pass
   ldx state             ; in a game for two, and on the board, whose stick is whose. Everywhere else each stick is its own
   cpx #S_READYM
@@ -5028,6 +5141,8 @@ SeatBit
   .byte $80,1,$80,1
 WhoHas
   FARJ BSticks,9,R
+PadsV
+  FARJ PadBtn,10,R
 
 AnyHit SUBROUTINE                  ; not zero when somebody pressed, but not in the first third of a second
   lda t
@@ -5229,6 +5344,11 @@ NewRound SUBROUTINE
   tay
   cpy #GAMES
   bcs .not
+  cpy #G_COPY           ; not with paddles
+  bne .any
+  lda pads
+  bne .not
+.any
   cpx #YOURS
   beq .own
   lda BagsOf,y
@@ -6731,10 +6851,27 @@ Draw4 SUBROUTINE                   ; Y+1 lines
   sta GRP0
   rts
 
+KnobX SUBROUTINE                   ; as Knob2
+  bit INPT0
+  bmi .a
+  inc potA
+  inc potA
+.a
+  bit INPT1
+  bmi .b
+  inc potB
+  inc potB
+.b
+  rts
 FootTitle SUBROUTINE               ; the four seats, grey until somebody has them
+  jsr KnobX
   lda #>Small0
   sta tmp2
   jsr Place4
+  sta WSYNC
+  lda #SKY              ; at the start of a line, so the pink has a straight edge
+  sta COLUBK
+  jsr KnobX
   ldx #3
 .c
   lda Colour4,x
@@ -6745,11 +6882,17 @@ FootTitle SUBROUTINE               ; the four seats, grey until somebody has the
   sta fc,x
   dex
   bpl .c
-  sta WSYNC
-  lda #SKY
-  sta COLUBK
-  ldy #TITLETALL
+  ldy #TITLETALL-1
   jsr Draw4
+  jsr KnobX
+  lda INPT0             ; which lines have gone high?
+  sta e0
+  lda INPT1
+  sta e1
+  lda INPT2
+  sta e2
+  lda INPT3
+  sta e3
   FARJ TitleEnd,0,X
 Colour4
   .byte RED,BLUE,GREEN,YELLOW
@@ -6837,6 +6980,9 @@ FootFour SUBROUTINE
 .board
   FARJ BScene,9,X
 .here
+  lda #0                ; Hot potato: has the knob's line gone high yet? Asked twice
+  sta buf+20
+  jsr Aimed
   lda bx4
   ldx #4
   jsr PlaceC
@@ -6913,11 +7059,19 @@ FootFour SUBROUTINE
   bit look
   bvs .line
   jsr DrawBall
+  jsr Aimed             ; the second time, under the sweets, so the middle is wide enough to find by hand
   jmp ToXGround
 .line
   jsr DrawLine
   jmp ToXGround
 
+Aimed SUBROUTINE
+  ldx potx
+  lda INPT0,x
+  bmi .r
+  inc buf+20
+.r
+  rts
 NumSet SUBROUTINE                  ; where each number is
   ldx #3
   ldy #6
@@ -7153,7 +7307,7 @@ GoTitleY SUBROUTINE
   bpl .c
   ldx #3
 .f
-  sta hop-WR,x
+  sta hop,x
   sta feet,x
   dex
   bpl .f
@@ -7176,16 +7330,22 @@ GoTitleY SUBROUTINE
   sta pass-WR
   sta sq-WR
   sta pa-WR
+  lda #$FF
+  sta lastk
+  sta lastk+1
   lda #1
   sta pb-WR
   lda #20
   sta len
   jmp LoadPair
 
+YPad
+  FARJ PadY,10,Y
 PTitle SUBROUTINE
   jsr Choose
   lda len
   beq .count            ; the seats are taken
+  jsr YPad
   ldx #3
 .j
   lda hit,x
@@ -7221,7 +7381,7 @@ PTitle SUBROUTINE
   beq .z
   sec
   sbc #1
-  sta hop-WR,x
+  sta hop,x
 .z
   tay
   lda HopL,y
@@ -7265,7 +7425,7 @@ Join SUBROUTINE                    ; seat X is taken
   sta joined-WR,x
   sta anyin
   lda #10
-  sta hop-WR,x
+  sta hop,x
   ldy #T_JOIN-2
   jsr YSay
   lda #0
@@ -7303,7 +7463,7 @@ Seats SUBROUTINE                   ; two play, or four
   sta joined-WR,x
   sta cpus-WR,x
   lda #10
-  sta hop-WR,x
+  sta hop,x
   lda #0
   sta t
   ldy #T_JOIN-2
@@ -7455,6 +7615,8 @@ Choose SUBROUTINE                  ; the lever, or SELECT, changes which games a
   lda joined+2
   and joined+3
   bne .first
+  lda pads              ; nobody shares a paddle
+  bmi .first
   ldx #M_Share
 .first
   stx msg1
@@ -7531,6 +7693,8 @@ GoMix SUBROUTINE
   tax
 .cur
   stx cur
+  lda #$FF
+  sta lastk
   lda #S_MIX
   sta state
   jsr MixWords
@@ -7584,6 +7748,7 @@ PMix SUBROUTINE
   jsr YSay
 .words
   jsr MixWords
+  jsr YPad
   jmp YBack
 .done
   lda inbag
@@ -8137,6 +8302,13 @@ Outbid SUBROUTINE
 .human
   lda hit,x
   bne .fix
+  ldy hits,x
+  jsr YPad              ; a knob says where to go
+  ldx who
+  tay
+  beq .rts2
+  cmp #$80
+  bne .step
   lda sticks
   eor #$FF
   cpx #0
@@ -8749,7 +8921,8 @@ LTurn SUBROUTINE
   lda GuessT4,y
   sta beat
   dec barl
-  beq .fix
+  bne .time
+  jmp .fix
 .time
   ldx lwho
   lda cpus,x
@@ -8766,6 +8939,8 @@ LTurn SUBROUTINE
 .step
   jsr Step4
 .rts
+  jmp YBack
+.rts3
   jmp YBack
 .human                  ; a stick of their own, or the one they share
   txa
@@ -8790,6 +8965,13 @@ LTurn SUBROUTINE
   sta tmp2
   lda hit,y
   bne .fix
+  ldy num,x
+  jsr YPad
+  ldx lwho
+  tay
+  beq .rts3
+  cmp #$80
+  bne .step
   lda tmp2
   eor #$FF
   ldy tmp
@@ -9141,10 +9323,8 @@ SceneLow SUBROUTINE                ; the numbers, the time left and the four swe
   sta PF0
   sta PF1
   sta PF2
-.g
+  tax
   sta WSYNC
-  dex
-  bne .g
   lda #4
   sta NUSIZ0
   sta NUSIZ1
@@ -9217,8 +9397,6 @@ LowEnd
   jmp ToZGround
 SCENE_T = 21
 SKIP_DOORS4 = 3
-SKIP_JAR4 = 1
-SKIP_LOT4 = 1
 DOORTALL = 22
 SWEETTALL = 33
 
@@ -9293,7 +9471,6 @@ SceneJar SUBROUTINE
 .two
   dey
   bpl .row
-  ldx #SKIP_JAR4
   jmp SceneLow
 
 SceneDoors SUBROUTINE
@@ -9382,7 +9559,6 @@ DoorEnd
   sta PF0
   sta PF1
   sta PF2
-  ldx #1
   jmp SceneLow
 
   IF [>LowLoop] != [>LowEnd]
@@ -9553,47 +9729,10 @@ Scene SUBROUTINE
   jmp SceneDoors
 .jar
   jmp SceneJar
-.lot                    ; ---- Outbid: a jar full of dots, 14 rows of 16 places
+.lot                    ; ---- Outbid: its jar is drawn by the paddles' bank, which times a knob on the way down
   lda #WHITE            ; the sides of the jar
   sta COLUPF
-  ldy #13
-.row
-  sty tmp
-  cpy lshown
-  lda #0
-  tax
-  bcs .empty
-  tya
-  clc
-  adc lseed
-  tay
-  ldx ZDots+32,y
-  lda ZDots,y
-.empty
-  sta WSYNC
-  sta GRP0
-  stx GRP1
-  lda #1
-  sta PF1
-  sta WSYNC
-  lda #0
-  sta GRP0
-  sta GRP1
-  lda tmp
-  lsr
-  bcc .two
-  sta WSYNC
-.two
-  ldy tmp
-  dey
-  bpl .row
-  sta WSYNC
-  lda #$FF              ; and the bottom
-  sta PF2
-  sta WSYNC
-  sta WSYNC
-  ldx #SKIP_LOT4
-  jmp SceneLow
+  FARJ LotJar,10,Z
 
 ZRnd SUBROUTINE
   lda rnd
@@ -10940,7 +11079,7 @@ K_PICK = 27             ; Secret doors
 K_REST = 28             ; a moment before the next one
 K_LAST = 29             ; Shoot-out: everybody's time
 kgo       = over+1      ; times round
-kreal     = hop         ; four: who is really the computer, while others are borrowed for All together
+kreal     = timeh         ; four: who is really the computer, while others are borrowed for All together
 total     = timel       ; four: All together, the sweets from every jar
 KBack SUBROUTINE
   ldx #3
@@ -12274,6 +12413,11 @@ PickGame SUBROUTINE                ; one of the five that one or two can play, a
   adc #G_DUCK
   cmp game
   beq PickGame
+  cmp #G_COPY           ; not with paddles
+  bne .ok
+  ldx pads
+  bne PickGame
+.ok
   sta game
   rts
 ToBeat SUBROUTINE                    ; A = what it takes to win game on this level
@@ -12572,6 +12716,9 @@ BScene SUBROUTINE
   sty bn,x
   dex
   bpl .p
+  lda #0
+  sta buf+20
+  jsr .aimed            ; a duel: is the knob to the right,
   lda #>BSweet0
   sta q0+1
 .w
@@ -12698,9 +12845,23 @@ LaneEnd
   sta COLUBK
   inc row
   lda row
+  cmp #2
+  bne .e
+  jsr .aimed            ; or to the left? Half way down, so the middle is wide enough to find by hand
+.e
+  lda row
   cmp #4
-  bne .lane
+  beq .last
+  jmp .lane
+.last
   jmp ToLGround
+.aimed
+  ldx potx
+  lda INPT0,x
+  bmi .r
+  inc buf+20
+.r
+  rts
 LIGHT = $5C
 BCol
   .byte RED,BLUE,GREEN,YELLOW
@@ -12717,10 +12878,832 @@ BSwe
   .word LBoot
   .word LBoot
 
-; ============================================================ empty: part 11 of 16
+; ============================================================ part 11 of 16
   ORG $B000
   RORG $5000
   ds 256                ; the extra memory is here
+
+; ============================================================ paddles
+; A pair of paddles is two knobs and two buttons in one port. The buttons are where a joystick has right and left.
+; A knob is a wait: its line goes high some time after bit 7 of VBLANK is let go, sooner the further it is turned to the right. The pictures
+; count how long, and everything that is done about it is here.
+; In the left port they are Lolly and Toffee, and whatever is in the right port is Jelly and Allsort. In the right port only, they are Toffee and Allsort.
+MBackY                             ; A comes back too
+  ldx #6
+  jmp MFar
+MSay SUBROUTINE
+  sty tune
+  lda #1
+  sta tunet
+  rts
+
+; ---- the buttons, once there are paddles. g1 has the first of each port, tmp and tmp2 the second pair of sticks. It leaves g1, pl, sticks and
+; sticksb as if everybody had a stick of their own, the left hands of them in the top half
+PadBtn SUBROUTINE
+  lda pads
+  bpl .right
+  lda sticks
+  and #$80
+  sta row
+  bit sticks
+  bvc .p1
+  inc row
+.p1
+  lda pads
+  and #$0F
+  bne .both
+  lda sticks            ; the right port has a stick, or a Quadtari
+  asl
+  asl
+  asl
+  asl
+  sta pr
+  lda g1
+  lsr
+  lda #0
+  ror
+  sta pl
+  lda quad
+  and #$0F
+  beq .one
+  lda tmp
+  and #$0F
+  ora pr
+  sta pr
+  lda tmp2
+  and #1
+  ora pl
+  sta pl
+  jmp .l
+.one
+  lda pr
+  ora #$0F
+  sta pr
+  inc pl
+  bne .l
+.both
+  lda sticks
+  asl
+  asl
+  asl
+  asl
+  tay
+  and #$80
+  sta pl
+  tya
+  asl
+  bpl .p3
+  inc pl
+.p3
+  lda #$FF
+  sta pr
+.l
+  lda #$FF
+  bne .put
+.right                  ; the right port only
+  lda g1
+  and #$80
+  sta row
+  lda sticks
+  and #$08
+  beq .p2
+  inc row
+.p2
+  ldy #$FF
+  lda quad
+  bpl .alone
+  lda tmp
+  ora #$0F
+  tay
+  lda tmp2
+  and #$80
+  jmp .second
+.alone
+  ldx state             ; two to a stick, as ever: any push of the lever is the friend's
+  cpx #S_FOUR
+  bne .up
+  lda ownm
+  bmi .up
+  lda sticks
+  ora #$0F
+  cmp #$FF
+  beq .up
+  lda #0
+  beq .second
+.up
+  lda #$80
+.second
+  sty pr
+  sta pl
+  lda sticks
+  and #$04
+  beq .p4
+  inc pl
+.p4
+  lda sticks
+  ora #$0F
+.put
+  sta sticks
+  lda pr
+  sta sticksb-WR
+  lda row
+  sta g1
+
+  ldx state             ; now what this screen does with them
+  beq .title
+  cpx #S_READYM
+  bcc .done
+  cpx #S_MIX
+  beq .done
+  cpx #S_FOUR
+  bne .two
+  lda part4
+  cmp #B_FIRST
+  bcs .two
+  jmp Four4
+.title                  ; one paddle going round: the other button seats a friend, as a push up does on a stick
+  lda stick
+  beq .done
+  lda anyin
+  beq .done
+  lda pads
+  bpl .done
+  lda g1
+  lsr
+  bcs .done
+  inc g1
+  lda #$EF
+  sta sticks
+.done
+  jmp MBack
+.two                    ; a game for two: whose is whose
+  ldx pa
+  jsr Whose1
+  sty potx-WR
+  lda row
+  and #$F0
+  sta tcol
+  lda pr
+  beq .d1
+  lda #$80
+.d1
+  sta cnt
+  ldx pb
+  jsr Whose1
+  lda state
+  cmp #S_MORE
+  bne .both2
+  lda game
+  cmp #G_OUTBID
+  bne .both2
+  lda who               ; Outbid has one knob at a time, and keeps its first half in the other's place
+  beq .kept
+  sty potx-WR
+  bne .kept
+.both2
+  sty potx+1-WR
+.kept
+  lda row
+  lsr
+  lsr
+  lsr
+  lsr
+  ora tcol
+  sta sticks
+  lda pr
+  beq .d2
+  lda #1
+.d2
+  ora cnt
+  sta g1
+  lda state
+  cmp #S_FOUR
+  bne .bid
+  lda part4
+  cmp #B_RIVAL
+  bne .done
+  jmp Rival4
+.bid
+  lda game
+  cmp #G_OUTBID
+  bne .done
+  jmp Phase2
+
+; row = player X's lever in the top half, pr = 0 when the button is down, Y = where to read the knob, or minus
+Whose1 SUBROUTINE
+  lda pass
+  bne .first
+  cpx #4
+  bcc .in
+.first
+  ldx #0
+.in
+  lda sticks
+  cpx #2
+  bcc .lev
+  lda sticksb
+.lev
+  sta row
+  lda g1
+  cpx #2
+  bcc .but
+  bne .own
+  ldy pads              ; a friend on the same stick
+  bmi .own
+  bit ownm
+  bmi .own
+  ldy sticks
+  sty row
+  bne .but
+.own
+  lda pl
+.but
+  and Side1,x
+  sta pr
+  txa
+  lsr
+  bcc KnobOf
+  lda row
+  asl
+  asl
+  asl
+  asl
+  sta row
+KnobOf                             ; Y = where player X's knob is, or minus
+  lda pads
+  bpl .r
+  ldy KnobL,x
+  cpx #2
+  bcc .rts
+  and #$0F
+  bne .rts
+  beq .none
+.r
+  ldy KnobR,x
+  rts
+.none
+  ldy #$FF
+.rts
+  rts
+Side1
+  .byte $80,1,$80,1
+KnobL
+  .byte 0,1,2,3
+KnobR
+  .byte $FF,2,$FF,3
+
+; ---- the games for four that want more than a button
+Four4 SUBROUTINE
+  cmp #F_PASS
+  beq .pot
+  cmp #L_TURN
+  bne .done
+  ldx lwho
+  jsr Passed
+  sty potx-WR
+  lda pass              ; one paddle: two seconds to hand it over, then the time runs
+  beq Phase2
+  tya
+  bmi Phase2
+  lda t
+  cmp #120
+  bcc Phase2
+  lda llast
+  bpl Phase2
+  lda #0
+  sta llast
+Phase2                             ; Outbid: every second picture is timed from the top of the picture, not from the top of the frame,
+  lda padph            ; so between them they see twice as much of the knob
+  eor #$80
+  sta padph-WR
+  bpl .done
+  lda #$82
+  sta VBLANK
+.done
+  jmp MBack
+.pot                    ; Hot potato: the knob aims, and the one it is meant for stands up
+  ldx holder4
+  jsr Passed
+  ldx holder4
+  tya
+  sta potx-WR
+  bmi .done
+  lda fly4
+  bne .done
+  lda cpus,x
+  bne .done
+  stx tmp
+  jsr Zone
+  lda Along,y
+  clc
+  adc tmp
+  and #3
+  sta tmp2
+  sty tcol
+  ldx #3
+.a
+  lda #0
+  cpx tmp2
+  bne .low
+  lda #4
+.low
+  cpx tmp
+  beq .self
+  sta aim,x
+.self
+  dex
+  bpl .a
+  ldx tmp
+  lda pass
+  beq .mine
+  ldx #0
+.mine
+  cpx #2                ; the button is a push of the lever that way
+  lda g1
+  bcc .g
+  lda pl
+.g
+  and Side1,x
+  bne .no
+  cpx #2
+  bcs .far
+  lda g1
+  ora Side1,x
+  sta g1
+  jmp .way
+.far
+  lda pl
+  ora Side1,x
+  sta pl
+.way
+  ldy tcol
+  lda Levers,y
+  jmp .push
+.no
+  lda #$FF
+.push
+  sta sticks            ; both halves the same: only the holder is asked
+  sta sticksb-WR
+  jmp MBack
+Passed                             ; Y = the knob, but one paddle going round is always the first
+  lda pass
+  beq KnobOf2
+  ldx #0
+KnobOf2
+  jmp KnobOf
+Along                   ; turned right the next one, in the middle the one opposite, left the one before
+  .byte 1,2,3
+Levers
+  .byte $77,$EE,$BB
+Zone                    ; Y = 0 right, 1 middle, 2 left
+  ldy buf+20
+  cpy #3
+  bcc .z
+  ldy #2
+.z
+  rts
+
+Rival4 SUBROUTINE                  ; a duel: the knob goes along the other three
+  lda potx
+  bmi .done
+  lda cpu
+  bne .done
+  jsr Zone
+  sty tmp
+  lda #2
+  sec
+  sbc tmp
+  tay
+  ldx #$FF
+.n
+  inx
+  cpx bturn
+  beq .n
+  dey
+  bpl .n
+  cpx rival
+  beq .done
+  txa
+  sta rival-WR
+  clc
+  adc #M_GLolly
+  sta msg2
+  ldy #T_BLIP-2
+  jsr MSay
+.done
+  jmp MBack
+MBack SUBROUTINE
+  ldx #3
+  jmp MFar
+
+; ---- after the picture, for the title, YOUR MIX and Outbid
+PadY SUBROUTINE
+  lda state
+  bne .notitle
+  jmp PadTitle
+.notitle
+  cmp #S_MIX
+  beq .mix
+  jmp PadNum
+.mix
+  jmp PadMix
+
+; Outbid: Y = the number as it is. A = what to add to it, or $80 when this one has no knob
+PadNum SUBROUTINE
+  lda pads
+  beq .stick
+  lda potx
+  bpl .knob
+.stick
+  lda #$80
+  jmp MBackY
+.knob
+  lda chr+7
+  bit padph
+  bmi .second
+  sta potx+1-WR         ; the first half
+.stay
+  lda #0
+  jmp MBackY
+.second
+  clc
+  adc potx+1
+  sta row
+  ldx level
+  lda NumTop,x
+  sec
+  sbc row
+  beq .low
+  bcs .ok
+.low
+  lda #1
+.ok
+  sta tmp
+  sty row
+  lda state
+  cmp #S_FOUR
+  bne .free
+  cpy tmp
+  beq .stay
+.walk                   ; go from the number it has towards the knob's. If they have all gone, stop here
+  cpy tmp
+  bcc .up
+  dey
+  bne .look
+.up
+  iny
+.look
+  tya
+  ldx #3
+.t
+  cmp num,x
+  beq .gone
+  dex
+  bpl .t
+  bmi .free
+.gone
+  cpy tmp
+  bne .walk
+  beq .stay
+.free
+  lda tmp
+  sec
+  sbc row
+  beq .stay
+  bmi .less
+  cmp #2                ; one out is near enough, so it never flickers. Turn a little more to go past
+  bcc .stay
+  cmp #6                ; and four at a time while it is far off
+  lda #1
+  bcc .back
+  lda #4
+  bne .back
+.less
+  cmp #$FF
+  bcs .stay
+  cmp #<-5
+  lda #$FF
+  bcs .back
+  lda #<-4
+.back
+  jmp MBackY
+NumTop                  ; the highest number on each level
+  .byte 72,82,94
+
+; The title. Paddles are found by a line that was low at the top of the picture and high at the bottom.
+; A button or an up or down there is a joystick
+PadTitle SUBROUTINE
+  ldx #0
+  lda e0
+  bpl .e1
+  lda potA
+  bne .left
+.e1
+  lda e1
+  bpl .noleft
+  lda potB
+  beq .noleft
+.left
+  ldx #$F0
+.noleft
+  stx tmp
+  lda r2
+  eor #$80
+  and e2
+  sta tmp2
+  lda r3
+  eor #$80
+  and e3
+  ora tmp2
+  bpl .noright
+  lda #$0F
+  ora tmp
+  sta tmp
+.noright
+  lda pads
+  ora tmp
+  tax
+  bit INPT4             ; a stick's own button: the paddles have no such line
+  bpl .sl
+  lda SWCHA
+  and #$30
+  cmp #$30
+  beq .nsl
+.sl
+  txa
+  and #$0F
+  tax
+.nsl
+  jmp PadTitle2
+PadTitle2 SUBROUTINE
+  lda SWCHA
+  and #$03
+  cmp #$03
+  beq .nsr
+  txa
+  and #$F0
+  tax
+.nsr
+  cpx pads
+  beq .same
+  txa
+  sta pads-WR
+  lda #0
+  sta ownm-WR
+  lda #$FF              ; where the knobs are now is where they start
+  sta lastk
+  sta lastk+1
+  jmp MBackY
+.same
+  txa
+  bne .are
+  jmp MBackY
+.are
+  bpl .r
+  lda #$FF
+.r
+  ora ownm
+  sta ownm-WR
+  txa
+  bpl .words
+  lda anyin             ; the knobs work the settings until somebody is in
+  bne .words
+  lda #33
+  sec
+  sbc potB
+  ldx #1
+  jsr Turned
+  bcc .a
+  ldy #0                ; the second one goes down the settings
+.d5
+  sbc #7
+  bcc .is
+  iny
+  cpy #4
+  bcc .d5
+.is
+  cpy menu
+  beq .a
+  sty menu
+  jsr .blip
+.a
+  lda #33
+  sec
+  sbc potA
+  ldx #0
+  jsr Turned
+  bcc .words
+  ldx menu              ; and the first one through what there is
+  ldy #$FF
+.dv
+  iny
+  sec
+  sbc Wide,x
+  bcs .dv
+  tya
+  cmp Last,x
+  bcc .in
+  lda Last,x
+.in
+  cmp bag,x
+  beq .words
+  sta bag,x
+  jsr .blip
+.words
+  lda bag
+  cmp #BAGS+G_COPY
+  bne .rts
+  lda #M_Sticks         ; Copy me needs four ways to push
+  sta msg2
+  lda hit
+  ora hit+1
+  ora hit+2
+  ora hit+3
+  beq .rts
+  lda #0
+  sta hit
+  sta hit+1
+  sta hit+2
+  sta hit+3
+  ldy #T_CLUNK-2
+  jsr MSay
+.rts
+  jmp MBackY
+.blip
+  lda #128
+  sta clock
+  ldy #T_BLIP-2
+  jmp MSay
+Wide                    ; how far each choice goes: bag, how many, level, joysticks, party or board
+  .byte 2,9,12,17,17
+Last
+  .byte BAGS+GAMES-1,3,2,1,1
+
+Turned SUBROUTINE                  ; A = where knob X is. Carry set, and A the same, when it has been turned since the last time
+  cmp lastk,x
+  beq .no
+  ldy lastk,x
+  cpy #$FF
+  beq .first
+  sta tmp
+  sec
+  sbc lastk,x
+  bcs .pos
+  eor #$FF
+  adc #1
+.pos
+  cmp #2
+  bcc .no
+  lda tmp
+  sta lastk,x
+  sec
+  rts
+.first
+  sta lastk,x
+.no
+  clc
+  rts
+
+PadMix SUBROUTINE
+  lda pads
+  bpl .copy
+  lda #24
+  sec
+  sbc potA
+  ldx #0
+  jsr Turned
+  bcc .copy
+  lsr
+  cmp #GAMES+1
+  bcc .in
+  lda #GAMES
+.in
+  cmp cur
+  beq .copy
+  sta cur
+  ldy #T_BLIP-2
+  jsr MSay
+.copy
+  lda pads
+  beq .rts
+  lda mix+1             ; Copy me stays out
+  and #$FE
+  sta mix+1
+  lda cur
+  cmp #G_COPY
+  bne .rts
+  lda #0
+  sta ticked
+  lda now
+  ora now+1
+  ora now+2
+  ora now+3
+  beq .rts
+  lda #M_Sticks
+  sta msg2
+  lda hit
+  ora hit+1
+  ora hit+2
+  ora hit+3
+  beq .rts
+  ldy #T_CLUNK-2
+  jsr MSay
+.rts
+  jmp MBackY
+
+; ---- Outbid for four: the jar full of dots, 14 rows of 16 places. The knob is timed on every line of it
+LotJar SUBROUTINE
+  lda #0
+  sta chr+7
+  ldy #13
+  sty tmp
+  sta WSYNC
+.row
+  ldy tmp
+  cpy lshown
+  lda #0
+  tax
+  bcs .empty
+  tya
+  clc
+  adc lseed
+  tay
+  ldx MDots+32,y
+  lda MDots,y
+.empty
+  sta WSYNC
+  sta GRP0
+  stx GRP1
+  lda #1
+  sta PF1
+  ldx potx
+  lda INPT0,x
+  bmi .k1
+  inc chr+7
+.k1
+  sta WSYNC
+  lda #0
+  sta GRP0
+  sta GRP1
+  lda INPT0,x
+  bmi .k2
+  inc chr+7
+.k2
+  lda tmp
+  lsr
+  bcc .two
+  sta WSYNC
+  lda INPT0,x
+  bmi .two
+  inc chr+7
+.two
+  dec tmp
+  bpl .row
+  sta WSYNC
+  lda #$FF              ; and the bottom
+  sta PF2
+  sta WSYNC
+  FARJ SceneLow,7,M
+
+ShelfDots SUBROUTINE               ; YOUR MIX: which dots of the shelf to light
+  lda #0
+  sta CTRLPF
+  ldx #5
+.clear
+  sta bar,x
+  dex
+  bpl .clear
+  ldy #GAMES-1
+.game
+  lda ShelfBit,y
+  cpy #8
+  bcs .high
+  and mix
+  jmp .is
+.high
+  and mix+1
+.is
+  beq .not
+  ldx ShelfAt,y
+  lda bar,x
+  ora ShelfA,y
+  sta bar,x
+  lda bar+1,x
+  ora ShelfB,y
+  sta bar+1,x
+.not
+  dey
+  bpl .game
+  bit INPT0
+  bmi .k
+  inc potA
+  inc potA
+.k
+  FARJ MixShelf,0,M
+ShelfBit
+  .byte 1,2,4,8,16,32,64,128,1,2,4,8
+  include "dots.inc"
+  ECHO "Paddles: bytes free", [$5FA0 - .]d
   ORG $BFA0
   RORG $5FA0
   SWAPS M

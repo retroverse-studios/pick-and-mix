@@ -1,11 +1,13 @@
 # The paintings
 
-Four pictures, painted by an image model from the words below, on Michael's own machine with [`limn`](https://github.com/michael-borck/limn). They have no lettering, because image models cannot spell. `python3 tools/compose_print.py site/print` sets the type on the box, the labels and the poster.
+Six pictures, painted by an image model from the words below, on Michael's own machine with [`limn`](https://github.com/michael-borck/limn). They have no lettering, because image models cannot spell. `python3 tools/compose_print.py site/print` sets the type on the box, the labels and the posters.
 
 | File | Where it is used | Size and seed |
 | --- | --- | --- |
 | `hero.png` | The top of the web page, and the trailer | 1344 by 768, seed 23 |
-| `box.png` | The box, the labels and the poster | 896 by 1152, seed 11 |
+| `box.png` | The box and the labels | 896 by 1152, seed 11 |
+| `party.png` | The poster for the party | 896 by 1152, seed 62 |
+| `board.png` | The poster for the board | 896 by 1152, seed 31 |
 | `wait.png` | The trailer: *Hold it* | 1344 by 768, seed 3 |
 | `potato.png` | The trailer: *Hot potato* | 1344 by 768, seed 3 |
 
@@ -14,6 +16,7 @@ The model is `flux-2-klein-4b`. A first set, from `juggernautXL_v9`, looked like
 - **The four sweets** are the players: Lolly is red, Toffee is blue, the jelly baby is green and the allsort is yellow. In the early build only Lolly and Toffee play.
 - **`hero.png`** had a framed notice in nonsense letters on its left wall, and a label on a jar at the right edge. Both are covered with the wall beside them. In the painting the green jelly baby is a ball, and holds Lolly up.
 - **`box.png`** has its rough painted edge cut off. The duck is riding the hot potato, which nobody asked for.
+- **`party.png` and `board.png`** were painted with `box.png` as a reference picture, so the four look like themselves. The first tries asked for "video game box art", and the painter put boxes with nonsense lettering on the shelves. The words "painted on board" and "no cardboard boxes" cured that. The jelly baby has a fuse on its head, which nobody asked for.
 
 ## The words
 
@@ -28,3 +31,9 @@ The model is `flux-2-klein-4b`. A first set, from `juggernautXL_v9`, looked like
 **Potato:** On the wooden counter of a dark old sweet shop, a brown potato with a short burning fuse and flying sparks hangs in the air between two terrified cartoon sweets with thin arms and legs: one round red lollipop on the left and one bright blue toffee in a twisted paper wrapper on the right. Both lean away with hands up and eyes wide. Orange light from the sparks, long shadows, tall glass jars of sweets glowing behind.
 
 **Said after those two:** Painted 1980s video game box art, gouache and airbrush on board, visible brush strokes, dramatic golden light, rich saturated colour. Wide view. No writing anywhere, no letters, no numbers, no logos.
+
+**Party:** Four cartoon sweets playing party games on the wooden counter of an old sweet shop at night. There are only four characters. At the left: a bright blue toffee in a twisted paper wrapper, with two arms and two legs, leaps to kick a small round beanbag. At the right: a liquorice allsort, a cube with a yellow layer over a black layer, with two arms and two legs, balances on top of a tall teetering stack of plain coloured wooden blocks. In the middle: a green jelly baby throws a brown potato with a burning fuse and flying sparks. In front at the bottom left: one flat round red lollipop with a happy face, with two arms and two legs, runs along the counter holding a striped paper bag open to catch a shower of falling sweets. One yellow toy duck at the bottom right. Gold medals on ribbons and streamers in the air. Behind them dark shelves of tall plain glass jars of colourful sweets, glowing.
+
+**Board:** A giant board game path of big square tiles, each plain glossy red, plain glossy blue or plain glossy yellow, runs through an old sweet shop at night and climbs into the distance to a white winners podium with three steps and a big gold cup on top, shining with golden light. Four cartoon sweets race along the path, only four characters, each with two thin arms, two thin legs and a happy face: one round red lollipop striding in front, one bright blue toffee in a twisted paper wrapper, one green jelly baby, one liquorice allsort, a cube with a yellow layer over a black layer. One huge white die with round black dots tumbles down the path in front of them. On both sides stand shelves holding only tall plain glass jars of colourful sweets, as high as buildings, glowing.
+
+**Said after those two:** Painted in gouache and airbrush on board, 1980s, visible brush strokes, dramatic golden light, rich saturated colour. Tall upright picture, the characters big. No cardboard boxes, no packets, no writing anywhere, no letters, no numbers, no logos.

@@ -11,8 +11,10 @@ Writes, in OUT_DIR:
   label-end.png                   its end label, 2 3/4 by 9/16 inches
   pick-and-mix-labels-letter.pdf, pick-and-mix-labels-a4.pdf
                                   both labels with crop marks, on US Letter or A4
-  pick-and-mix-poster.pdf        a poster of the painting, A3 upright
-  box-front-small.jpg, box-back-small.jpg, label-front-small.jpg, poster-small.jpg
+  pick-and-mix-poster-games.pdf, pick-and-mix-poster-board.pdf
+                                  a poster for each way to play, A3 upright
+  box-front-small.jpg, box-back-small.jpg, label-front-small.jpg,
+  poster-games-small.jpg, poster-board-small.jpg
                                   small ones for the web page
 All at 300 dots an inch. The labels have 1/8 inch of bleed round them, as
 cartridge makers ask for; the crop marks show the trim.
@@ -68,9 +70,9 @@ def fit(d, text, start, width, *want):
     return font(size, *want)
 
 
-def window(w, h, focus=FOCUS):
+def window(w, h, focus=FOCUS, art=ART):
     """The painting cut to w by h."""
-    art = Image.open(ART).convert("RGB")
+    art = Image.open(art).convert("RGB")
     s = max(w / art.width, h / art.height)
     art = art.resize((round(art.width * s), round(art.height * s)), Image.LANCZOS)
     cx = art.width // 2
@@ -178,27 +180,40 @@ def box_back():
     return img
 
 
-def poster():
+def poster(art, shout, call, says, focus=0.5):
     """A3 upright at 300 dots an inch. The painting is made at 896 by 1152
     and is enlarged about three and a half times here, so it is soft close to."""
-    w, h = 3508, 4961
+    w, h, pad = 3508, 4961, 190
     img = Image.new("RGB", (w, h), INK)
     d = ImageDraw.Draw(img)
-    pad = 190
-    d.text((pad, 180), "RETROVERSE STUDIOS", font=font(70, "Medium"), fill=PAPER)
-    d.text((w - pad, 180), "FOR THE ATARI 2600", font=font(70, "Medium"), fill=DIM, anchor="ra")
-    tf = fit(d, TITLE, 760, w - 2 * pad, "Condensed", "Bold")
-    tb = d.textbbox((0, 0), TITLE, font=tf)
-    ty = 330
-    d.text((pad, ty - tb[1]), TITLE, font=tf, fill=PAPER)
-    ry = ty + (tb[3] - tb[1]) + 90
-    rules(d, pad, w - pad, ry, 30, 56)
-    top, bottom = ry + 230, h - 520
-    img.paste(window(w - 2 * pad, bottom - top), (pad, top))
+    d.text((pad, 120), "RETROVERSE STUDIOS", font=font(66, "Medium"), fill=PAPER)
+    d.text((w - pad, 120), "FOR THE ATARI 2600", font=font(66, "Medium"), fill=DIM, anchor="ra")
+    y = 240
+    for text, col, size in ((TITLE, PAPER, 350), (shout, ALLSORT, 290)):
+        f = fit(d, text, size, w - 2 * pad, "Condensed", "Bold")
+        b = d.textbbox((0, 0), text, font=f)
+        d.text((pad, y - b[1]), text, font=f, fill=col)
+        y += b[3] - b[1] + 60
+    rules(d, pad, w - pad, y, 20, 38)
+    top, bottom = y + 140, h - 640
+    img.paste(window(w - 2 * pad, bottom - top, focus, art), (pad, top))
     d.rectangle([pad, top, w - pad, bottom], outline=PAPER, width=8)
-    d.text((w / 2, h - 360), TAG.upper(), font=font(96, "Medium"), fill=ALLSORT, anchor="mm")
-    d.text((w / 2, h - 220), KIND + "  ·  pick-and-mix.retroverse.studio", font=font(60, "Medium"), fill=DIM, anchor="mm")
+    f = fit(d, call, 150, w - 2 * pad, "Condensed", "Bold")
+    d.text((w / 2, h - 535), call, font=f, fill=PAPER, anchor="mm")
+    f = font(76, "Medium")
+    for k, line in enumerate(wrap(d, says, f, w - 2 * pad - 200)):
+        d.text((w / 2, h - 400 + 100 * k), line, font=f, fill=PAPER, anchor="mm")
+    d.text((w / 2, h - 150), "ONE TO FOUR PLAYERS  ·  pick-and-mix.retroverse.studio", font=font(62, "Medium"), fill=DIM, anchor="mm")
     return img
+
+
+# Two posters: one for each way to play
+POSTERS = {
+    "games": (os.path.join(ROOT, "art", "party.png"), "TWELVE GAMES. ONE BAG.", "THROW IT. CATCH IT. STACK IT. DUCK!",
+              "Lob the hot potato before it goes bang. Hold your nerve, and your button. Then climb the podium and let everybody know about it.", 0.55),
+    "board": (os.path.join(ROOT, "art", "board.png"), "ROLL. DUEL. WIN.", "STOP THE DIE. NAME YOUR RIVAL.",
+              "Land on red and call somebody out. Land on yellow and it is everyone at once. Four sweets, ten squares and one champion.", 0.48),
+}
 
 
 def label_front():
@@ -282,9 +297,10 @@ def main(out):
     for name, im in (("box-front", front), ("box-back", back), ("label-front", lf)):
         im.resize((600, round(600 * im.height / im.width)), Image.LANCZOS).save(
             os.path.join(out, f"{name}-small.jpg"), quality=85)
-    po = poster()
-    po.save(os.path.join(out, "pick-and-mix-poster.pdf"), resolution=DPI)
-    po.resize((600, round(600 * po.height / po.width)), Image.LANCZOS).save(os.path.join(out, "poster-small.jpg"), quality=85)
+    for name, words in POSTERS.items():
+        po = poster(*words)
+        po.save(os.path.join(out, f"pick-and-mix-poster-{name}.pdf"), resolution=DPI)
+        po.resize((900, round(900 * po.height / po.width)), Image.LANCZOS).save(os.path.join(out, f"poster-{name}-small.jpg"), quality=85)
     print(f"box, labels and their PDFs in {os.path.relpath(out, ROOT)}")
 
 
