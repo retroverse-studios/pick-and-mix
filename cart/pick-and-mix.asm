@@ -572,6 +572,11 @@ Said
 
 TwoDigits SUBROUTINE               ; A = 0 to 99, to chr+X; no leading nought
   ldy #0
+  cmp #50               ; a big number takes no longer than a small one, or the medal table would be a line too long
+  bcc .small
+  sbc #50
+  ldy #5
+.small
   sec
 .ten
   sbc #10

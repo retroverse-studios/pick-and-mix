@@ -238,3 +238,7 @@ None of this has met a real paddle. Real ones are old, and they jitter.
 - **Paddles.** A knob cannot be pushed, so with paddles the button turns the pages.
 - **What went wrong.** The jump went to the wrong part at first and restarted the console, because the parts are numbered from 1 in the notes and from 0 in the program. Then the press that left the page also joined the next party. With paddles it still did, because clearing the memory made the title forget for a moment that they were there.
 - **Checked** by reading the picture with a QR reader after 35 made-up endings and six short parties played right through. It has not gone on the page. A phone has to read it first.
+
+**Held back once more.** The whole set of checks was still running when the code was sent to be scanned, and it came back with faults. The new pages started higher up the screen than the rest of the game, which made the emulator on the web page skip for a moment, so they now start level with the title. The new checks also found an old fault: with 80 points or more for Lolly, the medal table took a line too long. Nobody is likely to have got there. Both were fixed before anything was published.
+
+**Read by a phone.** Michael scanned the picture of the code: "QR code scans on phone. All good to publish." The new cartridge went on the page, the manual has a section on the last page, and *Pick & Mix* is on the front page of the report site.

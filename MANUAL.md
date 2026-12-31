@@ -169,6 +169,21 @@ After the last game the sweet with more points is the CHAMPION. If the points ar
 
 ![The medal table: gold and silver discs under LOLLY and TOFFEE, with 8 points and 7](site/assets/shot-medals.png)
 
+### The last page, and a certificate
+
+A moment after CHAMPION, the words change to PUSH RIGHT.
+
+1. **Push right** for everybody's points and medals. G is gold, S is silver and B is bronze, and the winner is at the top.
+2. **Push right again** for a square code. Point your phone's camera at it, and it opens the winner's certificate, ready to print, with one for everybody else and how the party went. You can type in your names there.
+
+Left goes back to the medals, and the button goes to the title at any time. With paddles, the button turns the pages, because a knob cannot be pushed.
+
+Do this before you go back to the title. The cartridge keeps only the party you have just played.
+
+![The last page: Jelly at the top with 22 points, then Allsort, Lolly and Toffee, each with their medals](site/assets/shot-end.png)
+
+Everything about the party is in the code itself, so the page works without an account, and nothing is sent to a server. [This is what a certificate looks like](https://reports.retroverse.studio/pick-and-mix/samples.html).
+
 ## Hold it
 
 You are given a time and no clock.

@@ -5,6 +5,8 @@ Code SUBROUTINE
   lda qStage
   bmi ShowCode
   sta WSYNC
+  lda #0
+  sta VBLANK
   lda #242
   sta TIM64T
 .more

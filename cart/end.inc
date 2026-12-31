@@ -7,8 +7,8 @@ P_SUM     = 0           ; the pages: the medals,
 P_CODE    = 1           ; the code,
 P_LEAVE   = 2           ; back to the title,
 P_START   = 3           ; and the black one before the first
-ABOVE     = 35          ; the timer over the picture and under it
-BELOW     = 25
+ABOVE     = 42          ; the timer over the picture, which starts level with the title, and under it
+BELOW     = 18
 QUIET     = 15          ; white lines above and below the code
 SQUARE    = 6           ; how tall one of its squares is
 NEED      = 45          ; what is left on the timer when there is no time for another piece
@@ -113,9 +113,7 @@ EndPage SUBROUTINE
   ldx #$FF
   stx vPrev             ; a push that is still held does not count again
   txs
-  inx
-  stx AUDV0
-  stx AUDV1
+  jsr EClean            ; the sound too
 .os
   lda INTIM
   bne .os
@@ -165,6 +163,8 @@ EndDone                            ; every page comes back here
   sta WSYNC
   lda #$82
   sta VBLANK
+  lda #0
+  sta COLUBK            ; the next one may be black
   lda #BELOW
   sta TIM64T
 .u
@@ -279,9 +279,11 @@ Order SUBROUTINE                   ; most points, then most golds
 
 ; ---- the black picture before the first: the figures of the party go into the console's own memory
 Starting SUBROUTINE
+  lda #0
+  sta WSYNC
+  sta VBLANK            ; a black picture, but a picture, so that it starts on the same line as the others
   lda #242
   sta TIM64T
-  jsr EClean
   ldx #15               ; medals and points
 .m
   lda golds,x
@@ -396,7 +398,10 @@ EClean SUBROUTINE                   ; nothing on the screen
 
 ; ---- the black picture after the last: the extra memory is as it is when the console is switched on
 Leaving SUBROUTINE
-  lda #238
+  lda #0
+  sta WSYNC
+  sta VBLANK
+  lda #231
   sta TIM64T
   jsr EClean
   ldx #127
@@ -680,7 +685,6 @@ Number SUBROUTINE                  ; A = 0 to 99, X = twice which picture
 BlackDone SUBROUTINE               ; the end of a black picture
   lda INTIM
   bne BlackDone
-  sta WSYNC
   sta WSYNC
   sta WSYNC
   sta WSYNC
