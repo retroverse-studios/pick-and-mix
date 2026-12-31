@@ -1,6 +1,6 @@
 # The paintings
 
-Six pictures, painted by an image model from the words below, on Michael's own machine with [`limn`](https://github.com/michael-borck/limn). They have no lettering, because image models cannot spell. `python3 tools/compose_print.py site/print` sets the type on the box, the labels and the posters.
+Ten pictures, painted by an image model from the words below, on Michael's own machine with [`limn`](https://github.com/michael-borck/limn). They have no lettering, because image models cannot spell. `python3 tools/compose_print.py site/print` sets the type on the box, the labels and the posters.
 
 | File | Where it is used | Size and seed |
 | --- | --- | --- |
@@ -8,6 +8,8 @@ Six pictures, painted by an image model from the words below, on Michael's own m
 | `box.png` | The box and the labels | 896 by 1152, seed 11 |
 | `party.png` | The poster for the party | 896 by 1152, seed 62 |
 | `board.png` | The poster for the board | 896 by 1152, seed 31 |
+| `champion-lolly.png`, `champion-toffee.png`, `champion-jelly.png` | The certificates on the report page | 1024 by 1024, seed 5 |
+| `champion-allsort.png` | The same | 1024 by 1024, seed 6 |
 | `wait.png` | The trailer: *Hold it* | 1344 by 768, seed 3 |
 | `potato.png` | The trailer: *Hot potato* | 1344 by 768, seed 3 |
 
@@ -17,6 +19,7 @@ The model is `flux-2-klein-4b`. A first set, from `juggernautXL_v9`, looked like
 - **`hero.png`** had a framed notice in nonsense letters on its left wall, and a label on a jar at the right edge. Both are covered with the wall beside them. In the painting the green jelly baby is a ball, and holds Lolly up.
 - **`box.png`** has its rough painted edge cut off. The duck is riding the hot potato, which nobody asked for.
 - **`party.png` and `board.png`** were painted with `box.png` as a reference picture, so the four look like themselves. The first tries asked for "video game box art", and the painter put boxes with nonsense lettering on the shelves. The words "painted on board" and "no cardboard boxes" cured that. The jelly baby has a fuse on its head, which nobody asked for.
+- **The champions** were painted with `box.png` as a reference picture too, and the allsort with the toffee's painting, after a first try put Lolly on top of it. The page uses the middle of each.
 
 ## The words
 
@@ -37,3 +40,7 @@ The model is `flux-2-klein-4b`. A first set, from `juggernautXL_v9`, looked like
 **Board:** A giant board game path of big square tiles, each plain glossy red, plain glossy blue or plain glossy yellow, runs through an old sweet shop at night and climbs into the distance to a white winners podium with three steps and a big gold cup on top, shining with golden light. Four cartoon sweets race along the path, only four characters, each with two thin arms, two thin legs and a happy face: one round red lollipop striding in front, one bright blue toffee in a twisted paper wrapper, one green jelly baby, one liquorice allsort, a cube with a yellow layer over a black layer. One huge white die with round black dots tumbles down the path in front of them. On both sides stand shelves holding only tall plain glass jars of colourful sweets, as high as buildings, glowing.
 
 **Said after those two:** Painted in gouache and airbrush on board, 1980s, visible brush strokes, dramatic golden light, rich saturated colour. Tall upright picture, the characters big. No cardboard boxes, no packets, no writing anywhere, no letters, no numbers, no logos.
+
+**Champions:** One single cartoon sweet jumps for joy above a wooden shop counter: one flat round red lollipop with a happy face, two thin arms thrown up in the air and two thin legs. *Or:* one bright blue toffee, square, in a shiny blue paper wrapper twisted at both sides, with a happy face, two thin arms thrown up in the air and two thin legs. *Or:* one green jelly baby, a chubby little doll of clear green jelly, with a happy face, two arms thrown up in the air and two legs. Nothing on its head. *Or:* one liquorice allsort, a cube made of a yellow layer over a black layer over a yellow layer, with a happy face on its front, two thin arms thrown up in the air from its sides and two thin legs. Its top is flat and bare, and no other sweet is on it.
+
+**Said after those four:** Behind, out of focus in the dark, the shelves of an old sweet shop at night with tall plain glass jars of colourful sweets, glowing. One beam of golden light from above, coloured paper streamers and confetti falling all around. Painted in gouache and airbrush on board, 1980s, visible brush strokes, dramatic golden light, rich saturated colour. The character is in the middle, whole, from top to feet, and big. Nobody else in the picture. No medals, no cup, no cardboard boxes, no packets, no writing anywhere, no letters, no numbers, no logos.

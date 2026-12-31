@@ -220,3 +220,5 @@ The last run of every check found three more. Looking for *Copy me* made dealing
 None of this has met a real paddle. Real ones are old, and they jitter.
 
 **Two posters.** Michael asked for two on the landing page, one for the games and one for the board, with words that make it sound exciting to play. An image model painted both, from the box's painting. Nine were thrown away: a second lolly, three legs, a tower of blocks with arms, and boxes of nonsense lettering, which came from asking for "box art".
+
+**A certificate.** Michael came back to the QR code he had thought of on 2026-12-25: a summary at the end, then a report on the website, or perhaps a winner's certificate. The page is both. It comes first, with made-up parties, so that the look is settled before the cartridge is touched. The image model painted each of the four sweets jumping for joy, one for each certificate. The summary screen and the code on the television come next.

@@ -13,7 +13,7 @@ A specification and a [web page](https://pick-and-mix.retroverse.studio/), start
 - **Web page.** Wrote the page, its words and the browser sketch of *Hold it*, and drew its small pictures dot by dot in a script.
 - **Cartridge.** Wrote the 6507 assembly, the letters, the sweets and the sounds of the test cartridge, and the program that tests it.
 - **Manual.** Wrote it, from the rules in the cartridge.
-- **Paintings.** An image model painted the four sweets on the page, the box, the labels, the two posters and in the trailer. [`art/README.md`](art/README.md) has the words it was given. The words on the box, labels and posters are written by a model too, and set by a script.
+- **Paintings.** An image model painted the four sweets on the page, the box, the labels, the two posters, the certificates and in the trailer. [`art/README.md`](art/README.md) has the words it was given. The words on the box, labels and posters are written by a model too, and set by a script.
 - **Trailer.** Wrote its words, spoke them, composed its music and cut it, with [Trailerwright](https://trailerwright.retroverse.studio/). The game footage is the cartridge running in an emulator. A program holds the left joystick and the cartridge's own computer player has the right.
 - **Research.** Searched for earlier games of this kind, and read the Stella emulator's source to learn how a program can tell which controllers are plugged in.
 
