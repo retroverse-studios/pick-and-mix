@@ -5320,92 +5320,95 @@ NewRound SUBROUTINE
   tya
   jmp .nth
 .mixed                  ; take a game out of the bag: not one that has been out, and not the one just played
+  lda BagLo,x
+  ldy BagHi,x
   cpx #YOURS
-  bne .full
+  bne .kind
   lda mix
-  beq .late
   ldy mix+1
-  bne .full
-  beq .single
-.late
-  lda mix+1
-  bne .single
-  tax                   ; nothing in YOUR MIX: ASSORTED
-  beq .full
-.single                 ; is there only one game in it? Then it may come out every time
+  bne .kind
+  cmp #0
+  bne .kind
+  lda BagLo             ; nothing in YOUR MIX: ASSORTED
+  ldy BagHi
+.kind
+  sta pl
+  sty pr                ; what is in the bag
+  ldx pads
+  beq .left
+  tya
+  and #~1               ; Copy me is not for paddles
+  sta pr
+  ora pl
+  bne .left
+  lda BagLo             ; and there was nothing else in it
+  sta pl
+.left                   ; and what has not been out. One pass is enough, so this always fits in a frame
+  lda played
+  eor #$FF
+  and pl
   sta tmp
-  sec
-  sbc #1
-  and tmp
-  bne .full
-  sta played
+  lda played+1
+  eor #$FF
+  and pr
+  sta tmp2
+  ora tmp
+  bne .last
+  sta played            ; the bag is empty: put them all back
   sta played+1
-  lda #$FF
-  sta game
-.full
+  lda pr
+  sta tmp2
+  lda pl
+  sta tmp
+.last
+  ldy game              ; but not the one just played, unless it is the only one
+  cpy #GAMES
+  bcs .some
+  lda Bit,y
+  eor #$FF
+  cpy #8
+  bcs .hi
+  and tmp
+  tax
+  ora tmp2
+  beq .some
+  stx tmp
+  bne .some
+.hi
+  and tmp2
+  tax
+  ora tmp
+  beq .some
+  stx tmp2
+.some
   jsr Random
-  sta tmp2              ; start anywhere
+  tay                   ; start anywhere
   lsr
   lsr
   lsr
   ora #1
-  sta tmp               ; an odd step goes past all sixteen numbers
-.again
-  lda #16
-  sta cnt
+  sta cnt               ; an odd step goes past all sixteen numbers
 .try
-  lda tmp2
+  tya
   clc
-  adc tmp
+  adc cnt
   and #15
-  sta tmp2
-  cmp game
-  beq .not
   tay
   cpy #GAMES
-  bcs .not
-  cpx #YOURS
-  beq .own
-  lda BagsOf,y
-  and Bit,x
-  jmp .in
-.own
-  lda Bit,y
-  cpy #8
-  bcs .own2
-  and mix
-  bcc .in
-.own2
-  and mix+1
-.in
-  beq .not
+  bcs .try
   lda Bit,y
   cpy #8
   bcs .high
-  bit played
-  bne .not
+  and tmp
+  beq .try
   ora played
   sta played
   bcc .out
 .high
-  cpy #G_COPY           ; not with paddles. Asked only of games in the bag: a bag of two can take 32 tries
-  bne .any
-  lda pads
-  bne .not
-  lda Bit,y
-.any
-  bit played+1
-  bne .not
+  and tmp2
+  beq .try
   ora played+1
   sta played+1
-  bcs .out
-.not
-  dec cnt
-  bne .try
-  lda #0                ; the bag is empty: put them all back
-  sta played
-  sta played+1
-  beq .again
 .out
   sty game
   ldx round             ; the first game is a plain one; after that there are surprises
@@ -5480,20 +5483,11 @@ StartGame SUBROUTINE               ; and here again for the second pair
 
 Bit
   .byte 1,2,4,8,16,32,64,128,1,2,4,8
-; which bags each game is in: 1 ASSORTED, 2 ONE BUTTON, 4 HEADS, 8 HANDS
-BagsOf
-  .byte 1+2+4           ; Hold it
-  .byte 1+2+4           ; How many?
-  .byte 1+2             ; Hot potato
-  .byte 1+2             ; Shoot-out
-  .byte 1+2+8           ; Duck shoot
-  .byte 1+8             ; Hacky sack
-  .byte 1+8             ; Catch
-  .byte 1+2+8           ; Stack
-  .byte 1+4             ; Copy me
-  .byte 1+2+4           ; Secret doors
-  .byte 1+2             ; All together
-  .byte 1+4             ; Outbid
+; the games in each bag, a bit each: ASSORTED, ONE BUTTON, HEADS, HANDS. The first eight games, and the other four
+BagLo
+  .byte %11111111,%10011111,%00000011,%11110000
+BagHi
+  .byte %00001111,%00000110,%00001011,%00000000
 
 ; ------------------------------------------------------------ Hold it
 HoldRound SUBROUTINE
@@ -8598,6 +8592,12 @@ Six4 SUBROUTINE
 .ask
   jmp DAsk
 .shut
+  ldx t                 ; 1 the first time
+  dex
+  cpx #4
+  bcs .planned
+  jsr Plan4
+.planned
   lda dgo               ; the doors are shut: the first time there is something to read
   ldy #30
   cmp #0
@@ -8640,6 +8640,12 @@ Shut4
   sta aim,x
   lda #1
   sta dim-WR,x
+  dex
+  bpl .p
+  lda #D_SHUT
+  jsr YPhase
+  jmp YBack
+Plan4 SUBROUTINE                   ; one computer a frame, while the doors are shut: all four at once is too long for one
   jsr YRnd              ; the computer makes up its mind
   and #63
   adc #5
@@ -8666,11 +8672,7 @@ Shut4
 .got
   lda tmp2
   sta planh-WR,x
-  dex
-  bpl .p
-  lda #D_SHUT
-  jsr YPhase
-  jmp YBack
+  rts
 Upto                    ; how often it picks up to door 1, 2, 3 and 4, out of 256, at each level
   .byte 51,102,154,205
   .byte 25,66,121,185
