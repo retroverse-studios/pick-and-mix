@@ -2,7 +2,7 @@
 
 A party game for the **Atari 2600**. Two to four people, a bag of small games of about 20 seconds each, and a podium after every one. Fill the bag yourselves, or take one that is ready made.
 
-**[Play the early build in your browser](https://pick-and-mix.retroverse.studio/)**, or [download the ROM](site/pick-and-mix.a26) (64K, type EFSC) for Stella or a cartridge of your own. [The manual](MANUAL.md) has the rules, and [the guide](EIGHT-PARTIES.md) has hints for every game and eight parties from start to finish. After a party, a QR code on the screen opens [the winner's certificate](https://reports.retroverse.studio/pick-and-mix/samples.html) on a phone.
+**[Play it in your browser](https://pick-and-mix.retroverse.studio/)**, or [download the ROM](site/pick-and-mix.a26) (64K, type EFSC) for Stella or a cartridge of your own. [The manual](MANUAL.md) has the rules, and [the guide](EIGHT-PARTIES.md) has hints for every game and eight parties from start to finish. After a party, a QR code on the screen opens [the winner's certificate](https://reports.retroverse.studio/pick-and-mix/samples.html) on a phone.
 
 ![Four painted sweets on a winners' podium in an old sweet shop](site/assets/hero.jpg)
 
@@ -13,13 +13,13 @@ One cartridge, two ways to play:
 
 It works with two joysticks, shared if there are more of you, with four joysticks on a Quadtari, with one or two pairs of paddles, or with one joystick or paddle passed round.
 
-**Status, 2026-12-29:** an early build is out. It has all twelve mini-games for one to four players, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. With four, seven of the games are for everyone together, and the other five are played by one pair and then the other. The board has turns, a die and three kinds of square, for one to four players.
+**Status, 2026-12-31:** the game is complete. It has all twelve mini-games for one to four players, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. With four, seven of the games are for everyone together, and the other five are played by one pair and then the other. The board has turns, a die and three kinds of square, for one to four players.
 
 ## Read
 
 | File | What |
 | --- | --- |
-| [`MANUAL.md`](MANUAL.md) | How to play the early build |
+| [`MANUAL.md`](MANUAL.md) | How to play |
 | [`EIGHT-PARTIES.md`](EIGHT-PARTIES.md) | Hints with the numbers behind them, and eight parties played on the cartridge by its computer players |
 | [`SPEC.md`](SPEC.md) | The two ways to play, the podium, the medal table and the controllers: what is decided, what is proposed |
 | [`MINI-GAMES.md`](MINI-GAMES.md) | The list of mini-games, to be worked through one at a time |

@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-A specification and a [web page](https://pick-and-mix.retroverse.studio/), started on 2026-12-22. An early build of the cartridge was released on the page on 2026-12-24, to play in the browser or download. It has all twelve mini-games, for one to four players. There is a manual, a box, labels and a trailer. The page also has a sketch of *Hold it* for four people.
+The game is complete, as of 2026-12-31. It was started on 2026-12-22, and an early build came out on [its page](https://pick-and-mix.retroverse.studio/) on 2026-12-24, to play in the browser or download. The cartridge has all twelve mini-games, for one to four players. There is a manual, a box, labels and a trailer. The page also has a sketch of *Hold it* for four people.
 
 ## What generative AI models did
 

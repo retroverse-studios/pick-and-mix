@@ -15,7 +15,7 @@ Ten pictures, painted by an image model from the words below, on Michael's own m
 
 The model is `flux-2-klein-4b`. A first set, from `juggernautXL_v9`, looked like photographs of toys beside jars with made-up labels, and was thrown away.
 
-- **The four sweets** are the players: Lolly is red, Toffee is blue, the jelly baby is green and the allsort is yellow. In the early build only Lolly and Toffee play.
+- **The four sweets** are the players: Lolly is red, Toffee is blue, the jelly baby is green and the allsort is yellow. In the first build only Lolly and Toffee played.
 - **`hero.png`** had a framed notice in nonsense letters on its left wall, and a label on a jar at the right edge. Both are covered with the wall beside them. In the painting the green jelly baby is a ball, and holds Lolly up.
 - **`box.png`** has its rough painted edge cut off. The duck is riding the hot potato, which nobody asked for.
 - **`party.png` and `board.png`** were painted with `box.png` as a reference picture, so the four look like themselves. The first tries asked for "video game box art", and the painter put boxes with nonsense lettering on the shelves. The words "painted on board" and "no cardboard boxes" cured that. The jelly baby has a fuse on its head, which nobody asked for.

@@ -242,3 +242,5 @@ None of this has met a real paddle. Real ones are old, and they jitter.
 **Held back once more.** The whole set of checks was still running when the code was sent to be scanned, and it came back with faults. The new pages started higher up the screen than the rest of the game, which made the emulator on the web page skip for a moment, so they now start level with the title. The new checks also found an old fault: with 80 points or more for Lolly, the medal table took a line too long. Nobody is likely to have got there. Both were fixed before anything was published.
 
 **Read by a phone.** Michael scanned the picture of the code: "QR code scans on phone. All good to publish." The new cartridge went on the page, the manual has a section on the last page, and *Pick & Mix* is on the front page of the report site.
+
+**Complete.** On 2026-12-31, getting the trailer ready for YouTube, Michael asked why it still came with a warning about an early build when the game was complete. The words had been left behind on the page, in the manual and on the box, so they came off all of them.
