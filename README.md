@@ -11,7 +11,7 @@ One cartridge, two ways to play:
 - **Party.** Everyone plays every mini-game at once, one after another. Gold, silver and bronze after each, and a medal table.
 - **Board.** Roll, move, and play what you land on: alone against a target, a duel, or a game for everyone.
 
-It works with two joysticks, shared if there are more of you, with four joysticks on a Quadtari, or with one joystick passed round. Paddles are planned.
+It works with two joysticks, shared if there are more of you, with four joysticks on a Quadtari, with one or two pairs of paddles, or with one joystick or paddle passed round.
 
 **Status, 2026-12-29:** an early build is out. It has all twelve mini-games for one to four players, from joining in to the medal table. Take one of four ready-made bags, fill your own, or stay with a single game, and play 3, 5, 10 or 15 rounds. With four, seven of the games are for everyone together, and the other five are played by one pair and then the other. The board has turns, a die and three kinds of square, for one to four players.
 

@@ -176,12 +176,13 @@ YELLOW      0      2       1        5
 </tr>
 </tbody>
 </table>
-<p>The right port is the same with INPT2 and INPT3. A paddle turned right to its end can take longer than a frame, so look for several frames, and look again each time the title screen comes round.</p>
+<p>The right port is the same with INPT2 and INPT3. Built on 2026-12-31: the title looks at the top of the picture, just after the circuits are let go, and again at the bottom. Low and then high is a pair of paddles. A paddle turned right round to the left takes longer than a frame, so it is not seen until it is turned back a little. A push up or down, or a joystick's button, says that it was a joystick after all.</p>
 <h3 id="how-each-is-read">How each is read</h3>
 <ul>
 <li><strong>Quadtari.</strong> Bit 7 of VBLANK picks the pair: 0 for the first stick in each port, 1 for the second. Wait at least a line after changing it.</li>
-<li><strong>Paddles.</strong> The same bit empties the paddle circuits, and the wait until each fills is the position. Four of them have to be watched while the picture is drawn. The four buttons are on SWCHA.</li>
+<li><strong>Paddles.</strong> The same bit empties the paddle circuits, and the wait until each fills is the position. Built: no game watches more than two at once, and most watch one. In <em>Outbid</em> the circuits are emptied every other picture, so a knob has two pictures to answer in and twice the turn. The four buttons are on SWCHA.</li>
 <li><strong>Not together.</strong> Stella supports only the buttons of paddles behind a Quadtari, so paddles go straight in the console.</li>
+<li><strong>Who sits where.</strong> A pair in the left port is Lolly and Toffee, because two people who want to play each other have one pair. The right port is then Jelly and Allsort. A pair in the right port alone is Toffee and Allsort, and the left stick is Lolly.</li>
 <li><strong>In Stella</strong> the emulator decides what is plugged in, by looking for the text <code>QUADTARI</code> or for paddle code in the ROM. One ROM can only be guessed one way, so the manual must say how to choose the others.</li>
 </ul>
 <h3 id="how-many-are-playing">How many are playing</h3>
@@ -189,9 +190,9 @@ YELLOW      0      2       1        5
 <ul>
 <li><strong>On a Quadtari</strong> all four sticks join with their own buttons. The cartridge finds a Quadtari in either port, or both, while the title is up.</li>
 <li><strong>Two to a stick:</strong> once you are in, push your stick up and a friend joins on it. Push down to take that back. A second press of the button does nothing, so that somebody who mashes it does not bring in a player who is not there.</li>
-<li>Paddles are not read yet.</li>
+<li><strong>On paddles</strong> each button joins its own sweet. Nobody shares a paddle.</li>
 <li><strong>What the cartridge can tell.</strong> It can tell a Quadtari, a joystick and a pair of paddles apart, by the table above. It cannot tell a joystick from an empty port, because a joystick nobody is touching looks like nothing at all. That does not matter: a seat is taken by pressing its button.</li>
-<li><strong>When paddles go in</strong>, <em>Copy me</em> is grey on the YOUR MIX shelf and left out of the ready-made bags if anybody playing has a paddle, with the message NEEDS A STICK. Asked for by Michael on 2026-12-29.</li>
+<li><strong>Paddles and <em>Copy me</em>.</strong> It cannot go in YOUR MIX, is left out of the ready-made bags and the board, and cannot be started by itself while any paddle is plugged in. The message is STICKS ONLY: NEEDS A STICK is a letter too long for a line. Asked for by Michael on 2026-12-29, built on 2026-12-31.</li>
 </ul>
 <h3 id="one-joystick-passed-round">One joystick, passed round</h3>
 <p>Michael, 2026-12-29: with one controller, take turns and hand it on, and show the results when everybody has played. Where a game needs the others, let the computer play them. It may drag, so it is an option, not the usual way.</p>
@@ -239,7 +240,8 @@ YELLOW      0      2       1        5
 <li><strong>Four players at most.</strong> The console has two ports. A Quadtari puts two joysticks on a port, and a pair of paddles is two controllers on one port.</li>
 <li><strong>A pair of paddles in one port and a joystick or a Quadtari in the other</strong> can be read together. Paddles behind a Quadtari cannot be counted on.</li>
 <li><strong>A joystick</strong> has left, right, up, down and a button. <strong>A paddle</strong> has a knob and a button.</li>
-<li><strong>Eight games need only a button</strong>, so any controller will do: the ones in the ONE BUTTON bag. <em>Hacky sack</em>, <em>Catch</em> and <em>Outbid</em> would suit a knob. <em>Copy me</em> needs four directions, so it would be left out for paddles.</li>
+<li><strong>Eight games need only a button</strong>, so any controller will do: the ones in the ONE BUTTON bag. <em>Hacky sack</em>, <em>Catch</em> and <em>Outbid</em> use a knob, and so do aiming in <em>Hot potato</em> and choosing a rival on the board. <em>Copy me</em> needs four directions, so it is left out for paddles.</li>
+<li><strong>Three places on one knob</strong> are wide on purpose. The middle one is about a quarter of the turn, so that it can be found without looking at your hand.</li>
 <li><strong>Two people sharing a joystick</strong> can play at the same moment only where a button is enough. One has the button and the other has the lever.</li>
 </ul>
 <h3 id="four-at-once-or-in-pairs">Four at once, or in pairs</h3>

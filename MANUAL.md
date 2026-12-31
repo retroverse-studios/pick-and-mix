@@ -4,7 +4,7 @@ A party game for the Atari 2600, for one to four players. This manual is for the
 
 ## Plug in
 
-Put a joystick in each port. Most games use only the button. *Hacky sack*, *Catch*, *Copy me* and *Outbid* use the stick too. The left player is Lolly, who is red. The right player is Toffee, who is blue. Jelly, who is green, and Allsort, who is yellow, are for a third and a fourth player: see [Three and four players](#three-and-four-players).
+Put a joystick in each port. Most games use only the button. *Hacky sack*, *Catch*, *Copy me* and *Outbid* use the stick too. If you have paddles, see [Paddles](#paddles). The left player is Lolly, who is red. The right player is Toffee, who is blue. Jelly, who is green, and Allsort, who is yellow, are for a third and a fourth player: see [Three and four players](#three-and-four-players).
 
 On a keyboard:
 
@@ -37,13 +37,15 @@ Up and down move between the five settings. The one you are changing is lit. To 
 
 ### Three and four players
 
-There are two ways to seat four.
+There are four ways to seat more than two.
 
 **Two joysticks, two people to each.** Once you have joined, push your own stick up. A friend joins on the same stick: Jelly beside Lolly, or Allsort beside Toffee. Push down if that was a mistake.
 
 **One joystick, passed round.** On the title, before anybody has joined, push down until OWN JOYSTICK shows, and push right for ONE JOYSTICK. Press the button to join, and push up once for each friend. See [Passing one joystick round](#passing-one-joystick-round).
 
 **Four joysticks on a Quadtari.** Plug the Quadtari in before you switch on. Everybody has a stick, and joins with their own button. The first stick in the left port is Lolly and the second is Jelly. In the right port they are Toffee and Allsort. One Quadtari is enough for three.
+
+**Two pairs of paddles.** A knob and a button each. See [Paddles](#paddles).
 
 With three players, the computer plays the fourth.
 
@@ -77,9 +79,40 @@ With ONE JOYSTICK set, two to four of you play a whole party with a single stick
 | Two joysticks | Two, or up to four sharing |
 | One Quadtari with two joysticks, and a joystick in the other port | Three, or four with two of you sharing the one on its own |
 | Two Quadtaris with four joysticks | Four |
-| Paddles | Not yet |
+| One pair of paddles | Two, or up to four passing one paddle round |
+| Two pairs of paddles | Four |
+| A pair of paddles and a joystick | Three. The stick is not shared |
+| A pair of paddles and a Quadtari with two joysticks | Four |
 
 An empty seat goes to the computer, so there is always somebody to play against. Four is the most that can play.
+
+### Paddles
+
+Plug a pair into the left port, or a pair into each. The game finds them on the title. If the title does not answer to them, they are turned right round to the left: turn them back to the right a little.
+
+| Paddles in | Who has them |
+| --- | --- |
+| The left port | Lolly and Toffee. Anything in the right port is for Jelly and Allsort |
+| Both ports | Lolly and Toffee on the left, Jelly and Allsort on the right |
+| The right port only | Toffee and Allsort. Lolly has the joystick in the left port, and Jelly can share it by pushing it up |
+
+**On the title** Lolly's knob changes the setting that is lit, and Toffee's moves between the five settings. Do this before anybody joins. Then each of you presses your own button. If the only paddles are in the right port, the joystick does all of this.
+
+**In the games** the button does what it always does. The knob has these jobs:
+
+| Game | The knob |
+| --- | --- |
+| *Hacky sack*, *Catch* | Your sweet walks to where the knob points |
+| *Outbid* | Sets your number |
+| *Hot potato*, with four players | Aims. To the right is the next one along, the middle is the one opposite, and to the left is the one before. Whoever you are aiming at stands on tiptoe, and your button throws |
+| A duel on the board | Goes along your three rivals |
+| YOUR MIX | Lolly's knob goes along the shelf |
+
+***Copy me* needs a joystick,** because it has four directions. With paddles plugged in it says STICKS ONLY, will not go in YOUR MIX, and never comes out of a bag or up on the board.
+
+**One paddle, passed round.** Choose ONE JOYSTICK on the title. Lolly's paddle is the one that goes round. Press its button to join, then press the other paddle's button once for each friend.
+
+**In the Stella emulator** you have to say that you want paddles, because it takes the game for a joystick game. Open Options, Game Properties, Controllers, and choose Paddles for the port. Or start it with `stella -lc Paddles -rc Paddles pick-and-mix.a26`. The player on the game's page has joysticks only.
 
 ### Fill your own
 
@@ -111,7 +144,7 @@ Your sweet walks along its own shelf, and the squares are above it. When your na
 | Square | What happens | Points |
 | --- | --- | --- |
 | Yellow, EVERYONE | A game out of your bag for all four, with a podium, as in a party | 3, 2 and 1 |
-| Red, DUEL | Push left or right to choose a rival, and press. The two of you play | 3 for the winner, or 1 each if it is level |
+| Red, DUEL | Push left or right, or turn your knob, to choose a rival, and press. The two of you play | 3 for the winner, or 1 each if it is level |
 | Blue, ALONE | You see a game and a number. Reach the number | 3, or nothing |
 
 *Duel* and *Alone* squares are always one of *Duck shoot*, *Hacky sack*, *Catch*, *Stack* and *Copy me*, and last about half as long as in a party. If the two in a duel share a stick, they have a turn each. When it is only the computer's sweets, the result comes at once.
@@ -191,7 +224,7 @@ There are five bangs. The fewest wins.
 | Normal | 3 to 7 seconds | Half a second |
 | Hard | 2 to 6 seconds | Three quarters of a second |
 
-**With four players** the button throws it to the next one along. If you have a stick to yourself you can choose: left or right for the one beside you, up or down for the one opposite. Round the end counts as beside.
+**With four players** the button throws it to the next one along. If you have a stick to yourself you can choose: left or right for the one beside you, up or down for the one opposite. Round the end counts as beside. A knob aims too: see [Paddles](#paddles).
 
 ## Shoot-out
 
@@ -225,7 +258,7 @@ Harder levels have faster ducks.
 
 ## Hacky sack
 
-Each of you has a strip of ground. Push left or right to get under the sack, and press to kick it up. Where it meets your foot decides which way it goes.
+Each of you has a strip of ground. Push left or right, or turn your knob, to get under the sack, and press to kick it up. Where it meets your foot decides which way it goes.
 
 A second sack drops in, then a third, at the same moments for both of you. A sack that lands is gone. If you have none left, a new one drops after a moment.
 
@@ -233,7 +266,7 @@ The most kicks in 30 seconds wins. On harder levels the sacks move faster and th
 
 ## Catch
 
-Sweets drop, and you push left or right to be under them. The same things fall in both strips at the same moments.
+Sweets drop, and you push left or right, or turn your knob, to be under them. The same things fall in both strips at the same moments.
 
 | What falls | What you get |
 | --- | --- |
@@ -251,7 +284,7 @@ The swing gets quicker as your pile grows. The tallest pile wins. Time is up aft
 
 ## Copy me
 
-Four sweets light up in turn, each with its own note. Up, down, left and right on your stick are the four sweets.
+This one needs a joystick. Four sweets light up in turn, each with its own note. Up, down, left and right on your stick are the four sweets.
 
 1. Watch and listen.
 2. When the white bar appears, push the same ways in the same order. Let the stick go back to the middle between pushes. You both answer at once, and all you hear is a tick.
@@ -291,7 +324,7 @@ There are five jars, and the most sweets wins. On harder levels the jar can tip 
 
 ## Outbid
 
-A jar of sweets is shown for a few seconds. Then you take turns to guess how many. The sweet in colour is the one to guess. Push up or down to set your number, and press to give it.
+A jar of sweets is shown for a few seconds. Then you take turns to guess how many. The sweet in colour is the one to guess. Push up or down, or turn your knob, to set your number, and press to give it.
 
 - The second to guess can see the first guess, and cannot give the same number.
 - Going over loses the jar. The closest without going over wins it. If you are both over, nobody does.

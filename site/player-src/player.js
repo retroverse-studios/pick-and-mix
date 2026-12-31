@@ -50,7 +50,7 @@ function mount({ canvas, rom, worker, keys }) {
         if (!r.ok) throw new Error(`Could not load ${rom}: ${r.status}`);
         bytes = new Uint8Array(await r.arrayBuffer());
       }
-      const state = await s.run(bytes, 'ntsc', { cartridgeType: 'bankswitch_64k_EF' });
+      const state = await s.run(bytes, 'ntsc', { cartridgeType: 'bankswitch_64k_EF', emulatePaddles: false });      // or the game would find paddles that nobody has
       if (state === 'error') throw s.lastError() || new Error('The emulator could not start the game.');
       s.resize();
     },

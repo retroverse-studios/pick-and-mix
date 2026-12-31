@@ -204,3 +204,19 @@ The checks played 108 parts at this point.
 **What went wrong on the way.** The checks played whole boards and found five things. Two people who never stopped firing could keep a round of *Duck shoot* from ending. That had been in the game since it was built. Halving the turns had stopped the second and third sacks from coming in *Hacky sack*. After a duel only the two who had fought could leave the champion's screen. The words of the board were one line too long after some games. And everybody's button stopped the die.
 
 The checks play 146 parts now, and among them are whole boards for one to four players, on two sticks, on a Quadtari and on one stick handed round.
+
+## 2026-12-31, session 1 continued
+
+**Paddles.** Michael asked for them now, to try on the console when he is home in a couple of days. The cartridge finds them on the title, in either port or both. The button does what it always did, and the knob steers in *Hacky sack* and *Catch*, sets the number in *Outbid*, aims in *Hot potato* for four, and picks a rival on the board. On the title one knob changes a setting and the other moves between them.
+
+*Copy me* is left out, as he had asked. The message is STICKS ONLY, because NEEDS A STICK is one letter too long for a line.
+
+**Choices made while building.** A pair in the left port is Lolly and Toffee, not Lolly and Jelly, so that two people with one pair play each other. ONE JOYSTICK works for one paddle too: the second paddle's button seats the friends. In *Hot potato* whoever you are aiming at stands on tiptoe, because a knob gives no other sign of where it points.
+
+**What went wrong on the way.** A paddle says where it is by how long it takes to answer, and it was asked while the picture is being drawn, so nearly every fault was a line too many or too few. In *Outbid* the number trembled between two values, then hopped from side to side of numbers that had gone, then could not reach a number next to one that had gone. The middle of the knob, for the player opposite, was about a tenth of the turn. It is now about a quarter. The emulator on the web page says that paddles are always plugged in unless it is told otherwise, so the page and Switchbox now tell it.
+
+The last run of every check found three more. Looking for *Copy me* made dealing from a bag of two games too slow. *Duck shoot* was already so close to the end of its time that reading paddles pushed it over now and then, so it now works out where its ducks are once and not eight times. And in *Hacky sack* played alone, a sack that nobody can see could cost the picture a line for the whole game. That one had been there since the board was built. It showed up only because taking pictures of the checks shifted them by a frame.
+
+None of this has met a real paddle. Real ones are old, and they jitter.
+
+**Two posters.** Michael asked for two on the landing page, one for the games and one for the board, with words that make it sound exciting to play. An image model painted both, from the box's painting. Nine were thrown away: a second lolly, three legs, a tower of blocks with arms, and boxes of nonsense lettering, which came from asking for "box art".
