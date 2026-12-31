@@ -66,139 +66,141 @@ M_Nobody = 31
   .byte $00,$00,$00,$78,$7D,$3C,$7D,$46,$AF,$00,$00,$00 ;    NOBODY
 M_Champ = 32
   .byte $00,$00,$41,$5A,$37,$73,$82,$5F,$7D,$78,$00,$00 ;   CHAMPION
-M_Under = 33
+M_Right = 33
+  .byte $00,$82,$9B,$91,$5A,$00,$8C,$5F,$55,$5A,$96,$00 ;  PUSH RIGHT
+M_Under = 34
   .byte $00,$00,$B4,$00,$00,$00,$9B,$78,$46,$4B,$8C,$00 ;   .   UNDER
-M_OverBy = 34
+M_OverBy = 35
   .byte $00,$00,$B4,$00,$00,$00,$7D,$A0,$4B,$8C,$00,$00 ;   .   OVER
-M_Exact = 35
+M_Exact = 36
   .byte $00,$00,$4B,$AA,$37,$41,$96,$6E,$AF,$B9,$00,$00 ;   EXACTLY!
-M_Decide = 36
+M_Decide = 37
   .byte $00,$00,$46,$4B,$41,$5F,$46,$4B,$8C,$00,$00,$00 ;   DECIDER
-M_Outside = 37
+M_Outside = 38
   .byte $00,$00,$B4,$00,$00,$00,$7D,$9B,$96,$B9,$00,$00 ;   .   OUT!
-M_All = 38
+M_All = 39
   .byte $00,$00,$37,$91,$91,$7D,$8C,$96,$4B,$46,$00,$00 ;   ASSORTED
-M_OneB = 39
+M_OneB = 40
   .byte $00,$7D,$78,$4B,$00,$3C,$9B,$96,$96,$7D,$78,$00 ;  ONE BUTTON
-M_Heads = 40
+M_Heads = 41
   .byte $00,$00,$00,$5A,$4B,$37,$46,$91,$00,$00,$00,$00 ;    HEADS
-M_Hands = 41
+M_Hands = 42
   .byte $00,$00,$00,$5A,$37,$78,$46,$91,$00,$00,$00,$00 ;    HANDS
-M_Games = 42
+M_Games = 43
   .byte $00,$00,$00,$00,$00,$55,$37,$73,$4B,$91,$00,$00 ;      GAMES
-M_Turns = 43
+M_Turns = 44
   .byte $00,$00,$00,$00,$00,$96,$9B,$8C,$78,$91,$00,$00 ;      TURNS
-M_Mix = 44
+M_Mix = 45
   .byte $00,$00,$AF,$7D,$9B,$8C,$00,$73,$5F,$AA,$00,$00 ;   YOUR MIX
-M_Fill = 45
+M_Fill = 46
   .byte $AF,$7D,$9B,$8C,$00,$73,$5F,$AA,$00,$00,$00,$00 ; YOUR MIX
-M_Done = 46
+M_Done = 47
   .byte $00,$00,$00,$00,$46,$7D,$78,$4B,$00,$00,$00,$00 ;     DONE
-M_HoldIt = 47
+M_HoldIt = 48
   .byte $00,$00,$5A,$7D,$6E,$46,$00,$5F,$96,$00,$00,$00 ;   HOLD IT
-M_HowQ = 48
+M_HowQ = 49
   .byte $00,$5A,$7D,$A5,$00,$73,$37,$78,$AF,$BE,$00,$00 ;  HOW MANY?
-M_How = 49
+M_How = 50
   .byte $00,$00,$5A,$7D,$A5,$00,$73,$37,$78,$AF,$00,$00 ;   HOW MANY
-M_Watch = 50
+M_Watch = 51
   .byte $00,$A5,$37,$96,$41,$5A,$00,$96,$5A,$4B,$73,$00 ;  WATCH THEM
-M_Tap = 51
+M_Tap = 52
   .byte $00,$00,$96,$37,$82,$00,$50,$5F,$8C,$4B,$00,$00 ;   TAP FIRE
-M_AskStar = 52
+M_AskStar = 53
   .byte $00,$00,$00,$91,$96,$37,$8C,$91,$BE,$00,$00,$00 ;    STARS?
-M_AskBall = 53
+M_AskBall = 54
   .byte $00,$00,$00,$3C,$37,$6E,$6E,$91,$BE,$00,$00,$00 ;    BALLS?
-M_AskSquare = 54
+M_AskSquare = 55
   .byte $00,$00,$91,$87,$9B,$37,$8C,$4B,$91,$BE,$00,$00 ;   SQUARES?
-M_Easy = 55
+M_Easy = 56
   .byte $00,$00,$00,$00,$4B,$37,$91,$AF,$00,$00,$00,$00 ;     EASY
-M_Normal = 56
+M_Normal = 57
   .byte $00,$00,$00,$78,$7D,$8C,$73,$37,$6E,$00,$00,$00 ;    NORMAL
-M_Hard = 57
+M_Hard = 58
   .byte $00,$00,$00,$00,$5A,$37,$8C,$46,$00,$00,$00,$00 ;     HARD
-M_Hot = 58
+M_Hot = 59
   .byte $00,$5A,$7D,$96,$00,$82,$7D,$96,$37,$96,$7D,$00 ;  HOT POTATO
-M_Pass = 59
+M_Pass = 60
   .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$82,$37,$91,$91 ; FIRE TO PASS
-M_Bang = 60
+M_Bang = 61
   .byte $00,$00,$00,$3C,$37,$78,$55,$B9,$00,$00,$00,$00 ;    BANG!
-M_CStar = 61
+M_CStar = 62
   .byte $00,$00,$00,$91,$96,$37,$8C,$91,$00,$00,$00,$00 ;    STARS
-M_CBall = 62
+M_CBall = 63
   .byte $00,$00,$00,$3C,$37,$6E,$6E,$91,$00,$00,$00,$00 ;    BALLS
-M_CSquare = 63
+M_CSquare = 64
   .byte $00,$00,$00,$91,$87,$9B,$37,$8C,$4B,$91,$00,$00 ;    SQUARES
-M_Shoot = 64
+M_Shoot = 65
   .byte $00,$91,$5A,$7D,$7D,$96,$00,$7D,$9B,$96,$00,$00 ;  SHOOT OUT
-M_Wait = 65
+M_Wait = 66
   .byte $A5,$37,$5F,$96,$00,$50,$7D,$8C,$00,$5F,$96,$00 ; WAIT FOR IT
-M_Now = 66
+M_Now = 67
   .byte $00,$00,$00,$50,$5F,$8C,$4B,$B9,$00,$00,$00,$00 ;    FIRE!
-M_Early = 67
+M_Early = 68
   .byte $00,$96,$7D,$7D,$00,$4B,$37,$8C,$6E,$AF,$00,$00 ;  TOO EARLY
-M_Duck = 68
+M_Duck = 69
   .byte $00,$46,$9B,$41,$69,$00,$91,$5A,$7D,$7D,$96,$00 ;  DUCK SHOOT
-M_Colour = 69
+M_Colour = 70
   .byte $AF,$7D,$9B,$8C,$00,$41,$7D,$6E,$7D,$9B,$8C,$00 ; YOUR COLOUR
-M_Sack = 70
+M_Sack = 71
   .byte $00,$5A,$37,$41,$69,$AF,$00,$91,$37,$41,$69,$00 ;  HACKY SACK
-M_Kick = 71
+M_Kick = 72
   .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$69,$5F,$41,$69 ; FIRE TO KICK
-M_Catch = 72
+M_Catch = 73
   .byte $00,$00,$00,$41,$37,$96,$41,$5A,$00,$00,$00,$00 ;    CATCH
-M_Dodge = 73
+M_Dodge = 74
   .byte $46,$7D,$46,$55,$4B,$00,$3C,$8C,$5F,$41,$69,$91 ; DODGE BRICKS
-M_Sweets = 74
+M_Sweets = 75
   .byte $00,$00,$00,$91,$A5,$4B,$4B,$96,$91,$00,$00,$00 ;    SWEETS
-M_Stack = 75
+M_Stack = 76
   .byte $00,$00,$00,$91,$96,$37,$41,$69,$00,$00,$00,$00 ;    STACK
-M_Drop = 76
+M_Drop = 77
   .byte $50,$5F,$8C,$4B,$00,$96,$7D,$00,$46,$8C,$7D,$82 ; FIRE TO DROP
-M_Blocks = 77
+M_Blocks = 78
   .byte $00,$00,$00,$3C,$6E,$7D,$41,$69,$91,$00,$00,$00 ;    BLOCKS
-M_Copy = 78
+M_Copy = 79
   .byte $00,$00,$41,$7D,$82,$AF,$00,$73,$4B,$00,$00,$00 ;   COPY ME
-M_Push = 79
+M_Push = 80
   .byte $82,$9B,$91,$5A,$00,$96,$7D,$00,$41,$7D,$82,$AF ; PUSH TO COPY
-M_Tunes = 80
+M_Tunes = 81
   .byte $00,$00,$00,$00,$96,$9B,$78,$4B,$91,$00,$00,$00 ;     TUNES
-M_Doors = 81
+M_Doors = 82
   .byte $91,$4B,$41,$8C,$4B,$96,$00,$46,$7D,$7D,$8C,$91 ; SECRET DOORS
-M_Pick = 82
+M_Pick = 83
   .byte $00,$96,$37,$82,$00,$96,$7D,$00,$82,$5F,$41,$69 ;  TAP TO PICK
-M_Points = 83
+M_Points = 84
   .byte $00,$00,$00,$82,$7D,$5F,$78,$96,$91,$00,$00,$00 ;    POINTS
-M_Jars = 84
+M_Jars = 85
   .byte $37,$6E,$6E,$00,$96,$7D,$55,$4B,$96,$5A,$4B,$8C ; ALL TOGETHER
-M_Pour = 85
+M_Pour = 86
   .byte $5A,$7D,$6E,$46,$00,$96,$7D,$00,$82,$7D,$9B,$8C ; HOLD TO POUR
-M_Outbid = 86
+M_Outbid = 87
   .byte $00,$00,$00,$7D,$9B,$96,$3C,$5F,$46,$00,$00,$00 ;    OUTBID
-M_Tip = 87
+M_Tip = 88
   .byte $00,$5F,$96,$00,$96,$5F,$82,$82,$4B,$46,$B9,$00 ;  IT TIPPED!
-M_Swt4 = 88
+M_Swt4 = 89
   .byte $00,$00,$00,$00,$91,$A5,$4B,$4B,$96,$91,$00,$00 ;     SWEETS
-M_ToWin = 89
+M_ToWin = 90
   .byte $00,$00,$00,$00,$96,$7D,$00,$A5,$5F,$78,$00,$00 ;     TO WIN
-M_Sticks = 90
+M_Sticks = 91
   .byte $00,$91,$96,$5F,$41,$69,$91,$00,$7D,$78,$6E,$AF ;  STICKS ONLY
-M_GLolly = 91
+M_GLolly = 92
   .byte $00,$00,$00,$6E,$7D,$6E,$6E,$AF,$00,$00,$00,$00 ;    LOLLY
-M_GToffee = 92
+M_GToffee = 93
   .byte $00,$00,$00,$96,$7D,$50,$50,$4B,$4B,$00,$00,$00 ;    TOFFEE
-M_GJelly = 93
+M_GJelly = 94
   .byte $00,$00,$00,$64,$4B,$6E,$6E,$AF,$00,$00,$00,$00 ;    JELLY
-M_GAllsort = 94
+M_GAllsort = 95
   .byte $00,$00,$37,$6E,$6E,$91,$7D,$8C,$96,$00,$00,$00 ;   ALLSORT
-M_Bids = 95
+M_Bids = 96
   .byte $00,$00,$00,$00,$00,$BE,$00,$00,$00,$00,$00,$00 ;      ?      
-M_Ducks = 96
+M_Ducks = 97
   .byte $00,$00,$00,$00,$46,$9B,$41,$69,$91,$00,$00,$00 ;     DUCKS
-M_Kicks = 97
+M_Kicks = 98
   .byte $00,$00,$00,$00,$69,$5F,$41,$69,$91,$00,$00,$00 ;     KICKS
-M_Bangs = 98
+M_Bangs = 99
   .byte $05,$00,$00,$3C,$37,$78,$55,$91,$00,$00,$05,$00 ; 0  BANGS  0
-M_Wins = 99
+M_Wins = 100
   .byte $05,$00,$00,$00,$A5,$5F,$78,$91,$00,$00,$05,$00 ; 0   WINS  0
 MsgLo
   .byte <[Msgs+0]
@@ -301,6 +303,7 @@ MsgLo
   .byte <[Msgs+1164]
   .byte <[Msgs+1176]
   .byte <[Msgs+1188]
+  .byte <[Msgs+1200]
 MsgHi
   .byte >[Msgs+0]
   .byte >[Msgs+12]
@@ -402,3 +405,4 @@ MsgHi
   .byte >[Msgs+1164]
   .byte >[Msgs+1176]
   .byte >[Msgs+1188]
+  .byte >[Msgs+1200]

@@ -6,6 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p build
 python3 tools/cart_data.py
+python3 tools/report.py tables
 log=$(cd cart && dasm pick-and-mix.asm -f3 -v0 -o../build/pick-and-mix.a26 -l../build/pick-and-mix.lst -s../build/pick-and-mix.sym 2>&1) || { echo "$log" | head -40; exit 1; }
 echo "$log"
 if echo "$log" | grep -qi 'error\|unresolved'; then exit 1; fi

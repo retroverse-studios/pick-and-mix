@@ -1,6 +1,6 @@
 ; Pick & Mix, a party game for the Atari 2600
 ; Twelve mini-games for two to four players, on joysticks, a Quadtari or paddles
-; 64K and 128 bytes of extra memory (EFSC): banks of 4K for the pictures, the rules, the words, passing one stick round, the board and the paddles, and five empty.
+; 64K and 128 bytes of extra memory (EFSC): banks of 4K for the pictures, the rules, the words, passing one stick round, the board and the paddles, the last page with its QR code, the last page of a party, its QR code, and three empty.
 ; They swap during every frame.
 ; Copyright (c) 2026 Michael Borck. MIT licence.
 ; Build: sh tools/cart.sh
@@ -4997,6 +4997,7 @@ FrameBack SUBROUTINE               ; every screen comes back here
   lda SWCHB             ; the RESET switch
   lsr
   bcs .noreset
+EndHome                            ; the last page comes back here too
   jsr GoTitle
   jmp .os
 .noreset
@@ -6643,19 +6644,7 @@ Podium2 SUBROUTINE
 
 DoFinal SUBROUTINE
   jsr Podiums
-  lda #M_Champ
-  sta msg2
-  jsr AnyHit
-  beq .stay
-  jmp GoTitle
-.stay
-  lda t                 ; go on jumping
-  cmp #252
-  bne .on
-  lda #60
-  sta t
-.on
-  rts
+  FARJ EndPage,11,R
 
 DoPodium SUBROUTINE
   jsr Podiums
@@ -13735,10 +13724,12 @@ ShelfBit
   .word MBoot
   .word MBoot
 
-; ============================================================ empty: part 12 of 16
+; ============================================================ the last page of a party, and its code
   ORG $C000
   RORG $7000
   ds 256                ; the extra memory is here
+  include "end.inc"
+  ECHO "Last page: bytes free", [$7FA0 - .]d
   ORG $CFA0
   RORG $7FA0
   SWAPS N
@@ -13747,10 +13738,12 @@ ShelfBit
   .word NBoot
   .word NBoot
 
-; ============================================================ empty: part 13 of 16
+; ============================================================ the QR code
   ORG $D000
   RORG $9000
   ds 256                ; the extra memory is here
+  include "endcode.inc"
+  ECHO "Code: bytes free", [$9FA0 - .]d
   ORG $DFA0
   RORG $9FA0
   SWAPS O

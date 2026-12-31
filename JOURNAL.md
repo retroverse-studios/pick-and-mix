@@ -230,3 +230,11 @@ None of this has met a real paddle. Real ones are old, and they jitter.
 - **A fault in the fix.** The first try at that left Lolly's computer player with no door at all. A check made for the purpose found it. Both checks stay in the suite.
 - **A wrong hint.** The model had said you could count two shapes in *How many?* and take them away from the total. The total is not fixed: one place in six is empty. The hint is not in the guide, and the guide says why. The first draft also had the jar in *All together* wobbling for half as long as it does.
 - **Checked against the record.** Each story was read beside the points from the cartridge, and four sentences were wrong and were put right.
+
+**The end of a party.** After CHAMPION the words now change every second and a half to PUSH RIGHT. Right shows a page with everybody's medals and points, the winner at the top. Right again shows the QR code for the certificate. Left goes back and the button goes to the title.
+
+- **Where it lives.** Five parts of the cartridge were empty. The medals page has one and the code has another. The page runs its own picture, so nothing else in the game had to change except the end of CHAMPION.
+- **Memory.** The code's squares need all 128 bytes of extra memory. The party is over by then, so its figures are packed into the console's own memory first, and the settings on the title are left where they are.
+- **Paddles.** A knob cannot be pushed, so with paddles the button turns the pages.
+- **What went wrong.** The jump went to the wrong part at first and restarted the console, because the parts are numbered from 1 in the notes and from 0 in the program. Then the press that left the page also joined the next party. With paddles it still did, because clearing the memory made the title forget for a moment that they were there.
+- **Checked** by reading the picture with a QR reader after 35 made-up endings and six short parties played right through. It has not gone on the page. A phone has to read it first.

@@ -3,7 +3,7 @@
 // Needs the 6502.ts emulator: set EMU to a folder whose node_modules holds it.
 import { createRequire } from 'node:module';
 import { deflateSync, crc32 } from 'node:zlib';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +53,7 @@ async function console_(quad, pads) {
   c.press = (p) => { c.fire(p, true); c.run(6); c.fire(p, false); c.run(6); };
   c.skip = (s) => { let n = 0; while (c.get('state') !== s) { c.run(24); if (c.get('state') !== s) c.press(0); if (++n > 200) throw new Error(`never skipped to state ${s}`); } };   // fire moves things on
   c.shot = (name) => { if (shots) { c.run(1); fs.writeFileSync(path.join(shots, name + '.png'), png(c.last, w, h)); } };
+  c.picture = (f) => fs.writeFileSync(f, png(c.last, w, h));
   // the lines from one VSYNC to the next, and how far down the picture is turned on
   let on = 0, was = 0, lit = 0; c.sync = [];
   const tia = board._tia, write = tia.write.bind(tia);
@@ -924,6 +925,43 @@ for (const g of [5, 6, 7, 8, 9]) parts[`rubbish_${g}`] = async () => { let n = 0
 // a small mix that has all been out is the slowest deal there is. Once it could take too long with the game that came after it
 for (const four_ of [false, true]) parts[`deal_${four_ ? 4 : 2}`] = async () => { const out = {}, c = await console_(false); c.set('level', 2); c.set('many', 3); const start = () => { c.press(0); c.press(1); if (four_) { c.lever(0, 'up'); c.lever(1, 'up'); } let k = 0; while (c.get('state') === TITLE && k++ < 900) c.run(1); c.run(30); }; c.pick(1); start(); for (let g = 0; g < 12; g++) for (let r = 0; r < 16; r++) {   const o = (g + 1 + r % 11) % 12, m = 1 << g | 1 << o;   c.set('bag', 4); c.set('mix', m & 255); c.set('mix', m >> 8, 1); c.set('played', m & 255); c.set('played', m >> 8, 1); c.set('game', o); c.set('round', 3); c.set('level', 2);   if (four_) for (let i = 0; i < 4; i++) c.set('cpus', i < r % 5 ? 1 : 0, i);   c.set('rnd', 1 + (r * 67 + g * 5) % 255); c.odd.length = 0; c.set('y', 0); c.set('state', TABLE); c.set('t', 254); c.run(1); let k = 0; while (c.get('state') === TABLE && k++ < 300) { c.set('t', 254); c.run(1); }   c.run(14); for (const x of c.odd) { const key = `game ${c.get('game')} ${x[3].split(' for')[0].slice(5)} t${x[3].split(' t ')[1]} state ${x[2]}`; out[key] = [(out[key]?.[0] || 0) + 1, Math.max(out[key]?.[1] || 0, x[1])]; } } same(out, {}, 'frames that were too long just after a deal'); return `the slowest deal into each game, for ${four_ ? 'four' : 'two'}: never too long`; };
 parts.doors_plan = async () => { const c = await console_(false); c.set('level', 1); c.pick(10); c.press(0); c.press(1); c.lever(0, 'up'); c.lever(1, 'up'); let k = 0; while (c.get('state') !== FOUR && k++ < 900) c.run(1); const seen = [0, 1, 2, 3].map(() => new Set()), late = []; for (let r = 0; r < 14; r++) { for (let i = 0; i < 4; i++) { c.set('planh', 99, i); c.set('planl', 250, i); c.set('cpus', 1, i); } c.set('rnd', 1 + r * 17); c.set('dgo', 0); c.set('state', TABLE); c.set('t', 254); c.set('round', 2); c.run(30); while (c.get('part4') !== 12 || c.get('state') !== FOUR) { c.run(1); if (++k > 9000) throw new Error('no doors: part ' + c.get('part4')); } all4(c, 'planh').forEach((v, i) => seen[i].add(v)); late.push(all4(c, 'planl')); } seen.forEach((v, i) => { if (v.has(99) || v.size < 3) throw new Error(`the computer in seat ${i} only picks ${[...v]}`); }); if (late.flat().some((t) => t > 70)) throw new Error('a plan that comes too late'); return `every computer player picks a door: ${seen.map((v) => [...v].sort().join('')).join(' ')}`; };
+// The last page and its code. What the code says is read off the picture by a real reader, and has to be what the party's memory says
+const LET = '0123456789ABCDEFGHIJKLMNOPQRSTUV';
+const linkOf = (c, chance) => { const bit = (n, x) => (c.get(n) & x ? 1 : 0), Y = c.get('bag') === 4, m = Y ? (c.get('mix') | c.get('mix', 1) << 8) || 0xFFF : 0;
+  const v = [...['golds', 'silvers', 'bronzes', 'points'].flatMap((n) => all4(c, n)), ...S4.map((i) => (c.get('joined', i) ? 1 + c.get('cpus', i) : 0)), c.get('mode'), c.get('bag'), c.get('many'), c.get('level'), c.get('pass') ? 1 : 0,
+    [...Array(12).keys()].reduce((n, g) => n | (m >> g & 1) << (11 - g), 0), c.get('round'), c.get('game'), ['ownm', 'quad', 'pads'].reduce((n, k) => n << 2 | bit(k, 0x80) << 1 | bit(k, 1), 0), chance, 1, 0];
+  const w = [...Array(12).fill(5), 7, 7, 7, 7, 2, 2, 2, 2, 1, 5, 2, 2, 1, 12, 6, 4, 6, 16, 2, 22], b = v.map((x, i) => x.toString(2).padStart(w[i], '0')).join('');
+  if (b.length !== 175) throw new Error('a figure too big for its place: ' + v); const l = b.match(/.{5}/g).map((x) => parseInt(x, 2)); return 'M' + [...l, l.reduce((a, x) => 5 * a + x & 31, 0)].map((x) => LET[x]).join(''); };
+const readCode = (c) => { const f = path.join(os.tmpdir(), `pick-and-mix-${process.pid}.png`); c.run(1); c.picture(f); try { return execFileSync('zbarimg', ['-q', '--raw', f], { encoding: 'utf8' }).trim(); } finally { fs.unlinkSync(f); } };
+const true262 = (c, what) => { const bad = c.sync.filter(([l]) => l !== 262); same(bad, [], what + ': VSYNC not 262 lines after the last'); c.sync.length = 0; };
+// to CHAMPION, open the pages, read the code, and go back to the title
+const lastPage = (c, how, d) => { c.until(FINAL, 400); c.run(25); const pads = how === 'pads' || how === 'padstick'; c.sync.length = 0;
+  const on = pads ? () => { c.fire(d % 2, true); c.run(5); c.fire(d % 2, false); c.run(5); } : (p = how === 'pass' ? 0 : how === true ? d % 4 : d % 2) => { c.push(p, 'right', true); c.run(5); c.push(p, 'right', false); c.run(5); };
+  same(c.get('msg2'), c.msg('Champ'), 'first it says who won'); c.run(150); same(c.get('msg2'), c.msg(pads ? 'Press' : 'Right'), 'and then what to do');
+  const want = linkOf(c, 0), pts = all4(c, 'points'), gold = all4(c, 'golds'), keep = ['bag', 'many', 'level', 'stick', 'mode', 'mix'].map((n) => c.get(n)).concat(c.get('mix', 1)), n = c.get('four') ? 4 : 2;
+  on(); same(c.get('vPage'), 0, 'the medals'); same(S4.slice(0, n).map((i) => c.get('vOrder', i)), S4.slice(0, n).sort((a, b) => pts[b] - pts[a] || gold[b] - gold[a] || a - b), 'who is above whom');
+  if (d === 0) c.shot(`end-${how}`); on(); same(c.get('vPage'), 1, 'the code'); c.run(12); const chance = c.get('vChance') << 8 | c.get('vChance', 1), said = readCode(c), hash = 'HTTPS://REPORTS.RETROVERSE.STUDIO/#';
+  const old = [...Array(1)].map(() => { const l = want.slice(1, -1).split('').map((x) => LET.indexOf(x)), b = l.map((x) => x.toString(2).padStart(5, '0')).join(''), at = 60 + 28 + 8 + 11 + 12 + 6 + 4 + 6, t = b.slice(0, at) + chance.toString(2).padStart(16, '0') + b.slice(at + 16), v = t.match(/.{5}/g).map((x) => parseInt(x, 2)); return 'M' + [...v, v.reduce((a, x) => 5 * a + x & 31, 0)].map((x) => LET[x]).join(''); })[0];
+  same(said, hash + old, 'the code on the screen'); if (d === 0) c.shot(`end-code-${how}`);
+  if (!pads) { c.push(d % 2 && how !== 'pass' ? 1 : 0, 'left', true); c.run(5); c.push(0, 'left', false); c.push(1, 'left', false); same(c.get('vPage'), 0, 'left goes back to the medals'); c.run(5); on(); c.run(12); same(readCode(c), hash + old, 'the same code again'); }
+  true262(c, 'on the last pages'); same([30, 31, 32].map((i) => c.get('buf', i)), [0xA5, 0xA5, 0xA5], 'the stack reached the variables');
+  if (d % 3 === 2) { c.reset(true); c.run(5); c.reset(false); } else { c.fire(0, true); c.run(5); c.fire(0, false); }
+  c.run(8); same(c.get('state'), TITLE, 'then the title'); true262(c, 'going back'); same(all4(c, 'joined'), [0, 0, 0, 0], 'and nobody has joined');
+  same(['bag', 'many', 'level', 'stick', 'mode', 'mix'].map((n) => c.get(n)).concat(c.get('mix', 1)), keep, 'the settings are as they were'); return old; };
+for (const how of [false, true, 'left', 'pads', 'padstick', 'pass']) for (const four of how ? [true] : [false, true]) parts[`end_${how || 'sticks'}_${four ? 4 : 2}`] = async () => {
+  const c = await console_(how === 'pass' ? false : how), links = new Set(); let r = START; const rnd = (n) => (r = (r * 1103515245 + 12345) % 2147483648, Math.floor(r / 65536) % n);
+  for (let d = 0; d < 5; d++) {
+    c.run(40); for (const [n, m] of [['bag', 17], ['many', 4], ['level', 3], ['mode', d === 3 && four ? 2 : 1]]) c.set(n, rnd(m)); if (d === 1) c.set('bag', 4); c.set('mix', d === 1 ? 0 : 1 + rnd(255)); c.set('mix', d === 1 ? 0 : rnd(16), 1); c.set('stick', how === 'pass' ? 1 : 0); c.run(3);
+    const bag = c.get('bag'); if (bag === 4) c.set('bag', 0);      // YOUR MIX would open its shelf first
+    c.press(0); if (how === true || how === 'left' || how === 'pads' || how === 'padstick') { for (const p of [1, 2, 3].slice(0, 1 + rnd(3))) if (how !== 'padstick' || p < 3) c.press(p); } else if (how === 'pass') { for (let i = rnd(4); i--;) c.lever(0, 'up'); } else { c.press(1); if (four) { c.lever(0, 'up'); if (rnd(2)) c.lever(1, 'up'); } }
+    for (let k = 0; c.get('state') === TITLE; k++) { c.run(1); if (k > 900) throw new Error('no party'); } c.run(30); c.set('bag', bag); c.set('mode', c.get('mode') && c.get('four') ? 1 : 0);
+    const G = S4.map((i) => (c.get('joined', i) ? rnd(d === 2 ? 32 : 8) : 0)), P = S4.map((i) => (c.get('joined', i) ? rnd(d === 2 ? 98 : 40) : 0)); const top = rnd(c.get('four') ? 4 : 2); P[top] = Math.max(...P) + 1; if (d === 4) { P[top ^ 1] = P[top]; G[top] = Math.min(31, G[top ^ 1] + 1); G[top ^ 1] = G[top] - 1; }
+    G.forEach((v, i) => { c.set('golds', v, i); c.set('points', P[i], i); for (const n of ['silvers', 'bronzes']) c.set(n, c.get('joined', i) ? rnd(16) : 0, i); });
+    c.set('round', [3, 5, 10, 15][c.get('many')] + rnd(4)); c.set('part4', 0); c.set('mode', 0); c.set('state', TABLE); c.set('t', 254); links.add(lastPage(c, how, d)); }
+  same(links.size, 5, 'five parties, five links');
+  c.set('bag', 7); c.set('many', 0); c.set('stick', 0); c.run(30); c.press(0); for (let k = 0; c.get('state') !== PODIUM; k++) { c.run(1); if (k > 6000) throw new Error('no game after the last page'); } steadySync(c);
+  return `the last page and its code, ${how || 'two sticks'}, ${four ? 'four' : 'two'} players: read right five times, and another party after them`; };
+const steadySync = (c) => true262(c, 'the party after');
 if (process.env.GOALS) parts.goals = async () => { const out = [], level = +process.env.GOALS; for (const g of [5, 6, 7, 8, 9]) for (const seed of [11, 99, 180]) { const c = await oneParty(g, 2, level); c.set('rnd', seed); for (const p of [0, 1]) { c.until(NEXT, 6000); c.run(40); c.press(0); c.until(MORE, 900); let h = 0; while (c.get('state') === MORE) { h = c.get('hits', 1); c.run(1); } out.push(`${g}:${h}`); } } return `level ${level}: ${out.join(' ')}`; };      // how well the computer does in half a game
 if (process.env.SCRAP) parts.scrap = eval(`async () => { ${fs.readFileSync(process.env.SCRAP, 'utf8')} }`);      // a scrap to try something out
 if (one > 0) {
