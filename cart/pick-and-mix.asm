@@ -2964,8 +2964,13 @@ Ducks SUBROUTINE
   inc whi
 .nohi
   ldx #7
-.d
   jsr Which
+  sty cnt               ; its place in the sets: worked out once, then counted down
+  ldy level
+  lda Faster,y
+  sta tmp2
+.d
+  ldy cnt
   lda duck,x
   cmp #GONE
   bne .fly
@@ -2986,7 +2991,10 @@ Ducks SUBROUTINE
   lda #DUCKEND
   bne .set
 .fly
-  jsr Speed
+  lda Sets,y            ; as Speed does, but eight times a frame
+  and #15
+  clc
+  adc tmp2
   asl
   asl
   sta tmp
@@ -3013,6 +3021,16 @@ Ducks SUBROUTINE
 .set
   sta duck,x
 .next
+  dec cnt
+  cpx #4
+  bne .same
+  lda cnt               ; the other player's four come from the set beside it
+  clc
+  adc #1
+  eor #4
+  ora #3
+  sta cnt
+.same
   dex
   bpl .d
 
@@ -3247,12 +3265,13 @@ Sacks SUBROUTINE
   lda t
   bne .on
   ldx #5
-  lda #NOSACK
 .none
+  lda #NOSACK
   sta sackp,x
+  lda #76               ; and a place, seen or not: one off the picture takes a line too many to get to
+  sta sackx,x
   dex
   bpl .none
-  lda #76
   sta sx
   sta sx+1
   lda rnd
@@ -3638,12 +3657,13 @@ Catch SUBROUTINE
   lda t
   bne .on
   ldx #5
-  lda #NOSACK
 .none
+  lda #NOSACK
   sta sackp,x
+  lda #76               ; and a place, as in Hacky sack
+  sta sackx,x
   dex
   bpl .none
-  lda #76
   sta sx
   sta sx+1
   sta lastx
@@ -5344,11 +5364,6 @@ NewRound SUBROUTINE
   tay
   cpy #GAMES
   bcs .not
-  cpy #G_COPY           ; not with paddles
-  bne .any
-  lda pads
-  bne .not
-.any
   cpx #YOURS
   beq .own
   lda BagsOf,y
@@ -5373,6 +5388,12 @@ NewRound SUBROUTINE
   sta played
   bcc .out
 .high
+  cpy #G_COPY           ; not with paddles. Asked only of games in the bag: a bag of two can take 32 tries
+  bne .any
+  lda pads
+  bne .not
+  lda Bit,y
+.any
   bit played+1
   bne .not
   ora played+1

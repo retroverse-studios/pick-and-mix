@@ -25,10 +25,11 @@ const TITLE = 0, READY = 1, HOLD = 2, REVEAL = 3, PODIUM = 4, TABLE = 5, FINAL =
 
 const ALL = { padstick: [0, 1, 2] };      // the seats with something to hold, where it is not all four
 const PADS = { pads: [false, 'both'], padright: [false, 'right'], padquad: ['right', 'left'], padstick: [false, 'left'] };      // two pairs; a stick and a pair; a pair and a Quadtari; a pair and a stick
+const START = +(process.env.START ?? 1 + Math.floor(Math.random() * 1e6));      // what is in the memory when it is switched on. START=... plays a check again exactly
 async function console_(quad, pads) {
   const how_ = PADS[quad] ? quad : null; if (how_) [quad, pads] = PADS[how_];
       // pads: 'left', 'right' or 'both' ports have a pair of paddles
-  const board = new Board(Config.create({ tvMode: 0, emulatePaddles: !!pads }), await new Factory().createCartridge(rom));
+  const board = new Board(Config.create({ tvMode: 0, emulatePaddles: !!pads, randomSeed: START }), await new Factory().createCartridge(rom));
   const video = board.getVideoOutput(), bus = board.getBus(), w = video.getWidth(), h = video.getHeight();
   const c = { frames: 0, odd: [], last: null };
   let line = 0, before = 0;
@@ -36,7 +37,7 @@ async function console_(quad, pads) {
   video.newFrame.addHandler((s) => {
     c.last = new Uint32Array(s.getBuffer());
     const n = line - before; before = line; c.frames++;
-    if (c.frames > 60 && n !== 262) { c.odd.push([c.frames, n, c.get('state')]); if (process.env.ODD) console.log('odd', c.frames, n, 'state', c.get('state'), 'part4', c.get('part4'), 'game', c.get('game'), 't', c.get('t')); }
+    if (c.frames > 60 && n !== 262) { c.odd.push([c.frames, n, c.get('state'), `game ${c.get('game')} part ${c.get('part4')} for ${c.get('pa')},${c.get('pb')} knobs ${c.get('potx')},${c.get('potx', 1)} t ${c.get('t')}`]); if (process.env.ODD) console.log('odd', c.frames, n, 'state', c.get('state'), 'part4', c.get('part4'), 'game', c.get('game'), 'for', c.get('pa'), c.get('pb'), 'potx', c.get('potx'), c.get('potx', 1), 't', c.get('t')); }
   });
   c.get = (n, i = 0) => bus.peek(sym.get(n) + i);
   c.set = (n, v, i = 0) => { const a = sym.get(n) + i; bus.write(a >= 0x1080 ? a - 128 : a, v); };      // the cartridge's own memory is written 128 lower
@@ -79,6 +80,10 @@ async function console_(quad, pads) {
       const right = quad === 'left' ? readPia(a) & 15 : -1, both = 255 ^ [0, 1].reduce((n, p) => n | ['up', 'down', 'left', 'right'].reduce((m, w, i) => m | (far[p][w] ? 1 << i : 0), 0) << (p ? 0 : 4), 0); return right < 0 ? both : (both & 0xF0) | right; };
     const f = c.fire, u = c.push; c.fire = (p, on) => (p < 2 ? f(p, on) : (far[p - 2].fire = on)); c.push = (p, way, on) => (p < 2 ? u(p, way, on) : (far[p - 2][way] = on));
   }
+  // how much time is left when the rules are done, before and after the picture, in steps of 64 cycles. Below nothing is a frame that is too long
+  c.spare = {}; const pr = pia.read.bind(pia), pw = pia.write.bind(pia); let set = 0, asked = true;
+  pia.write = (a, v) => { if ((a & 0x297) === 0x296) { set = v; asked = false; } return pw(a, v); };
+  pia.read = (a) => { const v = pr(a); if ((a & 0x287) === 0x284 && !asked) { asked = true; if (set === 43 || set === 35) { const st = c.get('state'), k = `${set === 43 ? 'before' : 'after'} ${st}/${st === 22 ? c.get('part4') : 'game ' + c.get('game')}`, left = v > 127 ? v - 256 : v; if (!(c.spare[k] <= left)) c.spare[k] = left; } } return v; };
   c.pad = () => false;
   if (how_) {      // who has what: a seat's own button and lever, whichever it is. Left and right on a knob are its two ends, and letting go is the middle
     const KNOB = { pads: [0, 1, 2, 3], padright: [-1, 2, -1, 3], padquad: [0, 1], padstick: [0, 1] }[how_], f = c.fire, u = c.push, kn = c.knob; c.pad = (p) => (KNOB[p] ?? -1) >= 0;
@@ -110,7 +115,7 @@ const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(w
 const pair = (c, n) => [c.get(n), c.get(n, 1)];
 const steady = (c) => {      // sum up as state: lines x frames
   const n = {}; for (const [, l, s] of c.odd) n[`state ${s}: ${l} lines`] = (n[`state ${s}: ${l} lines`] ?? 0) + 1;
-  same(n, {}, 'frames that were not 262 lines');
+  same(n, {}, `frames that were not 262 lines, the first at frame ${c.odd[0]?.[0]}, ${c.odd[0]?.[3]}`);
   same(c.sync.slice(3).filter(([l]) => l !== 262).length, 0, 'every VSYNC 262 lines after the last');
   same([30, 31, 32].map((i) => c.get('buf', i)), [0xA5, 0xA5, 0xA5], 'the stack reached the variables');
 };
@@ -880,10 +885,10 @@ async function board(n, how, one, level, many = 0) {
       k = 0; while (c.get('state') === MORE) { k++; for (const x of [p, q]) if (human(x)) { c.fire(stick(x), (k + x * 9) % 41 < 3); W.forEach((w, i) => c.push(stick(x), w, ((k >> 5) + x) % 4 === i && k % 32 < 16)); } c.run(1); if (k === 200) c.shot(`board-duel${c.get('game')}`); if (k > 3000) throw new Error('a duel never ends'); } quiet(); }
     c.run(1); const e = [p, q].map((x) => c.get('errh', x) * 256 + c.get('errl', x)); if (e[0] === e[1]) { tally.level++; add(p, 1); add(q, 1); } else add(e[0] < e[1] ? p : q, 3); same([c.get('state'), c.get('part4'), all4(c, 'points')], [FOUR, 37, pts], `a duel, ${e}`); c.run(20); c.shot('board-duel-end'); while (c.get('part4') === 37 && c.get('state') === FOUR) c.run(1);
   }
-  c.run(3); if (turn < ROUNDS[many] * 4) throw new Error(`only ${turn} turns`); const r = all4(c, 'rank'), top = Math.max(...pts); same(pts.filter((v) => v === top).length >= 1 && all4(c, 'points')[r.indexOf(0)], Math.max(...all4(c, 'points')), 'the champion has the most points'); same(r.filter((v) => v === 0).length, 1, 'one champion'); c.run(100); c.shot('board-final'); c.press(0); c.run(4); same([c.get('state'), c.get('sq'), c.get('mode')], [TITLE, 0, 1], 'and back to the title');
+  c.run(3); if (turn < ROUNDS[many] * 4) throw new Error(`only ${turn} turns`); const r = all4(c, 'rank'), top = Math.max(...pts); same(pts.filter((v) => v === top).length >= 1 && all4(c, 'points')[r.indexOf(0)], Math.max(...all4(c, 'points')), 'the champion has the most points'); same(r.filter((v) => v === 0).length, 1, 'one champion'); quiet(); c.run(100); c.shot('board-final'); c.press(0); c.run(4); same([c.get('state'), c.get('sq'), c.get('mode')], [TITLE, 0, 1], 'and back to the title');
   steady(c); return `the board, ${n} people${how ? `, ${how}` : ''}${one ? ', one stick' : ''}, level ${level}: ${turn} turns, ${JSON.stringify(tally).replace(/[{}"]/g, '')}, points ${pts}, games ${games}, ${((c.frames - from) / 3600).toFixed(1)} minutes`;
 }
-parts.board_level = async () => { const c = await BOARD_(2), end = (pts, golds) => { [pts, golds].forEach((v, i) => v.forEach((x, p) => c.set(['points', 'golds'][i], x, p))); c.set('bturn', 3); c.set('bround', 2); c.set('many', 0); c.set('part4', 37); c.set('t', 200); };
+parts.board_level = async () => { const c = await BOARD_(2), end = (pts, golds) => { c.run(2); [pts, golds].forEach((v, i) => v.forEach((x, p) => c.set(['points', 'golds'][i], x, p))); c.set('bturn', 3); c.set('bround', 2); c.set('many', 0); c.set('part4', 37); c.set('t', 200); };
   end([9, 9, 3, 1], [1, 2, 0, 0]); c.until(FINAL, 20); c.run(3); same(all4(c, 'rank'), [1, 0, 2, 3], 'golds decide it'); c.run(120); c.press(1); c.run(3); same(c.get('state'), TITLE, 'the title'); c.press(0); c.press(1); let k = 0; while (c.get('part4') !== 32 || c.get('state') !== FOUR) { c.run(1); if (++k > 900) throw new Error('no second board'); } same([all4(c, 'spot'), all4(c, 'points'), c.get('bround')], [[0, 0, 0, 0], [0, 0, 0, 0], 0], 'a second game starts afresh');
   c.set('bag', 7); end([9, 9, 3, 1], [1, 1, 0, 0]); c.run(4); same([c.get('game'), c.get('sq'), c.get('pa'), c.get('pb')], [2, 0, 0, 1], 'level in both: one more for everybody'); k = 0; while (c.get('state') !== TABLE) { c.run(1); if (++k > 9000) throw new Error('the decider never ends'); } c.until(FINAL, 9000); steady(c); return 'the board: golds, then a decider, then the title and a fresh board'; };
 Object.assign(parts, { board_1: () => board(1, false, 0, 1), board_1b: () => board(1, false, 0, 0, 1), board_2: () => board(2, false, 0, 2), board_3: () => board(3, false, 0, 1), board_4: () => board(4, false, 0, 1), board_quad: () => board(4, 'quad', 0, 1), board_left: () => board(4, 'left', 0, 0), board_one2: () => board(2, false, 1, 1), board_one4: () => board(4, false, 1, 2) });
@@ -914,10 +919,12 @@ Object.assign(parts, {
   pad_doors: () => doors4('padright'), pad_jars: () => jars4('pads'), pad_lots: () => lots4('pads'), pad_lots2: () => lots4('padquad', 2, [[1, 5, 2, 3], [-1, -2, 0, -4]]), pad_lots3: () => lots4('padstick', 0, [[2, -4, 3, 0], [2, -3, -3, 1]]), pad_lots4: () => lots4('padright'),
   pad_board4: () => board(4, 'pads', 0, 1), pad_board3: () => board(3, 'padstick', 0, 2), pad_boardq: () => board(4, 'padquad', 0, 0),
 });
+// what was in the memory before a game must not matter: a sack that nobody can see once had no place, and cost a line for the whole game
+for (const g of [5, 6, 7, 8, 9]) parts[`rubbish_${g}`] = async () => { let n = 0; for (const [one, v] of [[1, 255], [1, 170], [0, 255], [0, 250], [0, 170]]) { const c = await console_(false); c.pick(g); if (one) c.set('stick', 1); c.press(0); if (one) c.lever(0, 'up'); let k = 0; while (c.get('state') !== MORE) { if (c.get('state') === NEXT && k % 60 === 59) c.press(0); if (c.get('state') === READYM) for (let i = 0; i < 6; i++) c.set('sackx', v, i); c.run(1); if (++k > 2500) throw new Error('it never starts'); } for (k = 0; k < 700 && c.get('state') === MORE; k++) { c.fire(0, k % 41 < 3); c.run(1); n++; } steady(c); } return `game ${g}: ${n} frames after rubbish in the memory, all 262 lines`; };
 if (process.env.GOALS) parts.goals = async () => { const out = [], level = +process.env.GOALS; for (const g of [5, 6, 7, 8, 9]) for (const seed of [11, 99, 180]) { const c = await oneParty(g, 2, level); c.set('rnd', seed); for (const p of [0, 1]) { c.until(NEXT, 6000); c.run(40); c.press(0); c.until(MORE, 900); let h = 0; while (c.get('state') === MORE) { h = c.get('hits', 1); c.run(1); } out.push(`${g}:${h}`); } } return `level ${level}: ${out.join(' ')}`; };      // how well the computer does in half a game
 if (process.env.SCRAP) parts.scrap = eval(`async () => { ${fs.readFileSync(process.env.SCRAP, 'utf8')} }`);      // a scrap to try something out
 if (one > 0) {
-  try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message}`); process.exit(1); }
+  try { console.log('right: ' + await parts[process.argv[one + 1]]()); } catch (e) { console.log(`WRONG: ${process.argv[one + 1]}: ${e.message} (START=${START})`); process.exit(1); }
   process.exit(0);
 }
 const half = process.argv.indexOf('--half') > 0 ? +process.argv[process.argv.indexOf('--half') + 1] : 0;      // --half 1 or 2: every other part
