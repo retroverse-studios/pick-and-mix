@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" font-family="Lexend, Verdana, sans-serif" font-size="13">
+<rect width="860" height="420" fill="#fff"/>
+<path d="M40 316.0H732" stroke="#e9d3dc"/><text x="32" y="320.0" text-anchor="end" fill="#75485f">0</text>
+<path d="M40 166.0H732" stroke="#e9d3dc"/><text x="32" y="170.0" text-anchor="end" fill="#75485f">10</text>
+<path d="M40 16.0H732" stroke="#e9d3dc"/><text x="32" y="20.0" text-anchor="end" fill="#75485f">20</text>
+<text transform="translate(113.2 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Hacky sack</text>
+<text transform="translate(182.4 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Copy me</text>
+<text transform="translate(251.6 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Hot potato</text>
+<text transform="translate(320.8 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Stack</text>
+<text transform="translate(390.0 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Shoot-out</text>
+<text transform="translate(459.2 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Catch</text>
+<text transform="translate(528.4 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Outbid</text>
+<text transform="translate(597.6 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Duck shoot</text>
+<text transform="translate(666.8 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Secret doors</text>
+<text transform="translate(736.0 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Hold it</text>
+<path d="M40.0 312.7 L109.2 282.7 L178.4 282.7 L247.6 282.7 L316.8 237.7 L386.0 192.7 L455.2 147.7 L524.4 132.7 L593.6 117.7 L662.8 102.7 L732.0 57.7" fill="none" stroke="#d92c47" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="282.7" r="3.6" fill="#d92c47"/>
+<circle cx="178.4" cy="282.7" r="3.6" fill="#d92c47"/>
+<circle cx="247.6" cy="282.7" r="3.6" fill="#d92c47"/>
+<circle cx="316.8" cy="237.7" r="3.6" fill="#d92c47"/>
+<circle cx="386.0" cy="192.7" r="3.6" fill="#d92c47"/>
+<circle cx="455.2" cy="147.7" r="3.6" fill="#d92c47"/>
+<circle cx="524.4" cy="132.7" r="3.6" fill="#d92c47"/>
+<circle cx="593.6" cy="117.7" r="3.6" fill="#d92c47"/>
+<circle cx="662.8" cy="102.7" r="3.6" fill="#d92c47"/>
+<circle cx="732.0" cy="57.7" r="3.6" fill="#d92c47"/>
+<path d="M40.0 314.9 L109.2 284.9 L178.4 239.9 L247.6 194.9 L316.8 149.9 L386.0 134.9 L455.2 134.9 L524.4 119.9 L593.6 104.9 L662.8 104.9 L732.0 104.9" fill="none" stroke="#2f74dc" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="284.9" r="3.6" fill="#2f74dc"/>
+<circle cx="178.4" cy="239.9" r="3.6" fill="#2f74dc"/>
+<circle cx="247.6" cy="194.9" r="3.6" fill="#2f74dc"/>
+<circle cx="316.8" cy="149.9" r="3.6" fill="#2f74dc"/>
+<circle cx="386.0" cy="134.9" r="3.6" fill="#2f74dc"/>
+<circle cx="455.2" cy="134.9" r="3.6" fill="#2f74dc"/>
+<circle cx="524.4" cy="119.9" r="3.6" fill="#2f74dc"/>
+<circle cx="593.6" cy="104.9" r="3.6" fill="#2f74dc"/>
+<circle cx="662.8" cy="104.9" r="3.6" fill="#2f74dc"/>
+<circle cx="732.0" cy="104.9" r="3.6" fill="#2f74dc"/>
+<path d="M40.0 317.1 L109.2 272.1 L178.4 242.1 L247.6 227.1 L316.8 212.1 L386.0 212.1 L455.2 167.1 L524.4 122.1 L593.6 77.1 L662.8 47.1 L732.0 47.1" fill="none" stroke="#23894f" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="272.1" r="3.6" fill="#23894f"/>
+<circle cx="178.4" cy="242.1" r="3.6" fill="#23894f"/>
+<circle cx="247.6" cy="227.1" r="3.6" fill="#23894f"/>
+<circle cx="316.8" cy="212.1" r="3.6" fill="#23894f"/>
+<circle cx="386.0" cy="212.1" r="3.6" fill="#23894f"/>
+<circle cx="455.2" cy="167.1" r="3.6" fill="#23894f"/>
+<circle cx="524.4" cy="122.1" r="3.6" fill="#23894f"/>
+<circle cx="593.6" cy="77.1" r="3.6" fill="#23894f"/>
+<circle cx="662.8" cy="47.1" r="3.6" fill="#23894f"/>
+<circle cx="732.0" cy="47.1" r="3.6" fill="#23894f"/>
+<path d="M40.0 319.3 L109.2 319.3 L178.4 289.3 L247.6 244.3 L316.8 229.3 L386.0 184.3 L455.2 139.3 L524.4 94.3 L593.6 64.3 L662.8 19.3 L732.0 19.3" fill="none" stroke="#a87800" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="319.3" r="3.6" fill="#a87800"/>
+<circle cx="178.4" cy="289.3" r="3.6" fill="#a87800"/>
+<circle cx="247.6" cy="244.3" r="3.6" fill="#a87800"/>
+<circle cx="316.8" cy="229.3" r="3.6" fill="#a87800"/>
+<circle cx="386.0" cy="184.3" r="3.6" fill="#a87800"/>
+<circle cx="455.2" cy="139.3" r="3.6" fill="#a87800"/>
+<circle cx="524.4" cy="94.3" r="3.6" fill="#a87800"/>
+<circle cx="593.6" cy="64.3" r="3.6" fill="#a87800"/>
+<circle cx="662.8" cy="19.3" r="3.6" fill="#a87800"/>
+<circle cx="732.0" cy="19.3" r="3.6" fill="#a87800"/>
+<text x="742" y="21.0" fill="#a87800" font-weight="700" font-size="15">Allsort 20</text>
+<text x="742" y="51.0" fill="#23894f" font-weight="700" font-size="15">Jelly 18</text>
+<text x="742" y="68.0" fill="#d92c47" font-weight="700" font-size="15">Lolly 17</text>
+<text x="742" y="111.0" fill="#2f74dc" font-weight="700" font-size="15">Toffee 14</text>
+</svg>

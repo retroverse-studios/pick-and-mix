@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" font-family="Lexend, Verdana, sans-serif" font-size="13">
+<rect width="860" height="420" fill="#fff"/>
+<path d="M40 316.0H732" stroke="#e9d3dc"/><text x="32" y="320.0" text-anchor="end" fill="#75485f">0</text>
+<path d="M40 204.9H732" stroke="#e9d3dc"/><text x="32" y="208.9" text-anchor="end" fill="#75485f">10</text>
+<path d="M40 93.8H732" stroke="#e9d3dc"/><text x="32" y="97.8" text-anchor="end" fill="#75485f">20</text>
+<text transform="translate(113.2 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Outbid</text>
+<text transform="translate(182.4 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Hold it</text>
+<text transform="translate(251.6 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Stack</text>
+<text transform="translate(320.8 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Secret doors</text>
+<text transform="translate(390.0 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Shoot-out</text>
+<text transform="translate(459.2 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Catch</text>
+<text transform="translate(528.4 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">How many?</text>
+<text transform="translate(597.6 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">All together</text>
+<text transform="translate(666.8 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Copy me</text>
+<text transform="translate(736.0 330) rotate(-50)" text-anchor="end" fill="#2b0a1e">Hacky sack</text>
+<path d="M40.0 314.9 L109.2 292.7 L178.4 259.3 L247.6 237.1 L316.8 203.8 L386.0 170.5 L455.2 137.1 L524.4 103.8 L593.6 81.6 L662.8 59.3 L732.0 26.0" fill="none" stroke="#d92c47" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="292.7" r="3.6" fill="#d92c47"/>
+<circle cx="178.4" cy="259.3" r="3.6" fill="#d92c47"/>
+<circle cx="247.6" cy="237.1" r="3.6" fill="#d92c47"/>
+<circle cx="316.8" cy="203.8" r="3.6" fill="#d92c47"/>
+<circle cx="386.0" cy="170.5" r="3.6" fill="#d92c47"/>
+<circle cx="455.2" cy="137.1" r="3.6" fill="#d92c47"/>
+<circle cx="524.4" cy="103.8" r="3.6" fill="#d92c47"/>
+<circle cx="593.6" cy="81.6" r="3.6" fill="#d92c47"/>
+<circle cx="662.8" cy="59.3" r="3.6" fill="#d92c47"/>
+<circle cx="732.0" cy="26.0" r="3.6" fill="#d92c47"/>
+<path d="M40.0 317.1 L109.2 283.8 L178.4 250.4 L247.6 217.1 L316.8 183.8 L386.0 150.4 L455.2 128.2 L524.4 106.0 L593.6 72.7 L662.8 39.3 L732.0 17.1" fill="none" stroke="#2f74dc" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="109.2" cy="283.8" r="3.6" fill="#2f74dc"/>
+<circle cx="178.4" cy="250.4" r="3.6" fill="#2f74dc"/>
+<circle cx="247.6" cy="217.1" r="3.6" fill="#2f74dc"/>
+<circle cx="316.8" cy="183.8" r="3.6" fill="#2f74dc"/>
+<circle cx="386.0" cy="150.4" r="3.6" fill="#2f74dc"/>
+<circle cx="455.2" cy="128.2" r="3.6" fill="#2f74dc"/>
+<circle cx="524.4" cy="106.0" r="3.6" fill="#2f74dc"/>
+<circle cx="593.6" cy="72.7" r="3.6" fill="#2f74dc"/>
+<circle cx="662.8" cy="39.3" r="3.6" fill="#2f74dc"/>
+<circle cx="732.0" cy="17.1" r="3.6" fill="#2f74dc"/>
+<text x="742" y="21.0" fill="#2f74dc" font-weight="700" font-size="15">Toffee 27</text>
+<text x="742" y="38.0" fill="#d92c47" font-weight="700" font-size="15">Lolly 26</text>
+</svg>

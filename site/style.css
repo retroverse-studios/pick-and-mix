@@ -137,5 +137,8 @@ footer .awning { margin-bottom:1.4rem; } footer p { max-width:none; } footer a {
 .doc pre { background:var(--plum); color:#ffd9e4; padding:.9rem 1.1rem; overflow-x:auto; } .doc pre code { background:none; padding:0; overflow-wrap:normal; }
 .doc img { max-width:100%; height:auto; display:block; }
 @media (max-width:780px) { .doc-wrap.has-toc { grid-template-columns:minmax(0,1fr); } .toc { position:static; } }
-@media print { .top, .toc, .pdf, footer { display:none; } .doc table, .doc img { break-inside:avoid; } .doc h2, .doc h3 { break-after:avoid; } .doc img { max-width:9cm; } html, body { background:#fff; } }
+@media print { .top, .toc, .pdf, footer { display:none; } .doc table, .doc img { break-inside:avoid; } .doc h2, .doc h3 { break-after:avoid; } .doc img { max-width:9cm; } html, body { background:#fff; }
+  .page-guide .doc img[src*="shot-"] { max-width:6cm; } .page-guide .doc img[src*="party-"] { max-width:100%; } .page-guide .doc img[src*="-code"] { width:2.6cm; }
+  .page-guide .doc h3, .page-guide .doc h2, .page-guide .doc h2 + p, .page-guide .doc h3 + p, .page-guide .doc p:has(+ table), .page-guide .doc p:has(+ p > img) { break-after:avoid; } .page-guide .doc p { orphans:3; widows:3; } .page-guide .doc h2#eight-parties, .page-guide .doc h3 { break-before:page; } .page-guide .doc h3[id^="1-"] { break-before:auto; } }
+.page-guide .doc img[src*="shot-"] { max-width:min(100%, 380px); }
 .rv-stage p { max-width:none; }      /* the trailer's caption */

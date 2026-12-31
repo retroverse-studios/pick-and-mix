@@ -1,6 +1,6 @@
 # Pick & Mix: the manual
 
-A party game for the Atari 2600, for one to four players. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games and two ways to play them, a party and a board. Any number here may change.
+A party game for the Atari 2600, for one to four players. This manual is for the early build on [the game's page](https://pick-and-mix.retroverse.studio/). It has all twelve mini-games and two ways to play them, a party and a board. Any number here may change. For hints, see [the guide](EIGHT-PARTIES.md).
 
 ## Plug in
 

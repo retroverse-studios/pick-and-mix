@@ -41,8 +41,8 @@ for total in rows:
     out['many'][total * 2] = dict(mean=round(sum(k * v for k, v in n.items()) / s, 1), usual=n.most_common(1)[0][0], guess=best, near=round(100 * sum(v for k, v in n.items() if abs(k - best) <= 1) / s),
                                   low=min(k for k in n), high=max(n))
 out['shapes'] = {LEVELS[lv]: [rows[lv + t] * 2 for t in range(3)] for lv in range(3)}
-# is every place in the fall filled? if a shape 0 were nothing, the count of all would not be fixed
-out['blank'] = sum(v & 3 == 0 for v in mix)
+# some places in the fall are empty, so how many things fall in all is not fixed
+out['gaps'] = round(100 * sum(v & 3 == 0 for v in mix) / 256)
 
 # ---- the beat in Hold it: 44 to 75 sixtieths
 out['beat'] = {s: round((sum((sum(44 + d.randrange(32) for _ in range(s)) / 60 - s) ** 2 for _ in range(20000)) / 20000) ** .5, 2) for s in (5, 10, 20, 30)}
@@ -69,7 +69,7 @@ steady, warn, rate = table('Steady'), table('Warn'), table('Rate4')
 out['jar'] = {}
 for lv, name in enumerate(LEVELS):
     row = dict(safe=steady[lv], most=steady[lv] + 63, shake=warn[lv], tick=(warn[lv] - 1) // 2 + (warn[lv] % 2))
-    row['two'] = dict(tilt=30, sweets=60 / 18, tick=round(row['tick'] / 30, 1), alone=round(row['tick'] / 15, 1), safe=round(steady[lv] / 30, 1), got=int(steady[lv] / 30 * 60 / 18))
+    row['two'] = dict(tilt=30, sweets=60 / 18, shake=round(warn[lv] / 30, 1), tick=round(row['tick'] / 30, 1), alone=round(row['tick'] / 15, 1), safe=round(steady[lv] / 30, 1), got=int(steady[lv] / 30 * 60 / 18))
     r4 = rate[3] / 256 * 60
     row['four'] = dict(tilt=round(r4, 1), tick=round(row['tick'] / r4, 1), safe=round(steady[lv] / r4, 1), got=int(steady[lv] / r4 * 60 / 16))
     # the computer lets go at a tilt it picked before; how often is that too late, if it pours to the end with one more like it?
@@ -119,6 +119,10 @@ fast = table('Faster')
 out['duck'] = {LEVELS[lv]: [[round(8 * r * (s + fast[lv]) / 4 / 8, 1) for s in (2, 5)] for r in range(4)] for lv in range(3)}
 out['miss'] = round(104 / 3 / 60, 2)
 
+# ---- Copy me: the computer's chance of a whole tune, the first and the last
+wrong = table('Wrong')
+out['copy'] = {LEVELS[lv]: [round(100 * (1 - wrong[lv] / 256) ** n) for n in (lv + 2, lv + 7)] for lv in range(3)}
+
 # ---- the board
 sq = table('Squares')
 out['squares'] = dict(all=[sq.count(k) for k in (0, 1, 2)], first=[sum(sq[i] == k for i in range(1, 7)) for k in (0, 1, 2)], chance=[round(100 * v / 256) for v in table('Chance')], goals=table('Goals'), order=sq)
@@ -135,9 +139,12 @@ def lead(players, games, by):
                 ahead = p.index(s[0]) if s[0] - s[1] == by else None
             for i, k in enumerate(d.sample(range(players), players)):
                 p[k] += w[i]
+        while p.count(max(p)) > 1:            # level: they play on until it is settled
+            for i, k in enumerate(d.sample(range(players), players)):
+                p[k] += w[i]
         if ahead is not None:
             n += 1
-            held += p[ahead] == max(p) and p.count(max(p)) == 1
+            held += p[ahead] == max(p)
     return round(100 * held / n)
 
 

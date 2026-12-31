@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" font-family="Lexend, Verdana, sans-serif" font-size="13">
+<rect width="860" height="350" fill="#fff"/>
+<path d="M40 316.0H732" stroke="#e9d3dc"/><text x="32" y="320.0" text-anchor="end" fill="#75485f">0</text>
+<path d="M40 139.5H732" stroke="#e9d3dc"/><text x="32" y="143.5" text-anchor="end" fill="#75485f">10</text>
+<path d="M299.5 16V316" stroke="#f5c02c" stroke-width="7" opacity=".28"/>
+<path d="M342.8 16V316" stroke="#f5c02c" stroke-width="7" opacity=".28"/>
+<path d="M472.5 16V316" stroke="#f5c02c" stroke-width="7" opacity=".28"/>
+<path d="M559.0 16V316" stroke="#f5c02c" stroke-width="7" opacity=".28"/>
+<text x="40" y="340" fill="#75485f">16 turns, one after the other. A yellow stripe is a game for everybody</text>
+<path d="M40.0 312.7 L83.2 312.7 L126.5 312.7 L169.8 312.7 L213.0 312.7 L256.2 312.7 L299.5 277.4 L342.8 224.5 L386.0 224.5 L429.2 224.5 L472.5 224.5 L515.8 224.5 L559.0 224.5 L602.2 224.5 L645.5 224.5 L688.8 224.5 L732.0 224.5" fill="none" stroke="#d92c47" stroke-width="3" stroke-linejoin="round"/>
+<path d="M40.0 314.9 L83.2 262.0 L126.5 262.0 L169.8 262.0 L213.0 262.0 L256.2 262.0 L299.5 244.3 L342.8 191.4 L386.0 191.4 L429.2 191.4 L472.5 156.1 L515.8 156.1 L559.0 138.4 L602.2 138.4 L645.5 138.4 L688.8 138.4 L732.0 138.4" fill="none" stroke="#2f74dc" stroke-width="3" stroke-linejoin="round"/>
+<path d="M40.0 317.1 L83.2 317.1 L126.5 317.1 L169.8 264.2 L213.0 264.2 L256.2 264.2 L299.5 211.2 L342.8 211.2 L386.0 211.2 L429.2 211.2 L472.5 158.3 L515.8 105.3 L559.0 70.0 L602.2 70.0 L645.5 70.0 L688.8 70.0 L732.0 17.1" fill="none" stroke="#23894f" stroke-width="3" stroke-linejoin="round"/>
+<path d="M40.0 319.3 L83.2 319.3 L126.5 319.3 L169.8 319.3 L213.0 266.4 L256.2 266.4 L299.5 248.7 L342.8 231.1 L386.0 178.1 L429.2 125.2 L472.5 89.9 L515.8 89.9 L559.0 36.9 L602.2 36.9 L645.5 36.9 L688.8 36.9 L732.0 36.9" fill="none" stroke="#a87800" stroke-width="3" stroke-linejoin="round"/>
+<text x="742" y="21.0" fill="#23894f" font-weight="700" font-size="15">Jelly 17</text>
+<text x="742" y="38.6" fill="#a87800" font-weight="700" font-size="15">Allsort 16</text>
+<text x="742" y="144.5" fill="#2f74dc" font-weight="700" font-size="15">Toffee 10</text>
+<text x="742" y="232.8" fill="#d92c47" font-weight="700" font-size="15">Lolly 5</text>
+</svg>
